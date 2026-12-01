@@ -10,7 +10,7 @@
 const DEBUG_GRID = true;
 
 // ลิงก์ฟอนต์ภาษาไทย Sarabun (.ttf) สำหรับฝังลงใน PDF
-const THAI_FONT_URL = 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/sarabun/Sarabun-Regular.ttf';
+const THAI_FONT_URL = 'fonts/THSarabun.ttf'; // ฟอนต์ TH SarabunPSK ที่วางไว้ในโฟลเดอร์ fonts/
 
 // ตารางพิกัด (X, Y) เบื้องต้นสำหรับแต่ละฟอร์ม (สามารถปรับตัวเลขขยับขึ้น-ลง ซ้าย-ขวาได้ทันที)
 const PDF_LAYOUTS = {
@@ -20,6 +20,10 @@ const PDF_LAYOUTS = {
     '01': {
         jobCode: { x: 475, y: 745 },
         date: { x: 455, y: 728 },
+        rate1: { x: 452, y: 711 },
+        rate2: { x: 478, y: 711 },
+        rate3: { x: 504, y: 711 },
+        rate4: { x: 530, y: 711 },
         fullName: { x: 115, y: 653 },
         email: { x: 385, y: 653 },
         phone: { x: 100, y: 636 },
@@ -54,6 +58,10 @@ const PDF_LAYOUTS = {
         // พิกัดหน้าที่ 2
         p2JobCode: { x: 475, y: 745 },
         p2Date: { x: 455, y: 728 },
+        p2Rate1: { x: 452, y: 711 },
+        p2Rate2: { x: 478, y: 711 },
+        p2Rate3: { x: 504, y: 711 },
+        p2Rate4: { x: 530, y: 711 },
         p2TableStartY: 612,
         p2RowHeight: 20.5,
         signNameP2: { x: 145, y: 78 },
@@ -65,6 +73,10 @@ const PDF_LAYOUTS = {
     '02': {
         jobCode: { x: 475, y: 745 },
         date: { x: 455, y: 728 },
+        rate1: { x: 452, y: 711 },
+        rate2: { x: 478, y: 711 },
+        rate3: { x: 504, y: 711 },
+        rate4: { x: 530, y: 711 },
         fullName: { x: 115, y: 653 },
         email: { x: 385, y: 653 },
         phone: { x: 100, y: 636 },
@@ -95,6 +107,10 @@ const PDF_LAYOUTS = {
         // พิกัดหน้าที่ 2
         p2JobCode: { x: 475, y: 745 },
         p2Date: { x: 455, y: 728 },
+        p2Rate1: { x: 452, y: 711 },
+        p2Rate2: { x: 478, y: 711 },
+        p2Rate3: { x: 504, y: 711 },
+        p2Rate4: { x: 530, y: 711 },
         p2TableStartY: 612,
         p2RowHeight: 20.5,
         signNameP2: { x: 145, y: 78 },
@@ -107,8 +123,11 @@ let cachedThaiFontBytes = null;
 async function generateOfficialPdf(rec) {
     try {
         const inst = String(rec.instrument || 'BET').toUpperCase();
-        const isInternal = String(rec.organization || '').includes('ภาควิชาวิศวกรรมเคมีและวัสดุ');
-        const formType = isInternal ? '01' : '02';
+        const rateInfo = (typeof determineRateAndForm === 'function')
+            ? determineRateAndForm(rec.organization, rec.receipt?.taxId)
+            : { rate: 4, formType: '02' };
+        const formType = rateInfo.formType; // '01' เฉพาะบุคลากร/นศ.ภาควิชาฯ + เลขผู้เสียภาษี 0994000153180 เท่านั้น
+        const isInternal = formType === '01';
         const pdfPath = `forms/form-${formType}-${inst}.pdf`;
 
         // 1. โหลดไฟล์ PDF ต้นฉบับ
@@ -138,12 +157,12 @@ async function generateOfficialPdf(rec) {
 
         const draw = (page, text, pos, size = 10) => {
             if (!page || !pos || !text) return;
-            page.drawText(String(text), { x: pos.x, y: pos.y, size, font: thaiFont, color: black });
+            page.drawText(String(text), { x: pos.x, y: pos.y, size: size + 4, font: thaiFont, color: black });
         };
 
         const mark = (page, condition, pos) => {
             if (condition && page && pos) {
-                page.drawText('/', { x: pos.x + 2, y: pos.y, size: 12, font: thaiFont, color: black });
+                page.drawText('/', { x: pos.x + 2, y: pos.y, size: 16, font: thaiFont, color: black });
             }
         };
 
@@ -166,6 +185,10 @@ async function generateOfficialPdf(rec) {
         // 4. เติมข้อมูลหน้า 1
         draw(page1, rec.jobCode, L.jobCode, 10);
         draw(page1, dateOnly, L.date, 10);
+        mark(page1, rateInfo.rate === 1, L.rate1);
+        mark(page1, rateInfo.rate === 2, L.rate2);
+        mark(page1, rateInfo.rate === 3, L.rate3);
+        mark(page1, rateInfo.rate === 4, L.rate4);
         draw(page1, rec.fullName, L.fullName, 10);
         draw(page1, rec.email, L.email, 9.5);
         draw(page1, rec.phone, L.phone, 10);
@@ -235,6 +258,10 @@ async function generateOfficialPdf(rec) {
         if (page2) {
             draw(page2, rec.jobCode, L.p2JobCode, 10);
             draw(page2, dateOnly, L.p2Date, 10);
+            mark(page2, rateInfo.rate === 1, L.p2Rate1);
+            mark(page2, rateInfo.rate === 2, L.p2Rate2);
+            mark(page2, rateInfo.rate === 3, L.p2Rate3);
+            mark(page2, rateInfo.rate === 4, L.p2Rate4);
             draw(page2, rec.fullName, L.signNameP2, 9.5);
             draw(page2, dateOnly, L.signDateP2, 9.5);
 
