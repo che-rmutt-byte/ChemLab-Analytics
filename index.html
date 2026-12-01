@@ -41,6 +41,9 @@
             }
         }
     </script>
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://unpkg.com/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
+    <script src="pdf-generator.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-700 font-sans antialiased selection:bg-mint-100 selection:text-navy-900">
 
@@ -3261,83 +3264,16 @@
             document.body.removeChild(a);
         }
 
-        function downloadRequestDocument(jobCode) {
+        async function downloadRequestDocument(jobCode) {
             const rec = requestsCache.find(r => r.jobCode === jobCode);
             if (!rec) return;
-            const stepObj = JOB_STATUS_STEPS.find(s => s.step === Number(rec.statusStep || 1)) || JOB_STATUS_STEPS[0];
-            const statusDisplay = rec.status === 'นักศึกษาปริญญาตรี'
-                ? `${rec.status} (อาจารย์ที่ปรึกษา: ${rec.advisorInfo})`
-                : rec.status === 'อื่นๆ'
-                    ? `${rec.status} (${rec.statusOther})`
-                    : rec.status;
 
-            const docHtml = `<!DOCTYPE html>
-<html lang="th">
-<head>
-<meta charset="UTF-8">
-<title>ใบคำขอรับบริการวิเคราะห์ทดสอบ - ${escapeHtml(rec.jobCode)}</title>
-<style>
-  body { font-family: 'Sarabun', Tahoma, sans-serif; color: #0f1f33; margin: 32px; line-height: 1.6; }
-  .header { text-align: center; border-bottom: 2px solid #0f1f33; padding-bottom: 12px; margin-bottom: 20px; }
-  .header h1 { margin: 0; font-size: 20px; }
-  .header p { margin: 4px 0 0; font-size: 14px; color: #475569; }
-  .job-box { display: flex; justify-content: space-between; background: #f0fdfa; border: 1px solid #14b8a6; padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; }
-  h2 { font-size: 16px; background: #0f1f33; color: #fff; padding: 6px 12px; border-radius: 6px; margin-top: 18px; }
-  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
-  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; vertical-align: top; }
-  th { background: #f8fafc; width: 28%; }
-  .print-btn { margin-bottom: 16px; padding: 8px 16px; background: #0d9488; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }
-  @media print { .print-btn { display: none; } }
-</style>
-</head>
-<body>
-  <button class="print-btn" onclick="window.print()">พิมพ์เอกสาร / บันทึกเป็น PDF</button>
-  <div class="header">
-    <h1>ใบคำขอรับบริการวิเคราะห์ทดสอบทางเคมี (ChemLab Analytics)</h1>
-    <p>ภาควิชาวิศวกรรมเคมีและวัสดุ คณะวิศวกรรมศาสตร์ มหาวิทยาลัยเทคโนโลยีราชมงคลธัญบุรี</p>
-  </div>
-  <div class="job-box">
-    <div><strong>รหัสงาน (Job Code):</strong> ${escapeHtml(rec.jobCode)}</div>
-    <div><strong>วันที่ส่งคำขอ:</strong> ${escapeHtml(rec.createdAt)}</div>
-    <div><strong>สถานะ:</strong> ${stepObj.step}. ${escapeHtml(stepObj.label)}</div>
-  </div>
-  <h2>1. รายการทดสอบ (Instrument / Test Item)</h2>
-  <table>
-    <tr><th>เครื่องมือหลัก</th><td>${escapeHtml(rec.instrument)}</td></tr>
-    <tr><th>รายการทดสอบย่อย</th><td>${escapeHtml(rec.subTestItems.join(', '))}</td></tr>
-  </table>
-  <h2>2. ข้อมูลผู้ขอรับบริการ</h2>
-  <table>
-    <tr><th>ชื่อ - นามสกุล</th><td>${escapeHtml(rec.fullName)}</td></tr>
-    <tr><th>หน่วยงาน</th><td>${escapeHtml(rec.organization)}</td></tr>
-    <tr><th>สถานะ</th><td>${escapeHtml(statusDisplay)}</td></tr>
-    <tr><th>เบอร์โทรศัพท์</th><td>${escapeHtml(rec.phone)}</td></tr>
-    <tr><th>อีเมล / CC Email</th><td>${escapeHtml(rec.email)}${rec.ccEmail ? ' / CC: ' + escapeHtml(rec.ccEmail) : ''}</td></tr>
-    <tr><th>ทุนวิจัย</th><td>${escapeHtml(rec.researchGrant || '-')}</td></tr>
-  </table>
-  <h2>3. ข้อมูลเอกสารและการจัดส่ง</h2>
-  <table>
-    <tr><th>ใบเสร็จรับเงิน (ห้ามแก้ไขภายหลัง)</th><td>${escapeHtml(rec.receipt.name)}${rec.receipt.taxId ? ' (เลขผู้เสียภาษี: ' + escapeHtml(rec.receipt.taxId) + ')' : ''}<br>${escapeHtml(rec.receipt.address)}</td></tr>
-    <tr><th>ใบรายงานผล</th><td>${escapeHtml(rec.report.name)}<br>${escapeHtml(rec.report.address)}</td></tr>
-    <tr><th>ที่อยู่จัดส่ง</th><td>${escapeHtml(rec.shipping.name)}<br>${escapeHtml(rec.shipping.address)}</td></tr>
-    <tr><th>การรับเอกสาร</th><td>${escapeHtml(rec.docDelivery.join(', '))}</td></tr>
-  </table>
-  <h2>4. รายละเอียดตัวอย่างและสภาวะทดสอบ</h2>
-  <table>
-    <tr><th>จำนวนและลักษณะตัวอย่าง</th><td>${rec.sampleCount} ตัวอย่าง (${escapeHtml(rec.sampleType)})</td></tr>
-    <tr><th>รายชื่อตัวอย่าง</th><td>${rec.samples.map(s => `#${s.index} ${escapeHtml(s.name)} (เก็บ: ${escapeHtml(s.storage)})`).join('<br>')}</td></tr>
-    <tr><th>สภาวะทดสอบ (Condition)</th><td>${escapeHtml(rec.testCondition || '-')}</td></tr>
-    <tr><th>การรับคืนตัวอย่าง</th><td>${escapeHtml(rec.sampleDisposition)}</td></tr>
-    <tr><th>ความเป็นอันตราย</th><td>${rec.hazardous.length > 0 ? escapeHtml(rec.hazardous.join(', ')) : 'ไม่มี'}</td></tr>
-  </table>
-</body>
-</html>`;
-
-            const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            triggerFileDownload(url, `Request_${rec.jobCode}.html`);
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-            showToast(`ดาวน์โหลดเอกสารใบคำขอ ${rec.jobCode} แล้ว`, 'success');
+            if (typeof generateOfficialPdf === 'function') {
+                showToast(`กำลังสร้างไฟล์ PDF แบบฟอร์มทางการ (${rec.jobCode})...`, 'info');
+                await generateOfficialPdf(rec);
+            } else {
+                showToast('ไม่พบไฟล์ pdf-generator.js กรุณาตรวจสอบว่าวางไว้ในโฟลเดอร์เดียวกัน', 'error');
+            }
         }
 
         // ฟังก์ชันช่วยแยกชื่อไฟล์และลิงก์ Google Drive ออกมาเป็นรายการ
