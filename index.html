@@ -933,8 +933,21 @@
                                 class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-mint-500 focus:ring-2 focus:ring-mint-500/20 outline-none transition-all text-slate-800 placeholder:text-slate-400">
                         </div>
                         <div>
-                            <label for="organization" class="block text-sm font-medium text-slate-700 mb-1.5">หน่วยงาน / บริษัท / มหาวิทยาลัย <span class="text-rose-500">*</span></label>
-                            <input type="text" id="organization" name="organization" required placeholder="เช่น คณะวิศวกรรมศาสตร์ มทร.ธัญบุรี"
+                            <label for="organizationType" class="block text-sm font-medium text-slate-700 mb-1.5">ระดับสมาชิก / กลุ่มหน่วยงาน <span class="text-rose-500">*</span></label>
+                            <select id="organizationType" name="organizationType" onchange="handleOrganizationChange()" required
+                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-mint-500 focus:ring-2 focus:ring-mint-500/20 outline-none transition-all text-slate-800">
+                                <option value="">-- เลือกระดับสมาชิก / กลุ่มหน่วยงาน --</option>
+                                <option value="ภาควิชาวิศวกรรมเคมีและวัสดุ (มทร.ธัญบุรี)">1. อาจารย์และนักศึกษา ภาควิชาวิศวกรรมเคมีและวัสดุ (มทร.ธัญบุรี)</option>
+                                <option value="อาจารย์ในมหาวิทยาลัยเทคโนโลยีราชมงคลธัญบุรี">2. อาจารย์ในมหาวิทยาลัยเทคโนโลยีราชมงคลธัญบุรี</option>
+                                <option value="หน่วยงานราชการภายนอกมหาวิทยาลัย / มหาวิทยาลัยเอกชน">3. หน่วยงานราชการภายนอกมหาวิทยาลัย / มหาวิทยาลัยเอกชน</option>
+                                <option value="หน่วยงานรัฐวิสาหกิจ / บริษัทเอกชน">4. หน่วยงานรัฐวิสาหกิจ / บริษัทเอกชน</option>
+                            </select>
+                        </div>
+
+                        <!-- ช่องกรอกชื่อหน่วยงาน/คณะ/บริษัท (แสดงเมื่อเลือกข้อ 2, 3, 4) -->
+                        <div id="organization-detail-wrap" class="hidden sm:col-span-2">
+                            <label for="organizationDetail" class="block text-sm font-medium text-slate-700 mb-1.5">ชื่อหน่วยงาน / คณะ / บริษัท <span class="text-rose-500">*</span></label>
+                            <input type="text" id="organizationDetail" name="organizationDetail" placeholder="เช่น คณะวิทยาศาสตร์ฯ มทร.ธัญบุรี หรือ บริษัท เอบีซี จำกัด"
                                 class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-mint-500 focus:ring-2 focus:ring-mint-500/20 outline-none transition-all text-slate-800 placeholder:text-slate-400">
                         </div>
                         <div>
@@ -1030,10 +1043,14 @@
                                         class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-300 focus:border-mint-500 focus:ring-2 focus:ring-mint-500/20 outline-none text-slate-800">
                                 </div>
                                 <div>
-                                    <label for="receiptTaxId" class="block text-sm font-medium text-slate-700 mb-1.5">เลขประจำตัวผู้เสียภาษี</label>
-                                    <input type="text" id="receiptTaxId" placeholder="เลข 13 หลัก (ถ้ามี)"
+                                    <label for="receiptTaxId" class="block text-sm font-medium text-slate-700 mb-1.5">เลขประจำตัวผู้เสียภาษี <span class="text-xs text-slate-400 font-normal">(ใช้กำหนดอัตราค่าบริการ)</span></label>
+                                    <input type="text" id="receiptTaxId" oninput="updateRatePreview()" placeholder="เช่น 0994000153180 (มทร.ธัญบุรี)"
                                         class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-300 focus:border-mint-500 focus:ring-2 focus:ring-mint-500/20 outline-none text-slate-800">
                                 </div>
+                            </div>
+                            <!-- กล่องแสดงผลการคำนวณอัตราและแบบฟอร์มอัตโนมัติ -->
+                            <div id="rate-preview-banner" class="hidden p-3 rounded-xl bg-white border border-mint-300 text-xs sm:text-sm text-navy-900"></div>
+                            <div class="hidden">
                             </div>
                             <div>
                                 <label for="receiptAddress" class="block text-sm font-medium text-slate-700 mb-1.5">ที่อยู่ (Address) <span class="text-rose-500">*</span></label>
@@ -2014,6 +2031,59 @@
         // =====================================================================
         // 4. ฟังก์ชันจัดการฟิลด์แบบไดนามิกในแบบฟอร์ม (สถานะ, คัดลอกที่อยู่, รายการตัวอย่าง, อันตราย)
         // =====================================================================
+
+        /**
+         * ฟังก์ชันหลักคำนวณอัตราค่าบริการ (1-4) และแบบฟอร์ม (01 หรือ 02)
+         * กติกา: ดูจากเลขผู้เสียภาษีเป็นหลัก แล้วค่อยดูระดับของสมาชิก
+         */
+        function determineRateAndForm(orgText, taxId) {
+            const cleanTax = String(taxId || '').replace(/[^0-9]/g, '');
+            const org = String(orgText || '');
+
+            // 1. ไม่ได้กรอกเลขผู้เสียภาษี หรือไม่ได้ขึ้นต้นด้วย 0994 -> อัตราที่ 4 (ฟอร์ม 02)
+            if (!cleanTax.startsWith('0994')) {
+                return { rate: 4, formType: '02', label: 'อัตราที่ 4 (รัฐวิสาหกิจ / เอกชน / ไม่ได้ใช้เลขผู้เสียภาษีขึ้นต้นด้วย 0994)' };
+            }
+
+            // 2. เลขผู้เสียภาษีตรงกับ มทร.ธัญบุรี (0994000153180) -> ดูระดับของสมาชิก
+            if (cleanTax === '0994000153180') {
+                if (org.includes('ภาควิชาวิศวกรรมเคมีและวัสดุ')) {
+                    return { rate: 1, formType: '01', label: 'อัตราที่ 1 (อาจารย์/นักศึกษา ภาควิชาวิศวกรรมเคมีและวัสดุ)' };
+                }
+                if (org.includes('อาจารย์ในมหาวิทยาลัยเทคโนโลยีราชมงคลธัญบุรี')) {
+                    return { rate: 2, formType: '02', label: 'อัตราที่ 2 (อาจารย์ใน มทร.ธัญบุรี)' };
+                }
+            }
+
+            // 3. เลขผู้เสียภาษีขึ้นต้นด้วย 0994 แต่ไม่ใช่ 0994000153180 (หน่วยงานราชการอื่น / ม.เอกชน) -> อัตราที่ 3 (ฟอร์ม 02)
+            return { rate: 3, formType: '02', label: 'อัตราที่ 3 (หน่วยงานราชการภายนอก / มหาวิทยาลัยเอกชน)' };
+        }
+
+        function handleOrganizationChange() {
+            const orgType = document.getElementById('organizationType')?.value || '';
+            const detailWrap = document.getElementById('organization-detail-wrap');
+            const isDept = orgType.includes('ภาควิชาวิศวกรรมเคมีและวัสดุ');
+
+            // อัตรา 2, 3, 4 ให้แสดงช่องกรอกชื่อหน่วยงาน / คณะ / บริษัท
+            detailWrap.classList.toggle('hidden', !orgType || isDept);
+            updateRatePreview();
+        }
+
+        function updateRatePreview() {
+            const banner = document.getElementById('rate-preview-banner');
+            if (!banner) return;
+            const orgType = document.getElementById('organizationType')?.value || '';
+            const taxId = document.getElementById('receiptTaxId')?.value || '';
+
+            if (!orgType && !taxId.trim()) {
+                banner.classList.add('hidden');
+                return;
+            }
+            const info = determineRateAndForm(orgType, taxId);
+            banner.innerHTML = `<strong>เกณฑ์ที่ได้รับ:</strong> <span class="text-mint-700 font-semibold">${escapeHtml(info.label)}</span> | แบบฟอร์มเอกสาร: <strong>ChE-RMUTT-${info.formType}</strong>`;
+            banner.classList.remove('hidden');
+        }
+        
         function handleStatusChange() {
             const selected = document.querySelector('input[name="status"]:checked')?.value || '';
             const advisorWrap = document.getElementById('advisor-info-wrap');
@@ -2121,11 +2191,13 @@
 
             // เติมข้อมูลบัญชีที่ล็อกอินให้อัตโนมัติ (ถ้ายังว่าง)
             const fullNameEl = document.getElementById('fullName');
-            const orgEl = document.getElementById('organization');
             const phoneEl = document.getElementById('phone');
             const emailEl = document.getElementById('email');
+            const orgDetailEl = document.getElementById('organizationDetail');
+            if (orgDetailEl && !orgDetailEl.value.trim() && currentUser.organization) {
+                orgDetailEl.value = currentUser.organization;
+            }
             if (!fullNameEl.value.trim()) fullNameEl.value = currentUser.name || '';
-            if (!orgEl.value.trim()) orgEl.value = currentUser.organization || '';
             if (!phoneEl.value.trim()) phoneEl.value = currentUser.phone || '';
             if (!emailEl.value.trim()) emailEl.value = currentUser.email || '';
 
@@ -2210,12 +2282,17 @@
 
                 // 2. ข้อมูลผู้ขอรับบริการและสถานะ
                 const fullNameEl = document.getElementById('fullName');
-                const organizationEl = document.getElementById('organization');
+                const orgTypeEl = document.getElementById('organizationType');
+                const orgDetailEl = document.getElementById('organizationDetail');
                 const phoneEl = document.getElementById('phone');
                 const emailEl = document.getElementById('email');
 
                 const fullName = fullNameEl.value.trim();
-                const organization = organizationEl.value.trim();
+                const orgType = orgTypeEl.value;
+                const orgDetail = orgDetailEl.value.trim();
+                const isDept = orgType.includes('ภาควิชาวิศวกรรมเคมีและวัสดุ');
+                const organization = isDept ? orgType : (orgDetail ? `${orgType} (${orgDetail})` : '');
+
                 const phone = phoneEl.value.trim();
                 const email = emailEl.value.trim();
                 const ccEmail = document.getElementById('ccEmail').value.trim();
@@ -2227,7 +2304,8 @@
                 const statusOther = statusOtherEl.value.trim();
 
                 if (!fullName) return showFormError('กรุณากรอกชื่อ - นามสกุล', fullNameEl);
-                if (!organization) return showFormError('กรุณากรอกหน่วยงาน / บริษัท / มหาวิทยาลัย', organizationEl);
+                if (!orgType) return showFormError('กรุณาเลือกระดับสมาชิก / กลุ่มหน่วยงาน', orgTypeEl);
+                if (!isDept && !orgDetail) return showFormError('กรุณากรอกชื่อหน่วยงาน / คณะ / บริษัท', orgDetailEl);
                 if (!phone) return showFormError('กรุณากรอกเบอร์โทรศัพท์', phoneEl);
                 if (!email) return showFormError('กรุณากรอกอีเมล', emailEl);
                 if (!status) {
@@ -2387,6 +2465,8 @@
 
         function resetTestingForm() {
             testingForm.reset();
+            document.getElementById('organization-detail-wrap').classList.add('hidden');
+            document.getElementById('rate-preview-banner').classList.add('hidden');
             document.getElementById('sub-test-items-container').classList.add('hidden');
             document.getElementById('advisor-info-wrap').classList.add('hidden');
             document.getElementById('status-other-wrap').classList.add('hidden');
