@@ -6,8 +6,8 @@
  * ============================================================================
  */
 
-// ปรับเป็น true ชั่วคราวถ้าต้องการให้ตีตารางพิกัด (X, Y) ทับลงบน PDF เพื่อเช็กตำแหน่งเป๊ะๆ
-const DEBUG_GRID = false;
+// ปรับเป็น true ชั่วคราวถ้าต้องการให้ตีตารางพิกัด (X, Y) ทับลงบน PDF เพื่อเช็กตำแหน่งเป๊ะๆ false
+const DEBUG_GRID = true;
 
 // ลิงก์ฟอนต์ภาษาไทย Sarabun (.ttf) สำหรับฝังลงใน PDF
 const THAI_FONT_URL = 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/sarabun/Sarabun-Regular.ttf';
