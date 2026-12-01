@@ -152,7 +152,16 @@ async function generateOfficialPdf(rec) {
             pages.forEach(p => drawDebugGrid(p, thaiFont, rgb));
         }
 
-        const dateOnly = String(rec.createdAt || '').split(' ')[0];
+        let dateOnly = String(rec.createdAt || '').split(' ')[0];
+        if (!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(dateOnly)) {
+            const parsed = new Date(rec.createdAt);
+            if (!isNaN(parsed.getTime())) {
+                const d = String(parsed.getDate()).padStart(2, '0');
+                const m = String(parsed.getMonth() + 1).padStart(2, '0');
+                const y = parsed.getFullYear(); // ถ้าอยากได้ปี พ.ศ. ให้แก้เป็น parsed.getFullYear() + 543
+                dateOnly = `${d}/${m}/${y}`;
+            }
+        }
 
         // 4. เติมข้อมูลหน้า 1
         draw(page1, rec.jobCode, L.jobCode, 10);
