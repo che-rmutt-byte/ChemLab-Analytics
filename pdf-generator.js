@@ -288,16 +288,59 @@ async function generateOfficialPdf(rec) {
     }
 }
 
-// ฟังก์ชันช่วยตีตารางพิกัด (X, Y) เมื่อเปิด DEBUG_GRID = true
+// ฟังก์ชันช่วยตีตารางพิกัด (X, Y) แบบละเอียด (เส้นย่อยทุก 10 pt / เส้นหลักทุก 50 pt)
 function drawDebugGrid(page, font, rgb) {
     const { width, height } = page.getSize();
-    const red = rgb(0.9, 0.2, 0.2);
-    for (let x = 0; x <= width; x += 50) {
-        page.drawLine({ start: { x, y: 0 }, end: { x, y: height }, thickness: 0.3, color: red, opacity: 0.4 });
-        page.drawText(String(x), { x: x + 2, y: 10, size: 7, font, color: red });
+    const red = rgb(0.9, 0.15, 0.15);
+    const blue = rgb(0.1, 0.35, 0.85);
+
+    // 1. เส้นแนวตั้ง (แกน X) ทุก 10 pt
+    for (let x = 0; x <= width; x += 10) {
+        const isMajor = x % 50 === 0;
+        page.drawLine({
+            start: { x, y: 0 },
+            end: { x, y: height },
+            thickness: isMajor ? 0.6 : 0.2,
+            color: isMajor ? red : blue,
+            opacity: isMajor ? 0.55 : 0.2
+        });
+
+        // ตัวเลขแกน X ทุก 20 pt ที่ขอบล่างและขอบบน
+        if (x % 20 === 0) {
+            page.drawText(String(x), { x: x + 1, y: 8, size: 7, font, color: red });
+            page.drawText(String(x), { x: x + 1, y: height - 14, size: 7, font, color: red });
+        }
     }
-    for (let y = 0; y <= height; y += 50) {
-        page.drawLine({ start: { x: 0, y }, end: { x: width, y }, thickness: 0.3, color: red, opacity: 0.4 });
-        page.drawText(String(y), { x: 5, y: y + 2, size: 7, font, color: red });
+
+    // 2. เส้นแนวนอน (แกน Y) ทุก 10 pt
+    for (let y = 0; y <= height; y += 10) {
+        const isMajor = y % 50 === 0;
+        page.drawLine({
+            start: { x: 0, y },
+            end: { x: width, y },
+            thickness: isMajor ? 0.6 : 0.2,
+            color: isMajor ? red : blue,
+            opacity: isMajor ? 0.55 : 0.2
+        });
+
+        // ตัวเลขแกน Y ทุก 20 pt ที่ขอบซ้ายและขอบขวา
+        if (y % 20 === 0) {
+            page.drawText(String(y), { x: 4, y: y + 1, size: 7, font, color: red });
+            page.drawText(String(y), { x: width - 22, y: y + 1, size: 7, font, color: red });
+        }
+    }
+
+    // 3. พิมพ์เลขพิกัด "x,y" ตรงจุดตัดเส้นหลักสีแดงทุก 50 pt กลางหน้ากระดาษ
+    for (let x = 50; x < width; x += 50) {
+        for (let y = 50; y < height; y += 50) {
+            page.drawText(`${x},${y}`, {
+                x: x + 2,
+                y: y + 2,
+                size: 6.5,
+                font,
+                color: red,
+                opacity: 0.75
+            });
+        }
     }
 }
