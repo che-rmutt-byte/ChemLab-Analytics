@@ -39,8 +39,7 @@ const BASE_01 = {
     shippingSame: { x: 135, y: 433 },
     shippingName: { x: 120, y: 413 },
     shippingAddress: { x: 120, y: 394 },
-    langThai: { x: 252, y: 375 },
-    langEnglish: { x: 292, y: 375 },
+    reportLanguage: { x: 255, y: 375 },
     formatCertified: { x: 432, y: 375 },
     formatUncertified: { x: 482, y: 375 },
     docSelf: { x: 195, y: 356 },
@@ -54,7 +53,7 @@ const BASE_01 = {
     p2Rate4: { x: 532, y: 692 },
     p2RateRegular: { x: 416, y: 677 },
     p2RateUrgent: { x: 492, y: 677 },
-    p2TableStartY: 590,
+    p2TableStart: { x: 52, y: 588 },
     p2RowHeight: 20.5,
     signNameP2: { x: 145, y: 78 },
     signDateP2: { x: 150, y: 60 }
@@ -84,8 +83,7 @@ const BASE_02 = {
     shippingSame: { x: 135, y: 453 },
     shippingName: { x: 120, y: 434 },
     shippingAddress: { x: 120, y: 415 },
-    langThai: { x: 252, y: 396 },
-    langEnglish: { x: 292, y: 396 },
+    reportLanguage: { x: 255, y: 396 },
     formatCertified: { x: 432, y: 396 },
     formatUncertified: { x: 482, y: 396 },
     docSelf: { x: 195, y: 377 },
@@ -99,7 +97,7 @@ const BASE_02 = {
     p2Rate4: { x: 532, y: 692 },
     p2RateRegular: { x: 416, y: 677 },
     p2RateUrgent: { x: 492, y: 677 },
-    p2TableStartY: 590,
+    p2TableStart: { x: 52, y: 588 },
     p2RowHeight: 20.5,
     signNameP2: { x: 145, y: 78 },
     signDateP2: { x: 150, y: 60 }
@@ -166,7 +164,7 @@ const PDF_LAYOUTS = {
         otherDetail: { x: 155, y: 245 },
         hazOdor: { x: 442, y: 265 },
         hazOther: { x: 482, y: 265 },
-        p1TableStartY: 182,
+        p1TableStart: { x: 52, y: 182 },
         p1RowHeight: 16.5,
         signNameP1: { x: 145, y: 82 },
         signDateP1: { x: 150, y: 65 }
@@ -187,7 +185,7 @@ const PDF_LAYOUTS = {
         otherDetail: { x: 155, y: 265 },
         hazOdor: { x: 442, y: 285 },
         hazOther: { x: 482, y: 285 },
-        p1TableStartY: 198,
+        p1TableStart: { x: 52, y: 198 },
         p1RowHeight: 16.5,
         signNameP1: { x: 145, y: 82 },
         signDateP1: { x: 150, y: 65 }
@@ -210,7 +208,7 @@ const PDF_LAYOUTS = {
         otherDetail: { x: 155, y: 235 },
         hazOdor: { x: 442, y: 255 },
         hazOther: { x: 482, y: 255 },
-        p1TableStartY: 178,
+        p1TableStart: { x: 52, y: 178 },
         p1RowHeight: 16.5,
         signNameP1: { x: 145, y: 82 },
         signDateP1: { x: 150, y: 65 }
@@ -231,7 +229,7 @@ const PDF_LAYOUTS = {
         otherDetail: { x: 155, y: 255 },
         hazOdor: { x: 442, y: 275 },
         hazOther: { x: 482, y: 275 },
-        p1TableStartY: 194,
+        p1TableStart: { x: 52, y: 194 },
         p1RowHeight: 16.5,
         signNameP1: { x: 145, y: 82 },
         signDateP1: { x: 150, y: 65 }
@@ -255,7 +253,7 @@ const PDF_LAYOUTS = {
         otherDetail: { x: 155, y: 233 },
         hazOdor: { x: 442, y: 253 },
         hazOther: { x: 482, y: 253 },
-        p1TableStartY: 176,
+        p1TableStart: { x: 52, y: 176 },
         p1RowHeight: 16.5,
         signNameP1: { x: 145, y: 82 },
         signDateP1: { x: 150, y: 65 }
@@ -277,7 +275,7 @@ const PDF_LAYOUTS = {
         otherDetail: { x: 155, y: 253 },
         hazOdor: { x: 442, y: 273 },
         hazOther: { x: 482, y: 273 },
-        p1TableStartY: 192,
+        p1TableStart: { x: 52, y: 192 },
         p1RowHeight: 16.5,
         signNameP1: { x: 145, y: 82 },
         signDateP1: { x: 150, y: 65 }
@@ -390,10 +388,12 @@ async function generateOfficialPdf(rec) {
         draw(page1, rec.shipping?.name, L.shippingName, 10);
         draw(page1, rec.shipping?.address, L.shippingAddress, 9.5);
 
-        // การรับเอกสาร
+        // ใบรายงานผล (ภาษา + รูปแบบ) และการรับเอกสาร
         const docDel = rec.docDelivery || [];
-        mark(page1, rec.reportLanguage === 'ไทย', L.langThai);
-        mark(page1, rec.reportLanguage === 'อังกฤษ', L.langEnglish);
+        const langText = rec.reportLanguage === 'ไทย'
+            ? 'ภาษาไทย'
+            : (rec.reportLanguage === 'อังกฤษ' ? 'ภาษาอังกฤษ' : (rec.reportLanguage || ''));
+        draw(page1, langText, L.reportLanguage, 9.5);
         mark(page1, rec.reportFormat === 'รับรอง', L.formatCertified);
         mark(page1, rec.reportFormat === 'ไม่รับรอง', L.formatUncertified);
         mark(page1, docDel.includes('ด้วยตนเอง'), L.docSelf);
@@ -457,12 +457,13 @@ async function generateOfficialPdf(rec) {
 
         // 7. เติมตารางรายชื่อตัวอย่าง (BET เริ่มหน้า 2, ส่วน CHNS/FTIR/TGA มี 4 แถวที่หน้า 1 + ต่อหน้า 2)
         const p1RowCount = inst === 'BET' ? 0 : 4;
-        if (p1RowCount > 0 && L.p1TableStartY) {
+        if (p1RowCount > 0 && L.p1TableStart) {
+            const baseX1 = L.p1TableStart.x;
             samples.slice(0, p1RowCount).forEach((s, idx) => {
-                const y = L.p1TableStartY - (idx * (L.p1RowHeight || 16.5));
-                draw(page1, s.index, { x: 48, y }, 9.5);
-                draw(page1, s.name, { x: 75, y }, 9.5);
-                draw(page1, s.storage, { x: 245, y }, 8.5);
+                const y = L.p1TableStart.y - (idx * (L.p1RowHeight || 16.5));
+                draw(page1, s.index, { x: baseX1, y }, 9.5);
+                draw(page1, s.name, { x: baseX1 + 23, y }, 9.5);
+                draw(page1, s.storage, { x: baseX1 + 198, y }, 8.5);
             });
         }
 
@@ -480,11 +481,13 @@ async function generateOfficialPdf(rec) {
             draw(page2, dateOnly, L.signDateP2, 9.5);
 
             const p2Samples = samples.slice(p1RowCount);
+            const baseX2 = L.p2TableStart ? L.p2TableStart.x : 52;
+            const startY2 = L.p2TableStart ? L.p2TableStart.y : 588;
             p2Samples.slice(0, 21).forEach((s, idx) => {
-                const y = L.p2TableStartY - (idx * L.p2RowHeight);
-                draw(page2, s.index, { x: 48, y }, 9.5);
-                draw(page2, s.name, { x: 75, y }, 9.5);
-                draw(page2, s.storage, { x: 245, y }, 8.5);
+                const y = startY2 - (idx * L.p2RowHeight);
+                draw(page2, s.index, { x: baseX2, y }, 9.5);
+                draw(page2, s.name, { x: baseX2 + 23, y }, 9.5);
+                draw(page2, s.storage, { x: baseX2 + 198, y }, 8.5);
             });
         }
 
