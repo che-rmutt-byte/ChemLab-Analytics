@@ -19,6 +19,8 @@ const BASE_01 = {
     rate2: { x: 459, y: 692 },
     rate3: { x: 495, y: 692 },
     rate4: { x: 532, y: 692 },
+    rateRegular: { x: 416, y: 677 },
+    rateUrgent: { x: 492, y: 677 },
     fullName: { x: 90, y: 638 },
     email: { x: 385, y: 638 },
     phone: { x: 90, y: 619 },
@@ -37,6 +39,10 @@ const BASE_01 = {
     shippingSame: { x: 135, y: 433 },
     shippingName: { x: 120, y: 413 },
     shippingAddress: { x: 120, y: 394 },
+    langThai: { x: 252, y: 375 },
+    langEnglish: { x: 292, y: 375 },
+    formatCertified: { x: 432, y: 375 },
+    formatUncertified: { x: 482, y: 375 },
     docSelf: { x: 195, y: 356 },
     docPost: { x: 275, y: 356 },
     // พิกัดหน้าที่ 2
@@ -46,6 +52,8 @@ const BASE_01 = {
     p2Rate2: { x: 459, y: 692 },
     p2Rate3: { x: 495, y: 692 },
     p2Rate4: { x: 532, y: 692 },
+    p2RateRegular: { x: 416, y: 677 },
+    p2RateUrgent: { x: 492, y: 677 },
     p2TableStartY: 590,
     p2RowHeight: 20.5,
     signNameP2: { x: 145, y: 78 },
@@ -60,6 +68,8 @@ const BASE_02 = {
     rate2: { x: 459, y: 692 },
     rate3: { x: 495, y: 692 },
     rate4: { x: 532, y: 692 },
+    rateRegular: { x: 416, y: 677 },
+    rateUrgent: { x: 492, y: 677 },
     fullName: { x: 90, y: 638 },
     email: { x: 385, y: 638 },
     phone: { x: 90, y: 619 },
@@ -74,6 +84,10 @@ const BASE_02 = {
     shippingSame: { x: 135, y: 453 },
     shippingName: { x: 120, y: 434 },
     shippingAddress: { x: 120, y: 415 },
+    langThai: { x: 252, y: 396 },
+    langEnglish: { x: 292, y: 396 },
+    formatCertified: { x: 432, y: 396 },
+    formatUncertified: { x: 482, y: 396 },
     docSelf: { x: 195, y: 377 },
     docPost: { x: 275, y: 377 },
     // พิกัดหน้าที่ 2
@@ -83,6 +97,8 @@ const BASE_02 = {
     p2Rate2: { x: 459, y: 692 },
     p2Rate3: { x: 495, y: 692 },
     p2Rate4: { x: 532, y: 692 },
+    p2RateRegular: { x: 416, y: 677 },
+    p2RateUrgent: { x: 492, y: 677 },
     p2TableStartY: 590,
     p2RowHeight: 20.5,
     signNameP2: { x: 145, y: 78 },
@@ -107,6 +123,7 @@ const PDF_LAYOUTS = {
         dispReturn: { x: 155, y: 207 },
         dispNoReturn: { x: 200, y: 207 },
         hazFlammable: { x: 392, y: 207 },
+        otherDetail: { x: 155, y: 185 },
         hazOdor: { x: 442, y: 207 },
         hazOther: { x: 482, y: 207 },
         signNameP1: { x: 145, y: 95 },
@@ -125,6 +142,7 @@ const PDF_LAYOUTS = {
         dispReturn: { x: 155, y: 227 },
         dispNoReturn: { x: 200, y: 227 },
         hazFlammable: { x: 392, y: 227 },
+        otherDetail: { x: 155, y: 205 },
         hazOdor: { x: 442, y: 227 },
         hazOther: { x: 482, y: 227 },
         signNameP1: { x: 145, y: 95 },
@@ -145,6 +163,7 @@ const PDF_LAYOUTS = {
         dispReturn: { x: 155, y: 265 },
         dispNoReturn: { x: 200, y: 265 },
         hazFlammable: { x: 392, y: 265 },
+        otherDetail: { x: 155, y: 245 },
         hazOdor: { x: 442, y: 265 },
         hazOther: { x: 482, y: 265 },
         p1TableStartY: 182,
@@ -165,6 +184,7 @@ const PDF_LAYOUTS = {
         dispReturn: { x: 155, y: 285 },
         dispNoReturn: { x: 200, y: 285 },
         hazFlammable: { x: 392, y: 285 },
+        otherDetail: { x: 155, y: 265 },
         hazOdor: { x: 442, y: 285 },
         hazOther: { x: 482, y: 285 },
         p1TableStartY: 198,
@@ -187,6 +207,7 @@ const PDF_LAYOUTS = {
         dispReturn: { x: 155, y: 255 },
         dispNoReturn: { x: 200, y: 255 },
         hazFlammable: { x: 392, y: 255 },
+        otherDetail: { x: 155, y: 235 },
         hazOdor: { x: 442, y: 255 },
         hazOther: { x: 482, y: 255 },
         p1TableStartY: 178,
@@ -207,6 +228,7 @@ const PDF_LAYOUTS = {
         dispReturn: { x: 155, y: 275 },
         dispNoReturn: { x: 200, y: 275 },
         hazFlammable: { x: 392, y: 275 },
+        otherDetail: { x: 155, y: 255 },
         hazOdor: { x: 442, y: 275 },
         hazOther: { x: 482, y: 275 },
         p1TableStartY: 194,
@@ -230,6 +252,7 @@ const PDF_LAYOUTS = {
         dispReturn: { x: 155, y: 253 },
         dispNoReturn: { x: 200, y: 253 },
         hazFlammable: { x: 392, y: 253 },
+        otherDetail: { x: 155, y: 233 },
         hazOdor: { x: 442, y: 253 },
         hazOther: { x: 482, y: 253 },
         p1TableStartY: 176,
@@ -251,6 +274,7 @@ const PDF_LAYOUTS = {
         dispReturn: { x: 155, y: 273 },
         dispNoReturn: { x: 200, y: 273 },
         hazFlammable: { x: 392, y: 273 },
+        otherDetail: { x: 155, y: 253 },
         hazOdor: { x: 442, y: 273 },
         hazOther: { x: 482, y: 273 },
         p1TableStartY: 192,
@@ -334,6 +358,8 @@ async function generateOfficialPdf(rec) {
         mark(page1, rateInfo.rate === 2, L.rate2);
         mark(page1, rateInfo.rate === 3, L.rate3);
         mark(page1, rateInfo.rate === 4, L.rate4);
+        mark(page1, rec.serviceRateType === 'อัตราปกติ', L.rateRegular);
+        mark(page1, rec.serviceRateType === 'อัตราเร่งด่วน', L.rateUrgent);
         draw(page1, rec.fullName, L.fullName, 10);
         draw(page1, rec.email, L.email, 9.5);
         draw(page1, rec.phone, L.phone, 10);
@@ -366,6 +392,10 @@ async function generateOfficialPdf(rec) {
 
         // การรับเอกสาร
         const docDel = rec.docDelivery || [];
+        mark(page1, rec.reportLanguage === 'ไทย', L.langThai);
+        mark(page1, rec.reportLanguage === 'อังกฤษ', L.langEnglish);
+        mark(page1, rec.reportFormat === 'รับรอง', L.formatCertified);
+        mark(page1, rec.reportFormat === 'ไม่รับรอง', L.formatUncertified);
         mark(page1, docDel.includes('ด้วยตนเอง'), L.docSelf);
         mark(page1, docDel.includes('ทางไปรษณีย์'), L.docPost);
 
@@ -414,6 +444,7 @@ async function generateOfficialPdf(rec) {
         mark(page1, haz.some(h => h.startsWith('อื่นๆ')), L.hazOther);
 
         // ลงนามหน้า 1
+        draw(page1, rec.otherDetail, L.otherDetail, 9.5);
         draw(page1, rec.fullName, L.signNameP1, 9.5);
         draw(page1, dateOnly, L.signDateP1, 9.5);
 
@@ -436,6 +467,8 @@ async function generateOfficialPdf(rec) {
             mark(page2, rateInfo.rate === 2, L.p2Rate2);
             mark(page2, rateInfo.rate === 3, L.p2Rate3);
             mark(page2, rateInfo.rate === 4, L.p2Rate4);
+            mark(page2, rec.serviceRateType === 'อัตราปกติ', L.p2RateRegular);
+            mark(page2, rec.serviceRateType === 'อัตราเร่งด่วน', L.p2RateUrgent);
             draw(page2, rec.fullName, L.signNameP2, 9.5);
             draw(page2, dateOnly, L.signDateP2, 9.5);
 
