@@ -128,7 +128,7 @@
             hazFlammable: 'อันตราย: สารไวไฟ',
             hazOdor: 'อันตราย: มีกลิ่น',
             hazOther: 'อันตราย: อื่นๆ',
-            p1TableStartY: 'ตารางหน้า 1: ตำแหน่ง Y แถวแรก (เลขเดียว)',
+            p1TableStart: 'ตารางหน้า 1: ตำแหน่ง X, Y แถวแรก',
             p1RowHeight: 'ตารางหน้า 1: ความสูงแต่ละแถว (เลขเดียว)',
             signNameP1: 'ชื่อในวงเล็บผู้ขอ (หน้า 1)',
             signDateP1: 'วันที่ลงนาม (หน้า 1)',
@@ -138,14 +138,13 @@
             p2Rate2: 'ติ๊ก อัตรา 2 (หน้า 2)',
             p2Rate3: 'ติ๊ก อัตรา 3 (หน้า 2)',
             p2Rate4: 'ติ๊ก อัตรา 4 (หน้า 2)',
-            p2TableStartY: 'ตารางหน้า 2: ตำแหน่ง Y แถวแรก (เลขเดียว)',
+            p2TableStart: 'ตารางหน้า 2: ตำแหน่ง X, Y แถวแรก',
             p2RowHeight: 'ตารางหน้า 2: ความสูงแต่ละแถว (เลขเดียว)',
             signNameP2: 'ชื่อในวงเล็บผู้ขอ (หน้า 2)',
             signDateP2: 'วันที่ลงนาม (หน้า 2)',
             rateRegular: 'ติ๊ก อัตราปกติ (หน้า 1)',
             rateUrgent: 'ติ๊ก อัตราเร่งด่วน (หน้า 1)',
-            langThai: 'รายงานผล: ภาษาไทย',
-            langEnglish: 'รายงานผล: ภาษาอังกฤษ',
+            reportLanguage: 'รายงานผล: ภาษา (ข้อความ)',
             formatCertified: 'รายงานผล: รับรอง',
             formatUncertified: 'รายงานผล: ไม่รับรอง',
             otherDetail: 'รายละเอียดอื่น ๆ (Other)',
@@ -347,8 +346,7 @@
 
                 mark(page1, L.docSelf);
                 mark(page1, L.docPost);
-                mark(page1, L.langThai);
-                mark(page1, L.langEnglish);
+                draw(page1, 'ภาษาไทย', L.reportLanguage, 9.5);
                 mark(page1, L.formatCertified);
                 mark(page1, L.formatUncertified);
 
@@ -394,12 +392,13 @@
 
                 // เติมตารางตัวอย่างจำลอง (หน้า 1 ถ้ามี + หน้า 2)
                 const p1RowCount = inst === 'BET' ? 0 : 4;
-                if (p1RowCount > 0 && L.p1TableStartY) {
+                if (p1RowCount > 0 && L.p1TableStart) {
+                    const baseX1 = L.p1TableStart.x;
                     for (let i = 0; i < p1RowCount; i++) {
-                        const y = L.p1TableStartY - (i * (L.p1RowHeight || 16.5));
-                        draw(page1, i + 1, { x: 48, y }, 9.5);
-                        draw(page1, `Sample-Test-0${i + 1}`, { x: 75, y }, 9.5);
-                        draw(page1, 'อุณหภูมิห้อง', { x: 245, y }, 8.5);
+                        const y = L.p1TableStart.y - (i * (L.p1RowHeight || 16.5));
+                        draw(page1, i + 1, { x: baseX1, y }, 9.5);
+                        draw(page1, `Sample-Test-0${i + 1}`, { x: baseX1 + 23, y }, 9.5);
+                        draw(page1, 'อุณหภูมิห้อง', { x: baseX1 + 198, y }, 8.5);
                     }
                 }
 
@@ -415,11 +414,13 @@
                     draw(page2, 'นายทดสอบ ระบบวิเคราะห์', L.signNameP2, 9.5);
                     draw(page2, '02/12/2026', L.signDateP2, 9.5);
 
+                    const baseX2 = L.p2TableStart ? L.p2TableStart.x : 52;
+                    const startY2 = L.p2TableStart ? L.p2TableStart.y : 588;
                     for (let i = 0; i < 20; i++) {
-                        const y = L.p2TableStartY - (i * L.p2RowHeight);
-                        draw(page2, p1RowCount + i + 1, { x: 48, y }, 9.5);
-                        draw(page2, `Sample-Test-${String(p1RowCount + i + 1).padStart(2, '0')}`, { x: 75, y }, 9.5);
-                        draw(page2, 'อุณหภูมิห้อง', { x: 245, y }, 8.5);
+                        const y = startY2 - (i * L.p2RowHeight);
+                        draw(page2, p1RowCount + i + 1, { x: baseX2, y }, 9.5);
+                        draw(page2, `Sample-Test-${String(p1RowCount + i + 1).padStart(2, '0')}`, { x: baseX2 + 23, y }, 9.5);
+                        draw(page2, 'อุณหภูมิห้อง', { x: baseX2 + 198, y }, 8.5);
                     }
                 }
 
