@@ -595,6 +595,7 @@
                     <p><span class="font-semibold text-navy-900">**</span> อัตราที่ 2 คืออาจารย์ในมหาวิทยาลัยเทคโนโลยีราชมงคลธัญบุรี</p>
                     <p><span class="font-semibold text-navy-900">**</span> อัตราที่ 3 คือหน่วยงานราชการภายนอกมหาวิทยาลัย มหาวิทยาลัยเอกชน</p>
                     <p><span class="font-semibold text-navy-900">**</span> อัตราที่ 4 คือหน่วยงานรัฐวิสาหกิจ บริษัทเอกชน</p>
+                    <p><span class="font-semibold text-navy-900">***</span> ราคาในตารางข้างต้นเป็น <strong>อัตราปกติ (Regular Rate)</strong> กรณีเลือก <strong>อัตราเร่งด่วน (Urgent Rate)</strong> จะเป็นการแทรกคิวทั้งหมดให้เป็นคิวล่าสุด โดยคิดค่าอัตราบริการเพิ่ม 30%</p>
                 </div>
             </div>
         </section>
@@ -909,11 +910,34 @@
                     </div>
 
                     <!-- กล่องแสดงรายการทดสอบย่อยตามเครื่องมือที่เลือก -->
-                    <div id="sub-test-items-container" class="hidden p-4 sm:p-5 rounded-2xl bg-mint-50/60 border border-mint-200">
+                    <div id="sub-test-items-container" class="hidden p-4 sm:p-5 rounded-2xl bg-mint-50/60 border border-mint-200 mb-5">
                         <p class="text-sm font-heading font-semibold text-navy-900 mb-3">
                             เลือกรายการทดสอบย่อยสำหรับเครื่อง <span id="sub-test-instrument-label" class="text-mint-700"></span> <span class="text-rose-500">*</span>
                         </p>
                         <div id="sub-test-items-list" class="space-y-2.5"></div>
+                    </div>
+
+                    <!-- เลือกประเภทอัตราค่าบริการ (อัตราปกติ / อัตราเร่งด่วน) -->
+                    <div id="service-rate-group" class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                        <label class="block text-sm font-medium text-slate-700 mb-3">
+                            เลือกประเภทอัตราค่าบริการทดสอบ <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white border-2 border-slate-200 cursor-pointer hover:border-mint-400 transition-all has-[:checked]:border-mint-600 has-[:checked]:bg-mint-50/70">
+                                <input type="radio" name="serviceRateType" value="อัตราปกติ" checked class="mt-1 w-4 h-4 accent-teal-600">
+                                <div>
+                                    <span class="block font-heading font-bold text-navy-900 text-sm">1. อัตราปกติ (Regular Rate)</span>
+                                    <span class="block text-xs text-slate-500 mt-0.5">ดำเนินการทดสอบตามลำดับคิวปกติ อัตราค่าบริการตามตาราง</span>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-white border-2 border-slate-200 cursor-pointer hover:border-amber-400 transition-all has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50/70">
+                                <input type="radio" name="serviceRateType" value="อัตราเร่งด่วน" class="mt-1 w-4 h-4 accent-amber-600">
+                                <div>
+                                    <span class="block font-heading font-bold text-navy-900 text-sm">2. อัตราเร่งด่วน (Urgent Rate)</span>
+                                    <span class="block text-xs text-amber-700 font-medium mt-0.5">แทรกคิวทั้งหมดให้เป็นคิวล่าสุด โดยคิดค่าอัตราบริการเพิ่ม 30%</span>
+                                </div>
+                            </label>
+                        </div>
                     </div>
                 </div>
 
@@ -1105,7 +1129,40 @@
                             </div>
                         </div>
 
-                        <!-- 3.4 การรับเอกสารต่าง ๆ -->
+                        <!-- 3.4 ใบรายงานผลการวิเคราะห์/ทดสอบ (ภาษา และ รูปแบบ) -->
+                        <div id="test-report-options-group" class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                            <h4 class="font-heading font-semibold text-navy-900 text-sm sm:text-base">ใบรายงานผลการวิเคราะห์/ทดสอบ (Test report)</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-2">ภาษา (Language) <span class="text-rose-500">*</span></label>
+                                    <div class="flex flex-wrap gap-3">
+                                        <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-mint-400 has-[:checked]:border-mint-600 has-[:checked]:bg-mint-50">
+                                            <input type="radio" name="reportLanguage" value="ไทย" class="accent-teal-600">
+                                            <span class="text-sm text-slate-700">ไทย</span>
+                                        </label>
+                                        <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-mint-400 has-[:checked]:border-mint-600 has-[:checked]:bg-mint-50">
+                                            <input type="radio" name="reportLanguage" value="อังกฤษ" class="accent-teal-600">
+                                            <span class="text-sm text-slate-700">อังกฤษ (English)</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-2">รูปแบบ (Report format) <span class="text-rose-500">*</span></label>
+                                    <div class="flex flex-wrap gap-3">
+                                        <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-mint-400 has-[:checked]:border-mint-600 has-[:checked]:bg-mint-50">
+                                            <input type="radio" name="reportFormat" value="รับรอง" class="accent-teal-600">
+                                            <span class="text-sm text-slate-700">รับรอง</span>
+                                        </label>
+                                        <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-mint-400 has-[:checked]:border-mint-600 has-[:checked]:bg-mint-50">
+                                            <input type="radio" name="reportFormat" value="ไม่รับรอง" class="accent-teal-600">
+                                            <span class="text-sm text-slate-700">ไม่รับรอง</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3.5 การรับเอกสารต่าง ๆ -->
                         <div id="doc-delivery-group" class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
                             <label class="block text-sm font-medium text-slate-700 mb-3">การรับเอกสารต่าง ๆ (Document collection/delivery) <span class="text-rose-500">*</span></label>
                             <div class="flex flex-wrap gap-4">
@@ -1210,6 +1267,16 @@
                                     class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none text-sm text-slate-800">
                             </div>
                         </div>
+                    </div>
+
+                    <!-- รายละเอียดอื่น ๆ (ถ้ามี) (Other) -->
+                    <div class="mt-5">
+                        <label for="otherDetail" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            รายละเอียดอื่น ๆ (ถ้ามี) (Other)
+                        </label>
+                        <textarea id="otherDetail" name="otherDetail" rows="2"
+                            placeholder="ระบุรายละเอียดหรือคำขอเพิ่มเติมอื่น ๆ (ถ้ามี)"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-mint-500 focus:ring-2 focus:ring-mint-500/20 outline-none text-slate-800 placeholder:text-slate-400"></textarea>
                     </div>
                 </div>
 
@@ -1696,7 +1763,8 @@
                     { code: '6.1', name: 'ค่าเตรียมตัวอย่าง (บด, อบแห้ง)', r1: '100', r2: '300', r3: '500', r4: '700', unit: 'ตัวอย่าง' },
                     { code: '6.2', name: 'ค่ากำจัดตัวอย่างของแข็ง (กรัม)', r1: '-', r2: '100', r3: '150', r4: '200', unit: 'ตัวอย่าง' },
                     { code: '6.3', name: 'ค่ากำจัดตัวอย่างของเหลว (มล.)', r1: '-', r2: '100', r3: '200', r4: '300', unit: 'ตัวอย่าง' },
-                    { code: '6.4', name: 'ค่าส่งเอกสารทางไปรษณีย์ น้ำหนักไม่เกิน 20 กรัม', r1: '100', r2: '100', r3: '100', r4: '100', unit: 'ครั้ง', isFlatRate: true }
+                    { code: '6.4', name: 'ค่าส่งเอกสารทางไปรษณีย์ น้ำหนักไม่เกิน 20 กรัม', r1: '100', r2: '100', r3: '100', r4: '100', unit: 'ครั้ง', isFlatRate: true },
+                    { code: '6.5', name: 'อัตราเร่งด่วน (Urgent Rate) : แทรกคิวทั้งหมดให้เป็นคิวล่าสุด คิดค่าอัตราบริการเพิ่ม', r1: '30%', r2: '30%', r3: '30%', r4: '30%', unit: 'ของค่าบริการ', isFlatRate: true }
                 ]
             }
         ];
@@ -2380,6 +2448,19 @@
                     return showFormError('กรุณาเลือกการรับคืนตัวอย่าง (รับคืน หรือ ไม่รับคืน)', document.getElementById('sample-disposition-group'));
                 }
 
+                // ตรวจสอบค่าที่เพิ่มใหม่ (ประเภทอัตราทดสอบ, ภาษา/รูปแบบรายงานผล, รายละเอียดอื่นๆ)
+                const serviceRateType = document.querySelector('input[name="serviceRateType"]:checked')?.value || 'อัตราปกติ';
+                const reportLanguage = document.querySelector('input[name="reportLanguage"]:checked')?.value || '';
+                const reportFormat = document.querySelector('input[name="reportFormat"]:checked')?.value || '';
+                const otherDetail = document.getElementById('otherDetail').value.trim();
+
+                if (!reportLanguage) {
+                    return showFormError('กรุณาเลือกภาษาของใบรายงานผล (ไทย หรือ อังกฤษ)', document.getElementById('test-report-options-group'));
+                }
+                if (!reportFormat) {
+                    return showFormError('กรุณาเลือกรูปแบบของใบรายงานผล (รับรอง หรือ ไม่รับรอง)', document.getElementById('test-report-options-group'));
+                }
+
                 const hazardous = Array.from(document.querySelectorAll('input[name="hazardous"]:checked')).map(cb => {
                     if (cb.value === 'อื่นๆ') {
                         const detail = document.getElementById('hazardOtherDetail').value.trim();
@@ -2396,6 +2477,7 @@
                     ownerEmail: currentUser ? currentUser.email : email,
                     instrument,
                     subTestItems: checkedSubItems,
+                    serviceRateType,
                     fullName,
                     organization,
                     phone,
@@ -2408,13 +2490,16 @@
                     receipt: { name: receiptName, taxId: receiptTaxId, address: receiptAddress },
                     report: { name: reportName, address: reportAddress },
                     shipping: { name: shippingName, address: shippingAddress },
+                    reportLanguage,
+                    reportFormat,
                     docDelivery,
                     sampleCount,
                     sampleType,
                     samples: samples.map(({ index, name, storage }) => ({ index, name, storage })),
                     testCondition,
                     sampleDisposition,
-                    hazardous
+                    hazardous,
+                    otherDetail
                 };
 
                 // ส่งไปยัง Google Apps Script เพื่อรันรหัสงานและบันทึกลงชีตประจำเครื่อง (BET/CHNS/FTIR/TGA)
@@ -2524,6 +2609,10 @@
                     <span class="text-slate-500 shrink-0">ทุนวิจัย:</span>
                     <span class="font-medium text-navy-900 text-right">${escapeHtml(record.researchGrant)}</span>
                 </div>` : ''}
+                <div class="flex justify-between gap-2 border-b border-slate-200/70 pb-1.5">
+                    <span class="text-slate-500 shrink-0">ประเภทอัตรา / รายงานผล:</span>
+                    <span class="font-medium text-navy-900 text-right">${escapeHtml(record.serviceRateType || 'อัตราปกติ')} | ภาษา${escapeHtml(record.reportLanguage || '-')} (${escapeHtml(record.reportFormat || '-')})</span>
+                </div>
                 <div class="flex justify-between gap-2 border-b border-slate-200/70 pb-1.5">
                     <span class="text-slate-500 shrink-0">รับเอกสาร / คืนตัวอย่าง:</span>
                     <span class="font-medium text-navy-900 text-right">${escapeHtml(record.docDelivery.join(', '))} / ${escapeHtml(record.sampleDisposition)}</span>
@@ -2961,7 +3050,7 @@
                     <div class="px-5 sm:px-6 py-4 bg-slate-50/80 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                         <div class="flex flex-wrap items-center gap-2.5">
                             <span class="px-3.5 py-1 rounded-xl bg-navy-900 text-mint-400 font-heading font-bold text-sm sm:text-base tracking-wider">${escapeHtml(rec.jobCode)}</span>
-                            <span class="px-2.5 py-1 rounded-lg border text-xs font-heading font-bold ${instColors[rec.instrument] || 'bg-slate-100 text-slate-700'}">${escapeHtml(rec.instrument)}</span>
+                            <span class="px-2.5 py-1 rounded-lg border text-xs font-heading font-bold ${instColors[rec.instrument] || 'bg-slate-100 text-slate-700'}">${escapeHtml(rec.instrument)}</span>${rec.serviceRateType === 'อัตราเร่งด่วน' ? `<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 border border-rose-200 text-xs font-heading font-bold">⚡ อัตราเร่งด่วน (+30%)</span>` : ''}
                             <span class="text-xs text-slate-500">ส่งเมื่อ ${escapeHtml(rec.createdAt)}</span>
                             <span class="px-2.5 py-1 rounded-full bg-mint-100 text-mint-800 font-heading text-xs font-semibold">
                                 ขั้นที่ ${currentStep}/8: ${escapeHtml(currentStepObj.label)}
@@ -3306,6 +3395,8 @@
                     <p><strong>ใบรายงานผล:</strong> ${escapeHtml(rec.report.name)}<br><span class="text-slate-500">${escapeHtml(rec.report.address)}</span></p>
                     <p><strong>ที่อยู่จัดส่ง:</strong> ${escapeHtml(rec.shipping.name)}<br><span class="text-slate-500">${escapeHtml(rec.shipping.address)}</span></p>
                     <p><strong>การรับเอกสาร:</strong> ${escapeHtml(rec.docDelivery.join(', '))}</p>
+                    <p><strong>ประเภทอัตราค่าบริการ:</strong> ${escapeHtml(rec.serviceRateType || 'อัตราปกติ')}${rec.serviceRateType === 'อัตราเร่งด่วน' ? ' (แทรกคิวล่าสุด คิดเพิ่ม 30%)' : ''}</p>
+                    <p><strong>ใบรายงานผล (Test report):</strong> ภาษา${escapeHtml(rec.reportLanguage || '-')} | รูปแบบ: ${escapeHtml(rec.reportFormat || '-')}</p>
                 </div>
 
                 <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2">
@@ -3317,6 +3408,7 @@
                     <p><strong>สภาวะทดสอบ (Condition):</strong> ${escapeHtml(rec.testCondition || '-')}</p>
                     <p><strong>การรับคืนตัวอย่าง:</strong> ${escapeHtml(rec.sampleDisposition)}</p>
                     <p><strong>ความเป็นอันตราย:</strong> ${rec.hazardous.length > 0 ? escapeHtml(rec.hazardous.join(', ')) : 'ไม่มี'}</p>
+                    <p><strong>รายละเอียดอื่น ๆ (Other):</strong> ${escapeHtml(rec.otherDetail || '-')}</p>
                 </div>
             `;
 
