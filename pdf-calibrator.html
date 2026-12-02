@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Coordinate Calibrator | เครื่องมือปรับพิกัดฟอร์ม PDF</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://unpkg.com/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
+    <!-- ดึงค่าพิกัดเดิมจากไฟล์ pdf-generator.js ของคุณมาใช้งานโดยตรง -->
+    <script src="pdf-generator.js"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 h-screen flex flex-col overflow-hidden font-sans">
+
+    <!-- แถบเครื่องมือด้านบน -->
+    <header class="bg-slate-800 border-b border-slate-700 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-teal-500/20 text-teal-300 font-bold text-sm">PDF Calibrator</span>
+            <select id="form-selector" onchange="onSelectForm()" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-white text-sm font-semibold focus:border-teal-400 outline-none">
+                <option value="01-BET">form-01-BET.pdf (ภายใน - BET)</option>
+                <option value="02-BET">form-02-BET.pdf (ภายนอก - BET)</option>
+                <option value="01-CHNS">form-01-CHNS.pdf (ภายใน - CHNS)</option>
+                <option value="02-CHNS">form-02-CHNS.pdf (ภายนอก - CHNS)</option>
+                <option value="01-FTIR">form-01-FTIR.pdf (ภายใน - FTIR)</option>
+                <option value="02-FTIR">form-02-FTIR.pdf (ภายนอก - FTIR)</option>
+                <option value="01-TGA">form-01-TGA.pdf (ภายใน - TGA)</option>
+                <option value="02-TGA">form-02-TGA.pdf (ภายนอก - TGA)</option>
+            </select>
+
+            <label class="inline-flex items-center gap-2 text-sm text-slate-300 cursor-pointer select-none bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-700">
+                <input type="checkbox" id="grid-toggle" checked onchange="renderCalibratedPdf()" class="accent-teal-500 w-4 h-4">
+                <span>แสดงเส้นตารางพิกัด (Grid)</span>
+            </label>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <span id="status-msg" class="text-xs text-teal-300 mr-2"></span>
+            <button type="button" onclick="renderCalibratedPdf()" class="px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-sm font-medium transition-colors">
+                รีเฟรชพรีวิว
+            </button>
+            <button type="button" onclick="copyAllLayoutsCode()" class="px-4 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 text-sm font-bold shadow transition-colors">
+                คัดลอกโค้ด PDF_LAYOUTS ทั้งหมด
+            </button>
+        </div>
+    </header>
+
+    <!-- พื้นที่ทำงานแบ่ง 2 ฝั่ง: ซ้าย = แก้เลขพิกัด, ขวา = พรีวิว PDF -->
+    <div class="flex-1 flex overflow-hidden">
+        <!-- ฝั่งซ้าย: รายการพิกัดทั้งหมดของฟอร์มที่เลือก -->
+        <aside class="w-[430px] bg-slate-800/80 border-r border-slate-700 flex flex-col shrink-0">
+            <div class="p-3 border-b border-slate-700 bg-slate-800">
+                <input type="text" id="field-search" oninput="renderFieldsList()" placeholder="ค้นหาชื่อช่อง เช่น rate, receipt, haz, p2..."
+                    class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white placeholder:text-slate-400 outline-none focus:border-teal-400">
+                <p class="text-[11px] text-slate-400 mt-1.5">
+                    * ระบบเติมข้อมูลจำลอง + ติ๊กถูก <code class="text-teal-300">/</code> ครบทุกช่องให้อัตโนมัติเพื่อเช็กตำแหน่งพร้อมกัน
+                </p>
+            </div>
+            <div id="fields-container" class="flex-1 overflow-y-auto p-3 space-y-2">
+                <!-- เติมช่องปรับพิกัดผ่าน JS -->
+            </div>
+        </aside>
+
+        <!-- ฝั่งขวา: แสดงไฟล์ PDF สดๆ -->
+        <main class="flex-1 bg-slate-950 relative flex flex-col">
+            <div id="error-overlay" class="hidden absolute inset-0 z-20 bg-slate-950/90 flex items-center justify-center p-6">
+                <div class="max-w-md bg-slate-800 border border-rose-500/50 rounded-2xl p-6 text-center space-y-3">
+                    <h2 class="text-lg font-bold text-rose-400">ไม่สามารถโหลดไฟล์ PDF ได้</h2>
+                    <p id="error-detail" class="text-sm text-slate-300"></p>
+                    <p class="text-xs text-slate-400">คำแนะนำ: กรุณาเปิดไฟล์นี้ผ่าน VS Code <strong>Live Server</strong> หรือ <strong>localhost</strong> (ห้ามดับเบิลคลิกเปิดแบบ file://)</p>
+                </div>
+            </div>
+            <iframe id="pdf-preview-frame" class="w-full h-full border-0"></iframe>
+        </main>
+    </div>
+
+    <script>
+        // คำอธิบายชื่อตัวแปรภาษาไทยเพื่อให้หาง่าย
+        const FIELD_LABELS_TH = {
+            jobCode: 'เลขที่คำขอ (หน้า 1)',
+            date: 'วันที่ (หน้า 1)',
+            rate1: 'ติ๊ก อัตรา 1 (หน้า 1)',
+            rate2: 'ติ๊ก อัตรา 2 (หน้า 1)',
+            rate3: 'ติ๊ก อัตรา 3 (หน้า 1)',
+            rate4: 'ติ๊ก อัตรา 4 (หน้า 1)',
+            fullName: 'ชื่อผู้ขอรับบริการ',
+            email: 'E-mail',
+            phone: 'เบอร์มือถือ',
+            ccEmail: 'CC E-mail',
+            organization: 'หน่วยงาน (ฟอร์ม 02)',
+            advisor: 'อาจารย์ที่ปรึกษา (ฟอร์ม 01)',
+            statusUndergrad: 'ติ๊ก ป.ตรี (ฟอร์ม 01)',
+            statusMaster: 'ติ๊ก ป.โท/เอก (ฟอร์ม 01)',
+            statusLecturer: 'ติ๊ก อาจารย์ (ฟอร์ม 01)',
+            researchGrant: 'ทุนวิจัย (ฟอร์ม 01)',
+            receiptName: '(1) ชื่อออกใบเสร็จ',
+            receiptTaxId: '(1) เลขผู้เสียภาษี',
+            receiptAddress: '(1) ที่อยู่ออกใบเสร็จ',
+            reportSame: '(2) ติ๊ก เหมือนข้อ 1 (รายงานผล)',
+            reportName: '(2) ชื่อใบรายงานผล',
+            reportAddress: '(2) ที่อยู่ใบรายงานผล',
+            shippingSame: '(2/3) ติ๊ก เหมือนข้อ 1 (จัดส่ง)',
+            shippingName: '(2/3) ชื่อจัดส่ง',
+            shippingAddress: '(2/3) ที่อยู่จัดส่ง',
+            docSelf: 'ติ๊ก รับเอกสารด้วยตนเอง',
+            docPost: 'ติ๊ก รับเอกสารทางไปรษณีย์',
+            betSurface: 'BET: พื้นผิวจำเพาะ',
+            betPore: 'BET: ขนาดรูพรุน',
+            betCo2: 'BET: ดูดซับ CO2',
+            chnsCHN: 'CHNS: %CHN',
+            chnsCHNS: 'CHNS: %CHNS',
+            chnsS: 'CHNS: %S',
+            chnsProtein: 'CHNS: %Protein',
+            ftirWavelengthChk: 'FTIR: ติ๊ก Wavelength',
+            ftirWavelengthText: 'FTIR: ข้อความ Wavelength',
+            ftirUatrUnid: 'FTIR: UATR ไม่ระบุชนิด',
+            ftirUatrId: 'FTIR: UATR ระบุชนิด',
+            tgaDsc: 'TGA: TGA/DSC',
+            tgaOnly: 'TGA: TGA',
+            dscOnly: 'TGA: DSC',
+            tgaProximate: 'TGA: Proximate',
+            condition: 'สภาวะทดสอบ (Condition)',
+            sampleCount: 'จำนวนตัวอย่าง',
+            storageRoom: 'เก็บ: อุณหภูมิห้อง',
+            storageCool: 'เก็บ: แช่เย็น',
+            storageDesic: 'เก็บ: โถดูดความชื้น',
+            dispReturn: 'ติ๊ก รับคืนตัวอย่าง',
+            dispNoReturn: 'ติ๊ก ไม่รับคืนตัวอย่าง',
+            hazFlammable: 'อันตราย: สารไวไฟ',
+            hazOdor: 'อันตราย: มีกลิ่น',
+            hazOther: 'อันตราย: อื่นๆ',
+            p1TableStartY: 'ตารางหน้า 1: ตำแหน่ง Y แถวแรก (เลขเดียว)',
+            p1RowHeight: 'ตารางหน้า 1: ความสูงแต่ละแถว (เลขเดียว)',
+            signNameP1: 'ชื่อในวงเล็บผู้ขอ (หน้า 1)',
+            signDateP1: 'วันที่ลงนาม (หน้า 1)',
+            p2JobCode: 'เลขที่คำขอ (หน้า 2)',
+            p2Date: 'วันที่ (หน้า 2)',
+            p2Rate1: 'ติ๊ก อัตรา 1 (หน้า 2)',
+            p2Rate2: 'ติ๊ก อัตรา 2 (หน้า 2)',
+            p2Rate3: 'ติ๊ก อัตรา 3 (หน้า 2)',
+            p2Rate4: 'ติ๊ก อัตรา 4 (หน้า 2)',
+            p2TableStartY: 'ตารางหน้า 2: ตำแหน่ง Y แถวแรก (เลขเดียว)',
+            p2RowHeight: 'ตารางหน้า 2: ความสูงแต่ละแถว (เลขเดียว)',
+            signNameP2: 'ชื่อในวงเล็บผู้ขอ (หน้า 2)',
+            signDateP2: 'วันที่ลงนาม (หน้า 2)'
+        };
+
+        let currentFormKey = '01-BET';
+        let localFontBytes = null;
+        let pdfBytesCache = {};
+        let renderTimer = null;
+
+        function onSelectForm() {
+            currentFormKey = document.getElementById('form-selector').value;
+            renderFieldsList();
+            renderCalibratedPdf();
+        }
+
+        function renderFieldsList() {
+            const container = document.getElementById('fields-container');
+            const query = document.getElementById('field-search').value.trim().toLowerCase();
+            const layout = PDF_LAYOUTS[currentFormKey];
+            if (!layout) return;
+
+            let html = '';
+            Object.keys(layout).forEach(key => {
+                const labelTh = FIELD_LABELS_TH[key] || key;
+                if (query && !key.toLowerCase().includes(query) && !labelTh.toLowerCase().includes(query)) {
+                    return;
+                }
+                const val = layout[key];
+
+                if (typeof val === 'number') {
+                    // กรณีเป็นค่าตัวเลขเดี่ยว เช่น p2TableStartY, p2RowHeight
+                    html += `
+                        <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <span class="block text-xs font-bold text-amber-300 truncate">${labelTh}</span>
+                                <span class="text-[10px] text-slate-400 font-mono">${key}</span>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="nudgeSingle('${key}', -1)" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-bold">-</button>
+                                <input type="number" step="0.5" value="${val}" onchange="updateSingle('${key}', this.value)"
+                                    class="w-16 text-center px-1.5 py-1 rounded bg-slate-800 border border-slate-600 text-xs text-white font-mono">
+                                <button type="button" onclick="nudgeSingle('${key}', 1)" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-bold">+</button>
+                            </div>
+                        </div>
+                    `;
+                } else if (val && typeof val === 'object') {
+                    // กรณีเป็นพิกัด { x, y }
+                    html += `
+                        <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2.5 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-100">${labelTh}</span>
+                                <span class="text-[10px] text-slate-400 font-mono">${key}</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="flex items-center gap-1 bg-slate-800 px-2 py-1 rounded-lg border border-slate-700">
+                                    <span class="text-[11px] text-sky-400 font-bold w-4">X:</span>
+                                    <button type="button" onclick="nudgeXY('${key}', 'x', -1)" class="px-1.5 rounded bg-slate-700 hover:bg-slate-600 text-xs">-</button>
+                                    <input type="number" value="${val.x}" oninput="updateXY('${key}', 'x', this.value)"
+                                        class="w-full text-center bg-transparent text-xs text-white font-mono outline-none">
+                                    <button type="button" onclick="nudgeXY('${key}', 'x', 1)" class="px-1.5 rounded bg-slate-700 hover:bg-slate-600 text-xs">+</button>
+                                </div>
+                                <div class="flex items-center gap-1 bg-slate-800 px-2 py-1 rounded-lg border border-slate-700">
+                                    <span class="text-[11px] text-rose-400 font-bold w-4">Y:</span>
+                                    <button type="button" onclick="nudgeXY('${key}', 'y', -1)" class="px-1.5 rounded bg-slate-700 hover:bg-slate-600 text-xs">-</button>
+                                    <input type="number" value="${val.y}" oninput="updateXY('${key}', 'y', this.value)"
+                                        class="w-full text-center bg-transparent text-xs text-white font-mono outline-none">
+                                    <button type="button" onclick="nudgeXY('${key}', 'y', 1)" class="px-1.5 rounded bg-slate-700 hover:bg-slate-600 text-xs">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            container.innerHTML = html;
+        }
+
+        function updateXY(key, axis, newVal) {
+            const num = parseFloat(newVal);
+            if (!isNaN(num)) {
+                PDF_LAYOUTS[currentFormKey][key][axis] = num;
+                scheduleRender();
+            }
+        }
+
+        function nudgeXY(key, axis, delta) {
+            PDF_LAYOUTS[currentFormKey][key][axis] += delta;
+            renderFieldsList();
+            scheduleRender();
+        }
+
+        function updateSingle(key, newVal) {
+            const num = parseFloat(newVal);
+            if (!isNaN(num)) {
+                PDF_LAYOUTS[currentFormKey][key] = num;
+                scheduleRender();
+            }
+        }
+
+        function nudgeSingle(key, delta) {
+            PDF_LAYOUTS[currentFormKey][key] += delta;
+            renderFieldsList();
+            scheduleRender();
+        }
+
+        function scheduleRender() {
+            clearTimeout(renderTimer);
+            renderTimer = setTimeout(renderCalibratedPdf, 180);
+        }
+
+        async function renderCalibratedPdf() {
+            const statusEl = document.getElementById('status-msg');
+            const errOverlay = document.getElementById('error-overlay');
+            statusEl.textContent = 'กำลังอัปเดต PDF...';
+
+            try {
+                const [formType, inst] = currentFormKey.split('-');
+                const isInternal = formType === '01';
+                const pdfPath = `forms/form-${currentFormKey}.pdf`;
+
+                if (!pdfBytesCache[pdfPath]) {
+                    const res = await fetch(pdfPath);
+                    if (!res.ok) throw new Error(`หาไฟล์ ${pdfPath} ไม่พบ`);
+                    pdfBytesCache[pdfPath] = await res.arrayBuffer();
+                }
+
+                if (!localFontBytes) {
+                    const fRes = await fetch(THAI_FONT_URL);
+                    if (!fRes.ok) throw new Error(`หาไฟล์ฟอนต์ ${THAI_FONT_URL} ไม่พบ`);
+                    localFontBytes = await fRes.arrayBuffer();
+                }
+
+                errOverlay.classList.add('hidden');
+
+                const { PDFDocument, rgb } = PDFLib;
+                const pdfDoc = await PDFDocument.load(pdfBytesCache[pdfPath]);
+                pdfDoc.registerFontkit(fontkit);
+                const thaiFont = await pdfDoc.embedFont(localFontBytes);
+
+                const pages = pdfDoc.getPages();
+                const page1 = pages[0];
+                const page2 = pages[1];
+                const L = PDF_LAYOUTS[currentFormKey];
+                const black = rgb(0.05, 0.1, 0.2);
+
+                const draw = (page, text, pos, size = 10) => {
+                    if (!page || !pos || !text) return;
+                    page.drawText(String(text), { x: pos.x, y: pos.y, size: size + 4, font: thaiFont, color: black });
+                };
+
+                const mark = (page, pos) => {
+                    if (page && pos) {
+                        page.drawText('/', { x: pos.x + 2, y: pos.y, size: 16, font: thaiFont, color: black });
+                    }
+                };
+
+                if (document.getElementById('grid-toggle').checked && typeof drawDebugGrid === 'function') {
+                    pages.forEach(p => drawDebugGrid(p, thaiFont, rgb));
+                }
+
+                // เติมข้อมูลจำลองครบทุกช่องพร้อมกัน!
+                draw(page1, `${inst}69001`, L.jobCode, 10);
+                draw(page1, '02/12/2026', L.date, 10);
+                mark(page1, L.rate1);
+                mark(page1, L.rate2);
+                mark(page1, L.rate3);
+                mark(page1, L.rate4);
+
+                draw(page1, 'นายทดสอบ ระบบวิเคราะห์', L.fullName, 10);
+                draw(page1, 'test.user@rmutt.ac.th', L.email, 9.5);
+                draw(page1, '081-234-5678', L.phone, 10);
+                draw(page1, 'advisor@rmutt.ac.th', L.ccEmail, 9.5);
+
+                if (isInternal) {
+                    draw(page1, 'ผศ.ดร.สมหญิง อาจารย์ที่ปรึกษา', L.advisor, 10);
+                    mark(page1, L.statusUndergrad);
+                    mark(page1, L.statusMaster);
+                    mark(page1, L.statusLecturer);
+                    draw(page1, 'ทุนวิจัย วช. 2569', L.researchGrant, 9.5);
+                } else {
+                    draw(page1, 'บริษัท ทดสอบวัสดุ จำกัด (มหาชน)', L.organization, 10);
+                }
+
+                draw(page1, 'มหาวิทยาลัยเทคโนโลยีราชมงคลธัญบุรี', L.receiptName, 10);
+                draw(page1, '0994000153180', L.receiptTaxId, 10);
+                draw(page1, '39 หมู่ 1 ถ.รังสิต-นครนายก ต.คลองหก อ.คลองหลวง จ.ปทุมธานี 12110', L.receiptAddress, 9.5);
+
+                mark(page1, L.reportSame);
+                draw(page1, 'ชื่อใบรายงานผล (ทดสอบตำแหน่ง)', L.reportName, 10);
+                draw(page1, 'ที่อยู่ใบรายงานผล 123/45 ต.คลองหก อ.คลองหลวง จ.ปทุมธานี', L.reportAddress, 9.5);
+
+                mark(page1, L.shippingSame);
+                draw(page1, 'ชื่อผู้รับจัดส่งเอกสาร (ทดสอบตำแหน่ง)', L.shippingName, 10);
+                draw(page1, 'ที่อยู่จัดส่ง 99/9 ถ.พหลโยธิน จ.ปทุมธานี 12110', L.shippingAddress, 9.5);
+
+                mark(page1, L.docSelf);
+                mark(page1, L.docPost);
+
+                // ติ๊กครบทุกรายการทดสอบของเครื่องนั้นๆ
+                if (inst === 'BET') {
+                    mark(page1, L.betSurface);
+                    mark(page1, L.betPore);
+                    mark(page1, L.betCo2);
+                    draw(page1, 'Degas 120 °C 6 ชม. ภายใต้ก๊าซ N2 (ทดสอบข้อความ Condition)', L.condition, 9.5);
+                } else if (inst === 'CHNS') {
+                    mark(page1, L.chnsCHN);
+                    mark(page1, L.chnsCHNS);
+                    mark(page1, L.chnsS);
+                    mark(page1, L.chnsProtein);
+                } else if (inst === 'FTIR') {
+                    mark(page1, L.ftirWavelengthChk);
+                    draw(page1, '4000 - 400 cm-1', L.ftirWavelengthText, 9.5);
+                    mark(page1, L.ftirUatrUnid);
+                    mark(page1, L.ftirUatrId);
+                } else if (inst === 'TGA') {
+                    mark(page1, L.tgaDsc);
+                    mark(page1, L.tgaOnly);
+                    mark(page1, L.dscOnly);
+                    mark(page1, L.tgaProximate);
+                    draw(page1, '30 - 800 °C อัตรา 10 °C/min ก๊าซ N2 (ทดสอบ Condition)', L.condition, 9.5);
+                }
+
+                draw(page1, '24 ตัวอย่าง', L.sampleCount, 10);
+                mark(page1, L.storageRoom);
+                mark(page1, L.storageCool);
+                mark(page1, L.storageDesic);
+
+                mark(page1, L.dispReturn);
+                mark(page1, L.dispNoReturn);
+
+                mark(page1, L.hazFlammable);
+                mark(page1, L.hazOdor);
+                mark(page1, L.hazOther);
+
+                draw(page1, 'นายทดสอบ ระบบวิเคราะห์', L.signNameP1, 9.5);
+                draw(page1, '02/12/2026', L.signDateP1, 9.5);
+
+                // เติมตารางตัวอย่างจำลอง (หน้า 1 ถ้ามี + หน้า 2)
+                const p1RowCount = inst === 'BET' ? 0 : 4;
+                if (p1RowCount > 0 && L.p1TableStartY) {
+                    for (let i = 0; i < p1RowCount; i++) {
+                        const y = L.p1TableStartY - (i * (L.p1RowHeight || 16.5));
+                        draw(page1, i + 1, { x: 48, y }, 9.5);
+                        draw(page1, `Sample-Test-0${i + 1}`, { x: 75, y }, 9.5);
+                        draw(page1, 'อุณหภูมิห้อง', { x: 245, y }, 8.5);
+                    }
+                }
+
+                if (page2) {
+                    draw(page2, `${inst}69001`, L.p2JobCode, 10);
+                    draw(page2, '02/12/2026', L.p2Date, 10);
+                    mark(page2, L.p2Rate1);
+                    mark(page2, L.p2Rate2);
+                    mark(page2, L.p2Rate3);
+                    mark(page2, L.p2Rate4);
+                    draw(page2, 'นายทดสอบ ระบบวิเคราะห์', L.signNameP2, 9.5);
+                    draw(page2, '02/12/2026', L.signDateP2, 9.5);
+
+                    for (let i = 0; i < 20; i++) {
+                        const y = L.p2TableStartY - (i * L.p2RowHeight);
+                        draw(page2, p1RowCount + i + 1, { x: 48, y }, 9.5);
+                        draw(page2, `Sample-Test-${String(p1RowCount + i + 1).padStart(2, '0')}`, { x: 75, y }, 9.5);
+                        draw(page2, 'อุณหภูมิห้อง', { x: 245, y }, 8.5);
+                    }
+                }
+
+                const outBytes = await pdfDoc.save();
+                const blob = new Blob([outBytes], { type: 'application/pdf' });
+                const blobUrl = URL.createObjectURL(blob);
+                const iframe = document.getElementById('pdf-preview-frame');
+                if (iframe.dataset.prevUrl) URL.revokeObjectURL(iframe.dataset.prevUrl);
+                iframe.dataset.prevUrl = blobUrl;
+                iframe.src = blobUrl + '#zoom=110';
+                statusEl.textContent = 'อัปเดตล่าสุดแล้ว';
+            } catch (err) {
+                console.error(err);
+                document.getElementById('error-detail').textContent = err.message;
+                errOverlay.classList.remove('hidden');
+                statusEl.textContent = 'เกิดข้อผิดพลาด';
+            }
+        }
+
+        function copyAllLayoutsCode() {
+            const formatted = `const PDF_LAYOUTS = ${JSON.stringify(PDF_LAYOUTS, null, 4)};`;
+            navigator.clipboard.writeText(formatted).then(() => {
+                alert('คัดลอกโค้ด PDF_LAYOUTS ทั้งหมด 8 ฟอร์มเรียบร้อยแล้ว!\n\nให้นำไปวางทับตั้งแต่บรรทัด const PDF_LAYOUTS = { ... }; ในไฟล์ pdf-generator.js ได้เลยครับ');
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderFieldsList();
+            renderCalibratedPdf();
+        });
+    </script>
+</body>
+</html>
