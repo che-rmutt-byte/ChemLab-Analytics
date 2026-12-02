@@ -441,10 +441,17 @@ async function generateOfficialPdf(rec) {
         const haz = rec.hazardous || [];
         mark(page1, haz.some(h => h.includes('สารไวไฟ')), L.hazFlammable);
         mark(page1, haz.some(h => h.includes('มีกลิ่น')), L.hazOdor);
-        mark(page1, haz.some(h => h.startsWith('อื่นๆ')), L.hazOther);
+        const otherHazItem = haz.find(h => h.startsWith('อื่นๆ'));
+        mark(page1, Boolean(otherHazItem), L.hazOther);
+        const otherHazText = otherHazItem ? otherHazItem.replace(/^อื่นๆ\s*\(?|\)?$/g, '').trim() : '';
+
+        // พิมพ์รายละเอียดความเป็นอันตราย "อื่นๆ" ต่อท้ายช่องติ๊กอื่นๆ (ถ้ามี) และพิมพ์ otherDetail ในช่องรายละเอียดอื่นๆ
+        if (otherHazText && L.hazOther) {
+            draw(page1, `(${otherHazText})`, { x: L.hazOther.x + 28, y: L.hazOther.y }, 9);
+        }
+        draw(page1, rec.otherDetail, L.otherDetail, 9.5);
 
         // ลงนามหน้า 1
-        draw(page1, rec.otherDetail, L.otherDetail, 9.5);
         draw(page1, rec.fullName, L.signNameP1, 9.5);
         draw(page1, dateOnly, L.signDateP1, 9.5);
 
