@@ -4,44 +4,35 @@
  * เติมข้อมูลคำขอทดสอบลงบนไฟล์ PDF ต้นฉบับจริง (A4: กว้าง 595 x สูง 842 pt)
  * จุดพิกัด (0, 0) ของ PDF อยู่ที่มุมล่างซ้าย (X เพิ่มไปทางขวา, Y เพิ่มขึ้นด้านบน)
  * ============================================================================
- */
-
-// ปรับเป็น true ชั่วคราวถ้าต้องการให้ตีตารางพิกัด (X, Y) ทับลงบน PDF เพื่อเช็กตำแหน่งเป๊ะๆ false
-const DEBUG_GRID = true;
-
-// ลิงก์ฟอนต์ภาษาไทย Sarabun (.ttf) สำหรับฝังลงใน PDF
-const THAI_FONT_URL = 'fonts/THSarabun.ttf'; // ฟอนต์ TH SarabunPSK ที่วางไว้ในโฟลเดอร์ fonts/
-
-// ตารางพิกัด (X, Y) เบื้องต้นสำหรับแต่ละฟอร์ม (สามารถปรับตัวเลขขยับขึ้น-ลง ซ้าย-ขวาได้ทันที)
-const PDF_LAYOUTS = {
+ */   
     // ------------------------------------------------------------------------
     // ฟอร์ม 01 (อาจารย์และนักศึกษาภาควิชาวิศวกรรมเคมีและวัสดุ)
     // ------------------------------------------------------------------------
     '01': {
-        jobCode: { x: 420, y: 730 },
-        date: { x: 420, y: 715 },
-        rate1: { x: 452, y: 711 },
-        rate2: { x: 478, y: 711 },
-        rate3: { x: 504, y: 711 },
-        rate4: { x: 530, y: 700 },
-        fullName: { x: 115, y: 653 },
-        email: { x: 385, y: 653 },
-        phone: { x: 100, y: 636 },
-        ccEmail: { x: 398, y: 636 },
-        advisor: { x: 115, y: 618 },
-        statusUndergrad: { x: 110, y: 600 },
-        statusMaster: { x: 202, y: 600 },
-        statusLecturer: { x: 295, y: 600 },
-        researchGrant: { x: 395, y: 600 },
-        receiptName: { x: 95, y: 565 },
-        receiptTaxId: { x: 135, y: 548 },
-        receiptAddress: { x: 100, y: 530 },
-        reportSame: { x: 175, y: 512 },
-        reportName: { x: 95, y: 495 },
-        reportAddress: { x: 100, y: 478 },
-        shippingSame: { x: 165, y: 460 },
-        shippingName: { x: 95, y: 443 },
-        shippingAddress: { x: 100, y: 426 },
+        jobCode: { x: 420, y: 720 },
+        date: { x: 420, y: 705 },
+        rate1: { x: 422, y: 692 },
+        rate2: { x: 459, y: 692 },
+        rate3: { x: 495, y: 692 },
+        rate4: { x: 532, y: 692 },
+        fullName: { x: 90, y: 638 },
+        email: { x: 385, y: 638 },
+        phone: { x: 90, y: 619 },
+        ccEmail: { x: 400, y: 619 },
+        advisor: { x: 100, y: 600 },
+        statusUndergrad: { x: 93, y: 585 },
+        statusMaster: { x: 182, y: 585 },
+        statusLecturer: { x: 269, y: 585 },
+        researchGrant: { x: 395, y: 582 },
+        receiptName: { x: 120, y: 548 },
+        receiptTaxId: { x: 120, y: 528 },
+        receiptAddress: { x: 120, y: 508 },
+        reportSame: { x: 135, y: 492 },
+        reportName: { x: 120, y: 472 },
+        reportAddress: { x: 120, y: 453 },
+        shippingSame: { x: 135, y: 489 },
+        shippingName: { x: 120, y: 413 },
+        shippingAddress: { x: 120, y: 394 },
         docSelf: { x: 235, y: 385 },
         docPost: { x: 315, y: 385 },
         sampleCount: { x: 165, y: 278 },
