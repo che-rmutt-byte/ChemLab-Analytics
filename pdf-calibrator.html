@@ -141,7 +141,16 @@
             p2TableStartY: 'ตารางหน้า 2: ตำแหน่ง Y แถวแรก (เลขเดียว)',
             p2RowHeight: 'ตารางหน้า 2: ความสูงแต่ละแถว (เลขเดียว)',
             signNameP2: 'ชื่อในวงเล็บผู้ขอ (หน้า 2)',
-            signDateP2: 'วันที่ลงนาม (หน้า 2)'
+            signDateP2: 'วันที่ลงนาม (หน้า 2)',
+            rateRegular: 'ติ๊ก อัตราปกติ (หน้า 1)',
+            rateUrgent: 'ติ๊ก อัตราเร่งด่วน (หน้า 1)',
+            langThai: 'รายงานผล: ภาษาไทย',
+            langEnglish: 'รายงานผล: ภาษาอังกฤษ',
+            formatCertified: 'รายงานผล: รับรอง',
+            formatUncertified: 'รายงานผล: ไม่รับรอง',
+            otherDetail: 'รายละเอียดอื่น ๆ (Other)',
+            p2RateRegular: 'ติ๊ก อัตราปกติ (หน้า 2)',
+            p2RateUrgent: 'ติ๊ก อัตราเร่งด่วน (หน้า 2)'
         };
 
         let currentFormKey = '01-BET';
@@ -306,6 +315,8 @@
                 mark(page1, L.rate2);
                 mark(page1, L.rate3);
                 mark(page1, L.rate4);
+                mark(page1, L.rateRegular);
+                mark(page1, L.rateUrgent);
 
                 draw(page1, 'นายทดสอบ ระบบวิเคราะห์', L.fullName, 10);
                 draw(page1, 'test.user@rmutt.ac.th', L.email, 9.5);
@@ -336,6 +347,10 @@
 
                 mark(page1, L.docSelf);
                 mark(page1, L.docPost);
+                mark(page1, L.langThai);
+                mark(page1, L.langEnglish);
+                mark(page1, L.formatCertified);
+                mark(page1, L.formatUncertified);
 
                 // ติ๊กครบทุกรายการทดสอบของเครื่องนั้นๆ
                 if (inst === 'BET') {
@@ -373,6 +388,7 @@
                 mark(page1, L.hazOdor);
                 mark(page1, L.hazOther);
 
+                draw(page1, 'ตัวอย่างข้อความรายละเอียดอื่น ๆ (Other)', L.otherDetail, 9.5);
                 draw(page1, 'นายทดสอบ ระบบวิเคราะห์', L.signNameP1, 9.5);
                 draw(page1, '02/12/2026', L.signDateP1, 9.5);
 
@@ -394,6 +410,8 @@
                     mark(page2, L.p2Rate2);
                     mark(page2, L.p2Rate3);
                     mark(page2, L.p2Rate4);
+                    mark(page2, L.p2RateRegular);
+                    mark(page2, L.p2RateUrgent);
                     draw(page2, 'นายทดสอบ ระบบวิเคราะห์', L.signNameP2, 9.5);
                     draw(page2, '02/12/2026', L.signDateP2, 9.5);
 
