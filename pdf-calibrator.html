@@ -25,6 +25,7 @@
                 <option value="02-FTIR">form-02-FTIR.pdf (ภายนอก - FTIR)</option>
                 <option value="01-TGA">form-01-TGA.pdf (ภายใน - TGA)</option>
                 <option value="02-TGA">form-02-TGA.pdf (ภายนอก - TGA)</option>
+                <option value="SERVICE-FEE">form-service-fee.pdf (แบบฟอร์มแจ้งค่าบริการ)</option>
             </select>
 
             <label class="inline-flex items-center gap-2 text-sm text-slate-300 cursor-pointer select-none bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-700">
@@ -149,7 +150,33 @@
             formatUncertified: 'รายงานผล: ไม่รับรอง',
             otherDetail: 'รายละเอียดอื่น ๆ (Other)',
             p2RateRegular: 'ติ๊ก อัตราปกติ (หน้า 2)',
-            p2RateUrgent: 'ติ๊ก อัตราเร่งด่วน (หน้า 2)'
+            p2RateUrgent: 'ติ๊ก อัตราเร่งด่วน (หน้า 2)',
+            staffNameP1: 'ชื่อผู้รับตัวอย่าง Staff (หน้า 1)',
+            staffDateP1: 'วันที่ผู้รับตัวอย่าง (หน้า 1)',
+            staffNameP2: 'ชื่อผู้รับตัวอย่าง Staff (หน้า 2)',
+            staffDateP2: 'วันที่ผู้รับตัวอย่าง (หน้า 2)',
+            language: 'แจ้งค่าบริการ: ภาษา (Language)',
+            customerName: 'แจ้งค่าบริการ: ชื่อ/หน่วยงาน',
+            address: 'แจ้งค่าบริการ: ที่อยู่',
+            taxId: 'แจ้งค่าบริการ: เลขประจำตัวผู้เสียภาษี',
+            s2Urgent: 'ส่วนที่ 2: อัตราเร่งด่วน',
+            s2OutOfHours: 'ส่วนที่ 2: นอกเวลา',
+            s2OtherChk: 'ส่วนที่ 2: ติ๊ก อื่น ๆ',
+            s2OtherText: 'ส่วนที่ 2: ข้อความ อื่น ๆ',
+            eqTga: 'เครื่องมือ: TGA/DSC',
+            eqFtir: 'เครื่องมือ: FTIR',
+            eqChns: 'เครื่องมือ: CHNS',
+            eqBet: 'เครื่องมือ: BET (จุดปิดเครื่องหมายถูก)',
+            tableStart: 'ตารางค่าบริการ: ตำแหน่ง X, Y แถวแรก',
+            rowHeight: 'ตารางค่าบริการ: ความสูงแต่ละแถว (เลขเดียว)',
+            subtotal: 'รวมเงิน (บาท)',
+            discount: 'ส่วนลด (บาท)',
+            grandTotal: 'รวมค่าบริการทั้งหมด (บาท)',
+            testerName: 'ชื่อเจ้าหน้าที่ทดสอบ',
+            testerDate: 'วันที่เจ้าหน้าที่ทดสอบ',
+            viceHeadSignImg: 'รูปภาพลายเซ็นรองหัวหน้าภาควิชาฯ',
+            viceHeadDate: 'วันที่รองหัวหน้าภาควิชาฯ',
+            invoiceNo: 'เลขที่ใบแจ้งหนี้ (IV-...)'
         };
 
         let currentFormKey = '01-BET';
@@ -263,7 +290,10 @@
             statusEl.textContent = 'กำลังอัปเดต PDF...';
 
             try {
-                const [formType, inst] = currentFormKey.split('-');
+             if (currentFormKey === 'SERVICE-FEE') {
+                 return await renderServiceFeeCalibrator();
+             }
+             const [formType, inst] = currentFormKey.split('-');
                 const isInternal = formType === '01';
                 const pdfPath = `forms/form-${currentFormKey}.pdf`;
 
@@ -389,6 +419,8 @@
                 draw(page1, 'ตัวอย่างข้อความรายละเอียดอื่น ๆ (Other)', L.otherDetail, 9.5);
                 draw(page1, 'นายทดสอบ ระบบวิเคราะห์', L.signNameP1, 9.5);
                 draw(page1, '02/12/2026', L.signDateP1, 9.5);
+                draw(page1, 'นาย ภูษณะ  สมพันธ์', L.staffNameP1, 9.5);
+                draw(page1, '03/12/2026', L.staffDateP1, 9.5);
 
                 // เติมตารางตัวอย่างจำลอง (หน้า 1 ถ้ามี + หน้า 2)
                 const p1RowCount = inst === 'BET' ? 0 : 4;
@@ -413,6 +445,8 @@
                     mark(page2, L.p2RateUrgent);
                     draw(page2, 'นายทดสอบ ระบบวิเคราะห์', L.signNameP2, 9.5);
                     draw(page2, '02/12/2026', L.signDateP2, 9.5);
+                    draw(page2, 'นาย ภูษณะ  สมพันธ์', L.staffNameP2, 9.5);
+                    draw(page2, '03/12/2026', L.staffDateP2, 9.5);
 
                     const baseX2 = L.p2TableStart ? L.p2TableStart.x : 52;
                     const startY2 = L.p2TableStart ? L.p2TableStart.y : 588;
@@ -440,10 +474,105 @@
             }
         }
 
+        async function renderServiceFeeCalibrator() {
+            const statusEl = document.getElementById('status-msg');
+            const errOverlay = document.getElementById('error-overlay');
+            const pdfPath = 'forms/form-service-fee.pdf';
+
+            if (!pdfBytesCache[pdfPath]) {
+                const res = await fetch(pdfPath);
+                if (!res.ok) throw new Error(`หาไฟล์ ${pdfPath} ไม่พบ (กรุณาวางไฟล์ไว้ในโฟลเดอร์ forms/)`);
+                pdfBytesCache[pdfPath] = await res.arrayBuffer();
+            }
+            if (!localFontBytes) {
+                const fRes = await fetch(THAI_FONT_URL);
+                if (!fRes.ok) throw new Error(`หาไฟล์ฟอนต์ ${THAI_FONT_URL} ไม่พบ`);
+                localFontBytes = await fRes.arrayBuffer();
+            }
+
+            errOverlay.classList.add('hidden');
+
+            const { PDFDocument, rgb } = PDFLib;
+            const pdfDoc = await PDFDocument.load(pdfBytesCache[pdfPath]);
+            pdfDoc.registerFontkit(fontkit);
+            const thaiFont = await pdfDoc.embedFont(localFontBytes);
+
+            const page = pdfDoc.getPages()[0];
+            const L = PDF_LAYOUTS['SERVICE-FEE'];
+            const black = rgb(0.05, 0.1, 0.2);
+
+            const draw = (txt, pos, sz = 10) => {
+                if (pos) page.drawText(String(txt), { x: pos.x, y: pos.y, size: sz + 4, font: thaiFont, color: black });
+            };
+            const mark = (pos) => {
+                if (pos) page.drawText('/', { x: pos.x + 2, y: pos.y, size: 16, font: thaiFont, color: black });
+            };
+
+            if (document.getElementById('grid-toggle').checked && typeof drawDebugGrid === 'function') {
+                drawDebugGrid(page, thaiFont, rgb);
+            }
+
+            draw('BET69001', L.jobCode, 10);
+            draw('03/12/2026', L.date, 10);
+            mark(L.rateRegular);
+            mark(L.rateUrgent);
+
+            draw('ภาษาไทย', L.language, 9.5);
+            draw('มหาวิทยาลัยเทคโนโลยีราชมงคลธัญบุรี', L.customerName, 10);
+            draw('39 หมู่ 1 ถ.รังสิต-นครนายก ต.คลองหก อ.คลองหลวง จ.ปทุมธานี', L.address, 9.5);
+            draw('0994000153180', L.taxId, 10);
+            draw('081-234-5678', L.phone, 10);
+            draw('test@rmutt.ac.th', L.email, 9.5);
+            draw('advisor@rmutt.ac.th', L.ccEmail, 9.5);
+
+            mark(L.rate1);
+            mark(L.rate2);
+            mark(L.rate3);
+            mark(L.rate4);
+            mark(L.s2Urgent);
+            mark(L.s2OutOfHours);
+            mark(L.s2OtherChk);
+            draw('ระบุอื่นๆ', L.s2OtherText, 9);
+
+            mark(L.eqTga);
+            mark(L.eqFtir);
+            mark(L.eqChns);
+            mark(L.eqBet);
+
+            const bx = L.tableStart.x;
+            for (let i = 0; i < 3; i++) {
+                const y = L.tableStart.y - (i * L.rowHeight);
+                draw(i + 1, { x: bx, y }, 9.5);
+                draw(`วิเคราะห์พื้นผิวจำเพาะ รายการที่ ${i + 1}`, { x: bx + 35, y }, 9.5);
+                draw('2 ตัวอย่าง', { x: bx + 235, y }, 9.5);
+                draw('500.00', { x: bx + 298, y }, 9.5);
+                draw('1,000.00', { x: bx + 372, y }, 9.5);
+                draw('หมายเหตุ', { x: bx + 442, y }, 9);
+            }
+
+            draw('3,000.00', L.subtotal, 10);
+            draw('0.00', L.discount, 10);
+            draw('3,000.00', L.grandTotal, 10.5);
+
+            draw('(นาย ภูษณะ  สมพันธ์)', L.testerName, 9.5);
+            draw('03/12/2026', L.testerDate, 9.5);
+            draw('[ตำแหน่งรูปลายเซ็น]', L.viceHeadSignImg, 9);
+            draw('03/12/2026', L.viceHeadDate, 9.5);
+            draw('IV-BET69001', L.invoiceNo, 10.5);
+
+            const outBytes = await pdfDoc.save();
+            const blobUrl = URL.createObjectURL(new Blob([outBytes], { type: 'application/pdf' }));
+            const iframe = document.getElementById('pdf-preview-frame');
+            if (iframe.dataset.prevUrl) URL.revokeObjectURL(iframe.dataset.prevUrl);
+            iframe.dataset.prevUrl = blobUrl;
+            iframe.src = blobUrl + '#zoom=110';
+            statusEl.textContent = 'อัปเดตล่าสุดแล้ว';
+        }
+
         function copyAllLayoutsCode() {
             const formatted = `const PDF_LAYOUTS = ${JSON.stringify(PDF_LAYOUTS, null, 4)};`;
             navigator.clipboard.writeText(formatted).then(() => {
-                alert('คัดลอกโค้ด PDF_LAYOUTS ทั้งหมด 8 ฟอร์มเรียบร้อยแล้ว!\n\nให้นำไปวางทับตั้งแต่บรรทัด const PDF_LAYOUTS = { ... }; ในไฟล์ pdf-generator.js ได้เลยครับ');
+                alert('คัดลอกโค้ด PDF_LAYOUTS ทั้งหมด 9 ฟอร์มเรียบร้อยแล้ว!\n\nให้นำไปวางทับตั้งแต่บรรทัด const PDF_LAYOUTS = { ... }; ในไฟล์ pdf-generator.js ได้เลยครับ');
             });
         }
 
