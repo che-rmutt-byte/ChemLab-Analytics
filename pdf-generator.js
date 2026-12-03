@@ -704,12 +704,19 @@ async function generateServiceFeePdf(rec) {
             try {
                 if (!cachedViceHeadSignBytes) {
                     const sigRes = await fetch(VICE_HEAD_SIGN_URL);
-                    if (sigRes.ok) {
-                        cachedViceHeadSignBytes = await sigRes.arrayBuffer();
+                    if (!sigRes.ok) {
+                        throw new Error(`ไม่พบไฟล์ ${VICE_HEAD_SIGN_URL} (กรุณาเช็กชื่อโฟลเดอร์และชื่อไฟล์)`);
                     }
+                    cachedViceHeadSignBytes = await sigRes.arrayBuffer();
                 }
                 if (cachedViceHeadSignBytes && L.viceHeadSignImg) {
-                    const sigImg = await pdfDoc.embedPng(cachedViceHeadSignBytes);
+                    // ตรวจชนิดไฟล์จริง (รองรับทั้ง PNG และ JPG แม้เปลี่ยนนามสกุลไฟล์มา)
+                    const header = new Uint8Array(cachedViceHeadSignBytes.slice(0, 4));
+                    const isPng = header[0] === 0x89 && header[1] === 0x50 && header[2] === 0x4E && header[3] === 0x47;
+                    const sigImg = isPng
+                        ? await pdfDoc.embedPng(cachedViceHeadSignBytes)
+                        : await pdfDoc.embedJpg(cachedViceHeadSignBytes);
+
                     page.drawImage(sigImg, {
                         x: L.viceHeadSignImg.x,
                         y: L.viceHeadSignImg.y,
@@ -718,7 +725,8 @@ async function generateServiceFeePdf(rec) {
                     });
                 }
             } catch (sigErr) {
-                console.warn('Signature image load skipped:', sigErr);
+                console.error('Signature image error:', sigErr);
+                showToast(`ไม่สามารถฝังรูปลายเซ็นได้: ${sigErr.message}`, 'error');
             }
             const approvedDateOnly = formatThaiDateOnly(fee.approvedAt || quoteDate);
             draw(approvedDateOnly, L.viceHeadDate, 9.5);
