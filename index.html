@@ -1514,7 +1514,7 @@
                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
                     <label class="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
                         <input type="checkbox" id="auto-advance-status-chk" checked class="w-4 h-4 rounded accent-teal-600">
-                        <span>อัปเดตสถานะเป็น <strong>"6. เจ้าหน้าที่ส่งผลวิเคราะห์เรียบร้อย"</strong> อัตโนมัติ (หากสถานะปัจจุบันต่ำกว่าขั้นที่ 6)</span>
+                        <span>อัปเดตสถานะเป็น <strong>"7. เจ้าหน้าที่ส่งผลวิเคราะห์เรียบร้อย"</strong> อัตโนมัติ (หากสถานะปัจจุบันต่ำกว่าขั้นที่ 7)</span>
                     </label>
                 </div>
 
@@ -3172,7 +3172,7 @@
                             <span class="px-2.5 py-1 rounded-lg border text-xs font-heading font-bold ${instColors[rec.instrument] || 'bg-slate-100 text-slate-700'}">${escapeHtml(rec.instrument)}</span>${rec.serviceRateType === 'อัตราเร่งด่วน' ? `<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 border border-rose-200 text-xs font-heading font-bold">⚡ อัตราเร่งด่วน (+30%)</span>` : ''}
                             <span class="text-xs text-slate-500">ส่งเมื่อ ${escapeHtml(rec.createdAt)}</span>
                             <span class="px-2.5 py-1 rounded-full bg-mint-100 text-mint-800 font-heading text-xs font-semibold">
-                                ขั้นที่ ${currentStep}/8: ${escapeHtml(currentStepObj.label)}
+                                ขั้นที่ ${currentStep}/9: ${escapeHtml(currentStepObj.label)}
                             </span>
                         </div>
 
@@ -3206,11 +3206,11 @@
                         </div>
 
                         <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200/80 overflow-x-auto">
-                            <div class="min-w-[640px] relative pt-1">
-                                <div class="absolute top-4 sm:top-5 left-[6%] right-[6%] h-1 bg-slate-200 rounded-full">
+                            <div class="min-w-[740px] relative pt-1">
+                                <div class="absolute top-4 sm:top-5 left-[5%] right-[5%] h-1 bg-slate-200 rounded-full">
                                     <div class="h-full bg-mint-500 rounded-full transition-all duration-500" style="width: ${progressPercent}%"></div>
                                 </div>
-                                <div class="grid grid-cols-8 gap-1">
+                                <div class="grid grid-cols-9 gap-1">
                                     ${stepsHtml}
                                 </div>
                             </div>
@@ -3513,7 +3513,7 @@
                 <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-2">
                     <h4 class="font-heading font-bold text-navy-900 border-b border-slate-100 pb-1.5">1. ข้อมูลงานและรายการทดสอบ</h4>
                     <p><strong>รหัสงาน:</strong> ${escapeHtml(rec.jobCode)} | <strong>วันที่ส่ง:</strong> ${escapeHtml(rec.createdAt)}</p>
-                    <p><strong>สถานะปัจจุบัน:</strong> ขั้นที่ ${stepObj.step}/8 (${escapeHtml(stepObj.label)})</p>
+                    <p><strong>สถานะปัจจุบัน:</strong> ขั้นที่ ${stepObj.step}/9 (${escapeHtml(stepObj.label)})</p>
                     <p><strong>เครื่องมือ:</strong> ${escapeHtml(rec.instrument)}</p>
                     <p><strong>รายการทดสอบย่อย:</strong> ${escapeHtml(rec.subTestItems.join(', '))}</p>
                 </div>
