@@ -3779,8 +3779,16 @@
         });
 
         async function downloadServiceFeeForm(jobCode) {
-            const rec = requestsCache.find(r => r.jobCode === jobCode);
+            let rec = requestsCache.find(r => r.jobCode === jobCode);
             if (!rec || !rec.serviceFee) return;
+
+            // ถ้าสถานะยังรออนุมัติ ให้ดึงข้อมูลล่าสุดจาก Google Sheets ก่อนเผื่อรองหัวหน้าภาคกดอนุมัติแล้ว
+            if (rec.serviceFee.approvalStatus !== 'APPROVED') {
+                showToast('กำลังตรวจสอบสถานะการอนุมัติล่าสุด...', 'info');
+                await fetchRequestsFromSheet(false);
+                rec = requestsCache.find(r => r.jobCode === jobCode);
+            }
+
             if (typeof generateServiceFeePdf === 'function') {
                 showToast(`กำลังสร้างแบบฟอร์มแจ้งค่าบริการ PDF (${rec.jobCode})...`, 'info');
                 await generateServiceFeePdf(rec);
