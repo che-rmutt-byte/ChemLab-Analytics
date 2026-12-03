@@ -1562,6 +1562,124 @@
             </div>
         </div>
     </div>
+
+    <!-- =====================================================================
+         MODAL 8: หน้าต่างสร้าง/แก้ไขแบบฟอร์มแจ้งค่าบริการสำหรับ Admin (Service Fee Modal)
+    ====================================================================== -->
+    <div id="service-fee-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-navy-950/80 backdrop-blur-sm" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+            <div class="bg-gradient-to-r from-navy-900 to-teal-900 px-6 py-5 text-white flex items-center justify-between shrink-0">
+                <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-mint-500/20 text-mint-300 font-heading text-xs font-semibold mb-1">Service Notification Form</span>
+                    <h3 class="font-heading text-xl font-bold">แบบฟอร์มแจ้งค่าบริการ — งาน <span id="fee-modal-job-code" class="text-mint-400"></span></h3>
+                </div>
+                <button type="button" onclick="closeServiceFeeModal()" aria-label="ปิดหน้าต่าง" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <form id="service-fee-form" class="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
+                <input type="hidden" id="fee-job-code-input">
+
+                <!-- ข้อมูลสรุปส่วนที่ 1 และ 2 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm">
+                    <div>
+                        <span class="block text-xs text-slate-400">ผู้ขอรับบริการ / หน่วยงาน</span>
+                        <span id="fee-customer-display" class="font-semibold text-navy-900"></span>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-slate-400">เกณฑ์อัตราค่าบริการ &amp; เครื่องมือ</span>
+                        <span id="fee-rate-inst-display" class="font-semibold text-mint-700"></span>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-slate-400">เลขที่ใบแจ้งหนี้ (ส่วนที่ 3)</span>
+                        <span id="fee-invoice-display" class="font-heading font-bold text-navy-900"></span>
+                    </div>
+                </div>
+
+                <!-- ตัวเลือกเพิ่มเติมในส่วนที่ 2 -->
+                <div class="flex flex-wrap items-center gap-4 p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200 text-sm">
+                    <span class="font-heading font-semibold text-navy-900">ตัวเลือกอัตราเพิ่มเติม:</span>
+                    <label class="inline-flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="fee-out-of-hours" class="w-4 h-4 rounded accent-teal-600">
+                        <span>นอกเวลา (Out of business hours)</span>
+                    </label>
+                    <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+                        <label class="inline-flex items-center gap-2 cursor-pointer shrink-0">
+                            <input type="checkbox" id="fee-other-rate-chk" class="w-4 h-4 rounded accent-teal-600">
+                            <span>อื่น ๆ :</span>
+                        </label>
+                        <input type="text" id="fee-other-rate-text" placeholder="ระบุเพิ่มเติม (ถ้ามี)"
+                            oninput="if(this.value.trim()) document.getElementById('fee-other-rate-chk').checked = true;"
+                            class="flex-1 px-3 py-1 rounded-lg border border-slate-300 bg-white text-sm outline-none focus:border-mint-500">
+                    </div>
+                </div>
+
+                <!-- ตารางกรอกรายการค่าบริการ -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-heading font-bold text-navy-900 text-sm sm:text-base">รายการค่าบริการทดสอบ</h4>
+                        <button type="button" onclick="addServiceFeeRow()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-mint-600 hover:bg-mint-700 text-white font-heading text-xs font-semibold transition-colors">
+                            + เพิ่มรายการ
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+                        <table class="w-full text-left border-collapse min-w-[700px] text-sm">
+                            <thead>
+                                <tr class="bg-navy-900 text-white font-heading text-xs">
+                                    <th class="py-2.5 px-2 text-center w-14">ลำดับ</th>
+                                    <th class="py-2.5 px-3">รายการ (Item)</th>
+                                    <th class="py-2.5 px-2 text-center w-28">ปริมาณ</th>
+                                    <th class="py-2.5 px-2 text-right w-32">ราคาต่อหน่วย (บาท)</th>
+                                    <th class="py-2.5 px-2 text-right w-32">จำนวนเงิน (บาท)</th>
+                                    <th class="py-2.5 px-3 w-36">หมายเหตุ</th>
+                                    <th class="py-2.5 px-2 text-center w-12">ลบ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="service-fee-tbody" class="divide-y divide-slate-200 bg-white">
+                                <!-- เติมแถวผ่าน JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- สรุปยอดเงิน (จุดทศนิยม 2 ตำแหน่ง) -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                    <div>
+                        <label for="fee-subtotal" class="block text-xs font-heading font-semibold text-slate-600 mb-1">รวมเงิน (บาท) Total</label>
+                        <input type="number" step="0.01" id="fee-subtotal" oninput="recalcFeeGrandTotal()" required
+                            class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-right font-mono font-semibold text-navy-900 outline-none focus:border-mint-500">
+                    </div>
+                    <div>
+                        <label for="fee-discount" class="block text-xs font-heading font-semibold text-slate-600 mb-1">ส่วนลด (บาท) Discount</label>
+                        <input type="number" step="0.01" id="fee-discount" value="0.00" oninput="recalcFeeGrandTotal()" required
+                            class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-right font-mono font-semibold text-rose-600 outline-none focus:border-mint-500">
+                    </div>
+                    <div>
+                        <label for="fee-grand-total" class="block text-xs font-heading font-semibold text-mint-800 mb-1">รวมค่าบริการทั้งหมด (บาท)</label>
+                        <input type="number" step="0.01" id="fee-grand-total" required
+                            class="w-full px-3.5 py-2 rounded-xl bg-mint-50 border-2 border-mint-500 text-right font-mono font-bold text-navy-900 outline-none">
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900">
+                    * เมื่อกด <strong>"บันทึกและส่งอีเมลขออนุมัติ"</strong> ระบบจะบันทึกข้อมูล สร้างเอกสารแจ้งค่าบริการ และส่งอีเมลพร้อมปุ่ม <strong>อนุมัติ/ไม่อนุมัติ</strong> ไปยัง <strong>phusana.s@en.rmutt.ac.th</strong> ทันที
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeServiceFeeModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 font-heading text-sm font-medium">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" id="save-service-fee-btn" class="px-6 py-2.5 rounded-xl bg-mint-600 hover:bg-mint-700 text-white font-heading text-sm font-semibold shadow-sm transition-colors disabled:opacity-60">
+                        บันทึกและส่งอีเมลขออนุมัติ
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
     
     <!-- =====================================================================
          JAVASCRIPT: จัดการข้อมูลบทความ, ระบบล็อกอิน, ตารางราคา(Admin), ฟอร์ม, ติดตาม 8 ขั้นตอน
@@ -1655,16 +1773,17 @@
         // เก็บเฉพาะข้อมูลเซสชันการล็อกอินไว้ในเบราว์เซอร์ (ข้อมูลจริงทั้งหมดอยู่ใน Google Sheets)
         const STORAGE_KEY_SESSION = 'chemlab_session_live_v1';
 
-        // ขั้นตอนสถานะงานทั้งหมด 8 ขั้นตอน
+        // ขั้นตอนสถานะงานทั้งหมด 9 ขั้นตอน
         const JOB_STATUS_STEPS = [
-            { step: 1, label: 'รับตัวอย่าง' },
-            { step: 2, label: 'ทดสอบ' },
-            { step: 3, label: 'ทดสอบเรียบร้อย' },
-            { step: 4, label: 'รอชำระเงิน' },
-            { step: 5, label: 'ชำระเงินเรียบร้อย' },
-            { step: 6, label: 'เจ้าหน้าที่ส่งผลวิเคราะห์เรียบร้อย' },
-            { step: 7, label: 'รอใบเสร็จรับเงิน' },
-            { step: 8, label: 'ได้รับใบเสร็จรับเงิน' }
+            { step: 1, label: 'ส่งใบคำขอทดสอบ' },
+            { step: 2, label: 'รับตัวอย่าง' },
+            { step: 3, label: 'ทดสอบ' },
+            { step: 4, label: 'ทดสอบเรียบร้อย' },
+            { step: 5, label: 'รอชำระเงิน' },
+            { step: 6, label: 'ชำระเงินเรียบร้อย' },
+            { step: 7, label: 'เจ้าหน้าที่ส่งผลวิเคราะห์เรียบร้อย' },
+            { step: 8, label: 'รอใบเสร็จรับเงิน' },
+            { step: 9, label: 'ได้รับใบเสร็จรับเงิน' }
         ];
 
         let currentUser = null;
@@ -3142,12 +3261,28 @@
                             </div>
 
                             ${isAdmin ? `
-                                <button type="button" onclick="openResultUploadModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                                    </svg>
-                                    ${hasResult ? 'แก้ไข/อัปโหลดผลวิเคราะห์ใหม่' : 'อัปโหลด/แนบผลวิเคราะห์'}
-                                </button>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button type="button" onclick="openServiceFeeModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                                        </svg>
+                                        ${rec.serviceFee ? 'แก้ไขแจ้งค่าบริการ' : 'แจ้งค่าบริการ'}
+                                    </button>
+                                    ${rec.serviceFee ? `
+                                        <button type="button" onclick="downloadServiceFeeForm('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl ${rec.serviceFee.approvalStatus === 'APPROVED' ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-300'} font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                            </svg>
+                                            ดาวน์โหลดแบบฟอร์มแจ้งค่าบริการ ${rec.serviceFee.approvalStatus === 'APPROVED' ? '(อนุมัติแล้ว)' : rec.serviceFee.approvalStatus === 'REJECTED' ? '(ไม่อนุมัติ)' : '(รออนุมัติ)'}
+                                        </button>
+                                    ` : ''}
+                                    <button type="button" onclick="openResultUploadModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                                        </svg>
+                                        ${hasResult ? 'แก้ไข/อัปโหลดผลวิเคราะห์ใหม่' : 'อัปโหลด/แนบผลวิเคราะห์'}
+                                    </button>
+                                </div>
                             ` : ''}
                         </div>
                     </div>
@@ -3161,14 +3296,17 @@
         async function updateJobStatus(jobCode, instrument, newStep) {
             if (!currentUser || currentUser.role !== 'admin') return;
             try {
-                await callGasApi('updateStatus', {
+                const res = await callGasApi('updateStatus', {
                     adminEmail: currentUser.email,
                     jobCode,
                     instrument,
                     statusStep: Number(newStep)
                 });
                 const target = requestsCache.find(r => r.jobCode === jobCode);
-                if (target) target.statusStep = Number(newStep);
+                if (target) {
+                    target.statusStep = Number(newStep);
+                    if (res.receivedAt) target.receivedAt = res.receivedAt;
+                }
                 renderHistorySection();
                 const stepLabel = JOB_STATUS_STEPS.find(s => s.step === Number(newStep))?.label || '';
                 showToast(`อัปเดตสถานะ ${jobCode} เป็น "${newStep}. ${stepLabel}" ลง Google Sheets แล้ว`, 'success');
@@ -3448,6 +3586,209 @@
             }
         }
 
+        // =====================================================================
+        // ระบบจัดการแบบฟอร์มแจ้งค่าบริการ (Service Notification Form)
+        // =====================================================================
+        const serviceFeeModal = document.getElementById('service-fee-modal');
+        let feeModalItems = [];
+
+        function openServiceFeeModal(jobCode) {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            const rec = requestsCache.find(r => r.jobCode === jobCode);
+            if (!rec) return;
+
+            const rateInfo = typeof determineRateAndForm === 'function'
+                ? determineRateAndForm(rec.organization, rec.receipt?.taxId)
+                : { rate: 4 };
+
+            document.getElementById('fee-modal-job-code').textContent = rec.jobCode;
+            document.getElementById('fee-job-code-input').value = rec.jobCode;
+            document.getElementById('fee-customer-display').textContent = rec.receipt?.name || rec.fullName;
+            document.getElementById('fee-rate-inst-display').textContent = `อัตราที่ ${rateInfo.rate} (${rec.serviceRateType || 'อัตราปกติ'}) | เครื่อง ${rec.instrument}`;
+            document.getElementById('fee-invoice-display').textContent = `IV-${rec.jobCode}`;
+
+            if (rec.serviceFee && Array.isArray(rec.serviceFee.items) && rec.serviceFee.items.length > 0) {
+                feeModalItems = JSON.parse(JSON.stringify(rec.serviceFee.items));
+                document.getElementById('fee-out-of-hours').checked = Boolean(rec.serviceFee.outOfHours);
+                document.getElementById('fee-other-rate-chk').checked = Boolean(rec.serviceFee.otherRateText);
+                document.getElementById('fee-other-rate-text').value = rec.serviceFee.otherRateText || '';
+                document.getElementById('fee-subtotal').value = Number(rec.serviceFee.subtotal || 0).toFixed(2);
+                document.getElementById('fee-discount').value = Number(rec.serviceFee.discount || 0).toFixed(2);
+                document.getElementById('fee-grand-total').value = Number(rec.serviceFee.grandTotal || 0).toFixed(2);
+            } else {
+                feeModalItems = (rec.subTestItems || ['วิเคราะห์ทดสอบ']).map(item => ({
+                    name: item,
+                    qty: `${rec.sampleCount || 1} ตัวอย่าง`,
+                    unitPrice: '',
+                    amount: '',
+                    note: ''
+                }));
+                document.getElementById('fee-out-of-hours').checked = false;
+                document.getElementById('fee-other-rate-chk').checked = false;
+                document.getElementById('fee-other-rate-text').value = '';
+                document.getElementById('fee-subtotal').value = '0.00';
+                document.getElementById('fee-discount').value = '0.00';
+                document.getElementById('fee-grand-total').value = '0.00';
+            }
+
+            renderServiceFeeRows();
+            serviceFeeModal.classList.remove('hidden');
+            serviceFeeModal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeServiceFeeModal() {
+            serviceFeeModal.classList.add('hidden');
+            serviceFeeModal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        serviceFeeModal.addEventListener('click', (e) => {
+            if (e.target === serviceFeeModal) closeServiceFeeModal();
+        });
+
+        function renderServiceFeeRows() {
+            const tbody = document.getElementById('service-fee-tbody');
+            tbody.innerHTML = feeModalItems.map((row, idx) => `
+                <tr>
+                    <td class="py-2 px-2 text-center font-bold text-navy-900">${idx + 1}</td>
+                    <td class="py-2 px-2">
+                        <input type="text" value="${escapeHtml(row.name)}" oninput="updateFeeRow(${idx}, 'name', this.value)" required placeholder="ชื่อรายการทดสอบ"
+                            class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm outline-none focus:border-mint-500">
+                    </td>
+                    <td class="py-2 px-2">
+                        <input type="text" value="${escapeHtml(row.qty)}" oninput="updateFeeRow(${idx}, 'qty', this.value)" required placeholder="เช่น 2 ตัวอย่าง"
+                            class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-center text-sm outline-none focus:border-mint-500">
+                    </td>
+                    <td class="py-2 px-2">
+                        <input type="number" step="0.01" value="${escapeHtml(row.unitPrice)}" oninput="updateFeeRow(${idx}, 'unitPrice', this.value)" required placeholder="0.00"
+                            class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-right font-mono text-sm outline-none focus:border-mint-500">
+                    </td>
+                    <td class="py-2 px-2">
+                        <input type="number" step="0.01" id="fee-amount-${idx}" value="${escapeHtml(row.amount)}" oninput="updateFeeRow(${idx}, 'amount', this.value)" required placeholder="0.00"
+                            class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-right font-mono text-sm outline-none focus:border-mint-500">
+                    </td>
+                    <td class="py-2 px-2">
+                        <input type="text" value="${escapeHtml(row.note)}" oninput="updateFeeRow(${idx}, 'note', this.value)" placeholder="หมายเหตุ"
+                            class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-sm outline-none focus:border-mint-500">
+                    </td>
+                    <td class="py-2 px-2 text-center">
+                        <button type="button" onclick="removeServiceFeeRow(${idx})" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50">✕</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function addServiceFeeRow() {
+            feeModalItems.push({ name: '', qty: '', unitPrice: '', amount: '', note: '' });
+            renderServiceFeeRows();
+        }
+
+        function removeServiceFeeRow(idx) {
+            if (feeModalItems.length <= 1) return;
+            feeModalItems.splice(idx, 1);
+            renderServiceFeeRows();
+            recalcFeeSubtotal();
+        }
+
+        function updateFeeRow(idx, field, val) {
+            if (!feeModalItems[idx]) return;
+            feeModalItems[idx][field] = val;
+
+            if (field === 'qty' || field === 'unitPrice') {
+                const qtyNum = parseFloat(String(feeModalItems[idx].qty).replace(/[^0-9.]/g, ''));
+                const priceNum = parseFloat(feeModalItems[idx].unitPrice);
+                if (!isNaN(qtyNum) && !isNaN(priceNum)) {
+                    const calcAmt = (qtyNum * priceNum).toFixed(2);
+                    feeModalItems[idx].amount = calcAmt;
+                    const amtInput = document.getElementById(`fee-amount-${idx}`);
+                    if (amtInput) amtInput.value = calcAmt;
+                }
+                recalcFeeSubtotal();
+            } else if (field === 'amount') {
+                recalcFeeSubtotal();
+            }
+        }
+
+        function recalcFeeSubtotal() {
+            const sum = feeModalItems.reduce((acc, r) => acc + (parseFloat(r.amount) || 0), 0);
+            document.getElementById('fee-subtotal').value = sum.toFixed(2);
+            recalcFeeGrandTotal();
+        }
+
+        function recalcFeeGrandTotal() {
+            const sub = parseFloat(document.getElementById('fee-subtotal').value) || 0;
+            const disc = parseFloat(document.getElementById('fee-discount').value) || 0;
+            document.getElementById('fee-grand-total').value = Math.max(0, sub - disc).toFixed(2);
+        }
+
+        document.getElementById('service-fee-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || currentUser.role !== 'admin') return;
+
+            const jobCode = document.getElementById('fee-job-code-input').value;
+            const rec = requestsCache.find(r => r.jobCode === jobCode);
+            if (!rec) return;
+
+            const rateInfo = typeof determineRateAndForm === 'function'
+                ? determineRateAndForm(rec.organization, rec.receipt?.taxId)
+                : { rate: 4 };
+
+            const btn = document.getElementById('save-service-fee-btn');
+            btn.disabled = true;
+            btn.textContent = 'กำลังบันทึกและส่งอีเมลขออนุมัติ...';
+
+            try {
+                const payloadFee = {
+                    jobCode: rec.jobCode,
+                    instrument: rec.instrument,
+                    customerName: rec.receipt?.name || rec.fullName,
+                    rateNumber: rateInfo.rate,
+                    serviceRateType: rec.serviceRateType || 'อัตราปกติ',
+                    outOfHours: document.getElementById('fee-out-of-hours').checked,
+                    otherRateText: document.getElementById('fee-other-rate-chk').checked
+                        ? (document.getElementById('fee-other-rate-text').value.trim() || 'อื่น ๆ')
+                        : '',
+                    items: feeModalItems.map(it => ({
+                        name: it.name,
+                        qty: it.qty,
+                        unitPrice: parseFloat(it.unitPrice) || 0,
+                        amount: parseFloat(it.amount) || 0,
+                        note: it.note || ''
+                    })),
+                    subtotal: parseFloat(document.getElementById('fee-subtotal').value) || 0,
+                    discount: parseFloat(document.getElementById('fee-discount').value) || 0,
+                    grandTotal: parseFloat(document.getElementById('fee-grand-total').value) || 0
+                };
+
+                const res = await callGasApi('saveServiceFee', {
+                    adminEmail: currentUser.email,
+                    serviceFee: payloadFee
+                });
+
+                rec.serviceFee = res.serviceFee;
+                closeServiceFeeModal();
+                renderHistorySection();
+                showToast(`บันทึกใบแจ้งค่าบริการ ${jobCode} และส่งอีเมลขออนุมัติแล้ว`, 'success');
+            } catch (err) {
+                showToast(err.message || 'ไม่สามารถบันทึกแบบฟอร์มแจ้งค่าบริการได้', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'บันทึกและส่งอีเมลขออนุมัติ';
+            }
+        });
+
+        async function downloadServiceFeeForm(jobCode) {
+            const rec = requestsCache.find(r => r.jobCode === jobCode);
+            if (!rec || !rec.serviceFee) return;
+            if (typeof generateServiceFeePdf === 'function') {
+                showToast(`กำลังสร้างแบบฟอร์มแจ้งค่าบริการ PDF (${rec.jobCode})...`, 'info');
+                await generateServiceFeePdf(rec);
+            } else {
+                showToast('ไม่พบฟังก์ชัน generateServiceFeePdf ใน pdf-generator.js', 'error');
+            }
+        }
+        
         // ฟังก์ชันช่วยแยกชื่อไฟล์และลิงก์ Google Drive ออกมาเป็นรายการ
         function parseResultFiles(rec) {
             if (!rec || !rec.resultFile || !rec.resultFile.url) return [];
