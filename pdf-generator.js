@@ -1,13 +1,15 @@
 /**
  * ============================================================================
  * pdf-generator.js
- * เติมข้อมูลลงบนไฟล์ PDF ต้นฉบับทั้ง 8 แบบฟอร์ม และแบบฟอร์มแจ้งค่าบริการ (A4)
+ * เติมข้อมูลลงบนไฟล์ PDF ต้นฉบับทั้ง 8 แบบฟอร์ม, แบบฟอร์มแจ้งค่าบริการ,
+ * ใบแจ้งค่าทดสอบ และใบแจ้งหนี้ (A4: 595 x 842 pt)
  * ============================================================================
  */
 
 const DEBUG_GRID = false;
 const THAI_FONT_URL = 'fonts/THSarabun.ttf';
 const VICE_HEAD_SIGN_URL = 'signatures/vice-head-sign.png';
+const FINANCE_SIGN_URL = 'signatures/finance-sign.png';
 
 // รายชื่อเจ้าหน้าที่ผู้รับผิดชอบแต่ละเครื่องมือ
 const INSTRUMENT_STAFF = {
@@ -49,7 +51,6 @@ const BASE_01 = {
     formatUncertified: { x: 482, y: 375 },
     docSelf: { x: 195, y: 356 },
     docPost: { x: 275, y: 356 },
-    // พิกัดหน้าที่ 2
     p2JobCode: { x: 420, y: 720 },
     p2Date: { x: 420, y: 705 },
     p2Rate1: { x: 422, y: 692 },
@@ -94,7 +95,6 @@ const BASE_02 = {
     formatUncertified: { x: 482, y: 396 },
     docSelf: { x: 195, y: 377 },
     docPost: { x: 275, y: 377 },
-    // พิกัดหน้าที่ 2
     p2JobCode: { x: 420, y: 720 },
     p2Date: { x: 420, y: 705 },
     p2Rate1: { x: 422, y: 692 },
@@ -295,15 +295,12 @@ const PDF_LAYOUTS = {
         staffDateP1: { x: 415, y: 65 }
     },
 
-    // ========================================================================
-    // 5. แบบฟอร์มแจ้งค่าบริการ (forms/form-service-fee.pdf)
-    // ========================================================================
+    // แบบฟอร์มแจ้งค่าบริการ (forms/form-service-fee.pdf)
     'SERVICE-FEE': {
         jobCode: { x: 430, y: 742 },
         date: { x: 415, y: 724 },
         rateRegular: { x: 378, y: 706 },
         rateUrgent: { x: 465, y: 706 },
-        // ส่วนที่ 1: ข้อมูลผู้ใช้บริการ
         language: { x: 120, y: 660 },
         customerName: { x: 225, y: 643 },
         address: { x: 105, y: 625 },
@@ -311,7 +308,6 @@ const PDF_LAYOUTS = {
         phone: { x: 155, y: 588 },
         email: { x: 85, y: 570 },
         ccEmail: { x: 335, y: 570 },
-        // ส่วนที่ 2: อัตราและเครื่องมือ
         rate1: { x: 118, y: 472 },
         rate2: { x: 168, y: 472 },
         rate3: { x: 218, y: 472 },
@@ -324,24 +320,56 @@ const PDF_LAYOUTS = {
         eqFtir: { x: 265, y: 444 },
         eqChns: { x: 315, y: 444 },
         eqBet: { x: 365, y: 444 },
-        // ตารางรายการแจ้งค่าบริการ
         tableStart: { x: 52, y: 400 },
         rowHeight: 19,
         subtotal: { x: 440, y: 305 },
         discount: { x: 440, y: 286 },
         grandTotal: { x: 440, y: 267 },
-        // ลงนามเจ้าหน้าที่ทดสอบ และ รองหัวหน้าภาควิชาฯ
         testerName: { x: 115, y: 218 },
         testerDate: { x: 125, y: 200 },
         viceHeadSignImg: { x: 390, y: 232 },
         viceHeadDate: { x: 410, y: 200 },
-        // ส่วนที่ 3: เจ้าหน้าที่การเงิน
         invoiceNo: { x: 155, y: 155 }
+    },
+
+    // ========================================================================
+    // 6. ใบแจ้งค่าทดสอบ (forms/form-test-fee-notice.pdf)
+    // ========================================================================
+    'TEST-FEE-NOTICE': {
+        dearJobCode: { x: 95, y: 742 },
+        reqJobCode: { x: 175, y: 672 },
+        amountBaht: { x: 265, y: 672 },
+        receiptBlockStart: { x: 72, y: 445 },
+        reportBlockStart: { x: 72, y: 332 },
+        lineHeight: 19
+    },
+
+    // ========================================================================
+    // 7. ใบแจ้งหนี้ (forms/form-invoice.pdf)
+    // ========================================================================
+    'INVOICE': {
+        invoiceDate: { x: 435, y: 718 },
+        jobCode: { x: 452, y: 697 },
+        quoteNo: { x: 472, y: 676 },
+        customerName: { x: 105, y: 632 },
+        address: { x: 98, y: 586 },
+        taxId: { x: 175, y: 540 },
+        phone: { x: 95, y: 518 },
+        email: { x: 105, y: 496 },
+        ccEmail: { x: 380, y: 496 },
+        tableStart: { x: 68, y: 428 },
+        rowHeight: 28,
+        subtotal: { x: 485, y: 245 },
+        discount: { x: 485, y: 222 },
+        grandTotal: { x: 485, y: 199 },
+        bahtText: { x: 175, y: 175 },
+        financeSignImg: { x: 255, y: 68 }
     }
 };
 
 let cachedThaiFontBytes = null;
 let cachedViceHeadSignBytes = null;
+let cachedFinanceSignBytes = null;
 
 function formatThaiDateOnly(rawVal) {
     let dateOnly = String(rawVal || '').split(' ')[0];
@@ -357,11 +385,95 @@ function formatThaiDateOnly(rawVal) {
     return dateOnly;
 }
 
+function formatThaiFullDate(dateObj = new Date()) {
+    const months = [
+        'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+        'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+    ];
+    const d = dateObj.getDate();
+    const m = months[dateObj.getMonth()];
+    const y = dateObj.getFullYear() + 543;
+    return `${d} ${m} ${y}`;
+}
+
+function formatJobCodeWithHyphen(jobCode) {
+    return String(jobCode || '').replace(/^([A-Z]+)(\d+)$/, '$1-$2');
+}
+
 function formatMoney2Dec(num) {
     return Number(num || 0).toLocaleString('en-US', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
     });
+}
+
+// แปลงตัวเลขเป็นข้อความบาทไทย (รองรับทศนิยมสตางค์)
+function numberToThaiBahtText(amount) {
+    const num = Number(amount || 0);
+    if (isNaN(num) || num === 0) return 'ศูนย์บาทถ้วน';
+    const digits = ['ศูนย์', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'];
+    const positions = ['', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน', 'ล้าน'];
+
+    const convertInt = (nStr) => {
+        let res = '';
+        const len = nStr.length;
+        for (let i = 0; i < len; i++) {
+            const d = parseInt(nStr[i], 10);
+            const pos = (len - i - 1) % 6;
+            if (d === 0) {
+                if (pos === 0 && len - i - 1 > 0) res += 'ล้าน';
+                continue;
+            }
+            if (pos === 1 && d === 1) res += 'สิบ';
+            else if (pos === 1 && d === 2) res += 'ยี่สิบ';
+            else if (pos === 0 && d === 1 && len > 1 && nStr[i - 1] !== '0') res += 'เอ็ด';
+            else res += digits[d] + positions[pos];
+            if (pos === 0 && len - i - 1 > 0) res += 'ล้าน';
+        }
+        return res;
+    };
+
+    const [intPart, decPart] = num.toFixed(2).split('.');
+    let result = convertInt(intPart) + 'บาท';
+    if (decPart === '00') {
+        result += 'ถ้วน';
+    } else {
+        result += convertInt(decPart) + 'สตางค์';
+    }
+    return result;
+}
+
+// ตัดข้อความยาวให้ขึ้นบรรทัดใหม่พอดีกับความกว้างคอลัมน์
+function wrapThaiText(text, maxChars = 75) {
+    const raw = String(text || '').trim();
+    if (!raw) return [];
+    const lines = [];
+    raw.split(/\r?\n/).forEach(paragraph => {
+        let current = '';
+        paragraph.split(' ').forEach(word => {
+            if ((current + ' ' + word).trim().length <= maxChars) {
+                current = (current + ' ' + word).trim();
+            } else {
+                if (current) lines.push(current);
+                while (word.length > maxChars) {
+                    lines.push(word.slice(0, maxChars));
+                    word = word.slice(maxChars);
+                }
+                current = word;
+            }
+        });
+        if (current) lines.push(current);
+    });
+    return lines;
+}
+
+function uint8ToBase64(uint8Array) {
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < uint8Array.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, uint8Array.subarray(i, i + chunk));
+    }
+    return btoa(binary);
 }
 
 // ============================================================================
@@ -380,15 +492,13 @@ async function generateOfficialPdf(rec) {
 
         const pdfRes = await fetch(pdfPath);
         if (!pdfRes.ok) {
-            throw new Error(`ไม่พบไฟล์ต้นฉบับ ${pdfPath} (กรุณาเช็กว่าวางไฟล์ไว้ในโฟลเดอร์ forms/ แล้ว)`);
+            throw new Error(`ไม่พบไฟล์ต้นฉบับ ${pdfPath}`);
         }
         const existingPdfBytes = await pdfRes.arrayBuffer();
 
         if (!cachedThaiFontBytes) {
             const fontRes = await fetch(THAI_FONT_URL);
-            if (!fontRes.ok) {
-                throw new Error(`ไม่พบไฟล์ฟอนต์ ${THAI_FONT_URL} (กรุณาวางไฟล์ THSarabun.ttf ในโฟลเดอร์ fonts/)`);
-            }
+            if (!fontRes.ok) throw new Error(`ไม่พบไฟล์ฟอนต์ ${THAI_FONT_URL}`);
             cachedThaiFontBytes = await fontRes.arrayBuffer();
         }
 
@@ -414,13 +524,10 @@ async function generateOfficialPdf(rec) {
             }
         };
 
-        if (DEBUG_GRID) {
-            pages.forEach(p => drawDebugGrid(p, thaiFont, rgb));
-        }
+        if (DEBUG_GRID) pages.forEach(p => drawDebugGrid(p, thaiFont, rgb));
 
         const dateOnly = formatThaiDateOnly(rec.createdAt);
 
-        // เติมข้อมูลส่วนหัวและผู้ขอรับบริการ (หน้า 1)
         draw(page1, rec.jobCode, L.jobCode, 10);
         draw(page1, dateOnly, L.date, 10);
         mark(page1, rateInfo.rate === 1, L.rate1);
@@ -516,11 +623,9 @@ async function generateOfficialPdf(rec) {
         }
         draw(page1, rec.otherDetail, L.otherDetail, 9.5);
 
-        // ลงนามผู้ขอรับบริการ (หน้า 1)
         draw(page1, rec.fullName, L.signNameP1, 9.5);
         draw(page1, dateOnly, L.signDateP1, 9.5);
 
-        // เติมชื่อและวันที่ "ผู้รับตัวอย่าง (Staff)" เมื่อแอดมินปรับสถานะเป็น "รับตัวอย่าง" (step >= 2) แล้ว
         const isSampleReceived = Number(rec.statusStep) >= 2;
         const staffName = INSTRUMENT_STAFF[inst] || '';
         const receivedDateOnly = rec.receivedAt ? formatThaiDateOnly(rec.receivedAt) : dateOnly;
@@ -529,7 +634,6 @@ async function generateOfficialPdf(rec) {
             draw(page1, receivedDateOnly, L.staffDateP1, 9.5);
         }
 
-        // ตารางตัวอย่างหน้า 1 (CHNS, FTIR, TGA)
         const p1RowCount = inst === 'BET' ? 0 : 4;
         if (p1RowCount > 0 && L.p1TableStart) {
             const baseX1 = L.p1TableStart.x;
@@ -541,7 +645,6 @@ async function generateOfficialPdf(rec) {
             });
         }
 
-        // เติมข้อมูลหน้า 2
         if (page2) {
             draw(page2, rec.jobCode, L.p2JobCode, 10);
             draw(page2, dateOnly, L.p2Date, 10);
@@ -554,7 +657,6 @@ async function generateOfficialPdf(rec) {
             draw(page2, rec.fullName, L.signNameP2, 9.5);
             draw(page2, dateOnly, L.signDateP2, 9.5);
 
-            // ชื่อและวันที่ "ผู้รับตัวอย่าง (Staff)" หน้า 2
             if (isSampleReceived && staffName) {
                 draw(page2, staffName, L.staffNameP2, 9.5);
                 draw(page2, receivedDateOnly, L.staffDateP2, 9.5);
@@ -596,16 +698,12 @@ async function generateServiceFeePdf(rec) {
         const pdfPath = 'forms/form-service-fee.pdf';
 
         const pdfRes = await fetch(pdfPath);
-        if (!pdfRes.ok) {
-            throw new Error(`ไม่พบไฟล์ต้นฉบับ ${pdfPath} (กรุณาเปลี่ยนชื่อไฟล์แบบฟอร์มแจ้งค่าบริการเป็น form-service-fee.pdf ในโฟลเดอร์ forms/)`);
-        }
+        if (!pdfRes.ok) throw new Error(`ไม่พบไฟล์ต้นฉบับ ${pdfPath}`);
         const existingPdfBytes = await pdfRes.arrayBuffer();
 
         if (!cachedThaiFontBytes) {
             const fontRes = await fetch(THAI_FONT_URL);
-            if (!fontRes.ok) {
-                throw new Error(`ไม่พบไฟล์ฟอนต์ ${THAI_FONT_URL}`);
-            }
+            if (!fontRes.ok) throw new Error(`ไม่พบไฟล์ฟอนต์ ${THAI_FONT_URL}`);
             cachedThaiFontBytes = await fontRes.arrayBuffer();
         }
 
@@ -630,19 +728,15 @@ async function generateServiceFeePdf(rec) {
             }
         };
 
-        if (DEBUG_GRID) {
-            drawDebugGrid(page, thaiFont, rgb);
-        }
+        if (DEBUG_GRID) drawDebugGrid(page, thaiFont, rgb);
 
         const quoteDate = formatThaiDateOnly(fee.quoteDate || rec.createdAt);
 
-        // ส่วนหัว (สำหรับเจ้าหน้าที่)
         draw(rec.jobCode, L.jobCode, 10);
         draw(quoteDate, L.date, 10);
         mark(fee.serviceRateType === 'อัตราปกติ', L.rateRegular);
         mark(fee.serviceRateType === 'อัตราเร่งด่วน', L.rateUrgent);
 
-        // ส่วนที่ 1: สำหรับผู้ใช้บริการ
         const langText = rec.reportLanguage === 'ไทย'
             ? 'ภาษาไทย'
             : (rec.reportLanguage === 'อังกฤษ' ? 'ภาษาอังกฤษ' : (rec.reportLanguage || ''));
@@ -654,7 +748,6 @@ async function generateServiceFeePdf(rec) {
         draw(rec.email, L.email, 9.5);
         draw(rec.ccEmail, L.ccEmail, 9.5);
 
-        // ส่วนที่ 2: อัตราค่าบริการ & เครื่องมือ
         const rateNum = Number(fee.rateNumber) || 4;
         mark(rateNum === 1, L.rate1);
         mark(rateNum === 2, L.rate2);
@@ -665,7 +758,6 @@ async function generateServiceFeePdf(rec) {
         mark(Boolean(fee.otherRateText), L.s2OtherChk);
         if (fee.otherRateText) draw(fee.otherRateText, L.s2OtherText, 9);
 
-        // ถ้าไม่ใช่เครื่อง BET ให้ปิดเครื่องหมายถูกที่ติดมากับต้นฉบับตรง BET แล้วติ๊กเครื่องที่เลือกแทน
         if (inst !== 'BET' && L.eqBet) {
             page.drawRectangle({ x: L.eqBet.x - 1, y: L.eqBet.y - 1, width: 11, height: 11, color: white });
         }
@@ -673,7 +765,6 @@ async function generateServiceFeePdf(rec) {
         mark(inst === 'FTIR', L.eqFtir);
         mark(inst === 'CHNS', L.eqChns);
 
-        // ตารางรายการแจ้งค่าบริการ
         const items = Array.isArray(fee.items) ? fee.items : [];
         const baseX = L.tableStart.x;
         items.slice(0, 5).forEach((it, idx) => {
@@ -686,12 +777,10 @@ async function generateServiceFeePdf(rec) {
             draw(it.note, { x: baseX + 442, y }, 9);
         });
 
-        // สรุปยอดเงิน (ทศนิยม 2 ตำแหน่ง)
         draw(formatMoney2Dec(fee.subtotal), L.subtotal, 10);
         draw(formatMoney2Dec(fee.discount), L.discount, 10);
         draw(formatMoney2Dec(fee.grandTotal), L.grandTotal, 10.5);
 
-        // ลงชื่อเจ้าหน้าที่ทดสอบ (ปิดชื่อเดิมในต้นฉบับแล้วใส่ชื่อตามเครื่องมือ + วันที่)
         const staffName = INSTRUMENT_STAFF[inst] || 'นาย ภูษณะ  สมพันธ์';
         if (L.testerName) {
             page.drawRectangle({ x: L.testerName.x - 10, y: L.testerName.y - 3, width: 150, height: 15, color: white });
@@ -699,18 +788,14 @@ async function generateServiceFeePdf(rec) {
         }
         draw(quoteDate, L.testerDate, 9.5);
 
-        // ลายเซ็นรองหัวหน้าภาควิชาฯ (แสดงรูปภาพลายเซ็นและวันที่เมื่ออนุมัติแล้วเท่านั้น)
         if (fee.approvalStatus === 'APPROVED') {
             try {
                 if (!cachedViceHeadSignBytes) {
                     const sigRes = await fetch(VICE_HEAD_SIGN_URL);
-                    if (!sigRes.ok) {
-                        throw new Error(`ไม่พบไฟล์ ${VICE_HEAD_SIGN_URL} (กรุณาเช็กชื่อโฟลเดอร์และชื่อไฟล์)`);
-                    }
+                    if (!sigRes.ok) throw new Error(`ไม่พบไฟล์ ${VICE_HEAD_SIGN_URL}`);
                     cachedViceHeadSignBytes = await sigRes.arrayBuffer();
                 }
                 if (cachedViceHeadSignBytes && L.viceHeadSignImg) {
-                    // ตรวจชนิดไฟล์จริง (รองรับทั้ง PNG และ JPG แม้เปลี่ยนนามสกุลไฟล์มา)
                     const header = new Uint8Array(cachedViceHeadSignBytes.slice(0, 4));
                     const isPng = header[0] === 0x89 && header[1] === 0x50 && header[2] === 0x4E && header[3] === 0x47;
                     const sigImg = isPng
@@ -732,7 +817,6 @@ async function generateServiceFeePdf(rec) {
             draw(approvedDateOnly, L.viceHeadDate, 9.5);
         }
 
-        // ส่วนที่ 3: เลขที่ใบแจ้งหนี้ (IV-ตามด้วยเลขที่คำขอ)
         draw(`IV-${rec.jobCode}`, L.invoiceNo, 10.5);
 
         const pdfBytes = await pdfDoc.save();
@@ -746,6 +830,190 @@ async function generateServiceFeePdf(rec) {
         console.error('Service Fee PDF error:', err);
         showToast(err.message || 'ไม่สามารถสร้างแบบฟอร์มแจ้งค่าบริการ PDF ได้', 'error');
     }
+}
+
+// ============================================================================
+// 3. สร้าง PDF ใบแจ้งค่าทดสอบ (forms/form-test-fee-notice.pdf)
+//    (returnBytesOnly = true เมื่อสร้างส่งแนบอีเมล, false เมื่อกดดาวน์โหลดเอง)
+// ============================================================================
+async function generateTestFeeNoticePdf(rec, returnBytesOnly = false) {
+    const pdfPath = 'forms/form-test-fee-notice.pdf';
+    const pdfRes = await fetch(pdfPath);
+    if (!pdfRes.ok) throw new Error(`ไม่พบไฟล์ต้นฉบับ ${pdfPath}`);
+    const existingPdfBytes = await pdfRes.arrayBuffer();
+
+    if (!cachedThaiFontBytes) {
+        const fontRes = await fetch(THAI_FONT_URL);
+        if (!fontRes.ok) throw new Error(`ไม่พบไฟล์ฟอนต์ ${THAI_FONT_URL}`);
+        cachedThaiFontBytes = await fontRes.arrayBuffer();
+    }
+
+    const { PDFDocument, rgb } = PDFLib;
+    const pdfDoc = await PDFDocument.load(existingPdfBytes);
+    pdfDoc.registerFontkit(fontkit);
+    const thaiFont = await pdfDoc.embedFont(cachedThaiFontBytes);
+
+    const page = pdfDoc.getPages()[0];
+    const L = PDF_LAYOUTS['TEST-FEE-NOTICE'];
+    const black = rgb(0.05, 0.1, 0.2);
+
+    const draw = (text, pos, size = 11) => {
+        if (!page || !pos || !text) return;
+        page.drawText(String(text), { x: pos.x, y: pos.y, size: size + 4, font: thaiFont, color: black });
+    };
+
+    const jobHyphen = formatJobCodeWithHyphen(rec.jobCode).replace('-', ' - ');
+    const grandTotal = rec.serviceFee ? rec.serviceFee.grandTotal : 0;
+
+    draw(jobHyphen, L.dearJobCode, 11);
+    draw(jobHyphen, L.reqJobCode, 11);
+    draw(formatMoney2Dec(grandTotal), L.amountBaht, 11);
+
+    // ข้อ 2. ชื่อ - ที่อยู่ในการออกใบเสร็จรับเงิน
+    const receiptLines = [
+        ...wrapThaiText(rec.receipt?.name || rec.fullName, 78),
+        ...wrapThaiText(rec.receipt?.address || '', 78),
+        rec.receipt?.taxId ? `เลขประจำตัวผู้เสียภาษี ${rec.receipt.taxId}` : ''
+    ].filter(Boolean);
+
+    receiptLines.slice(0, 4).forEach((line, idx) => {
+        draw(line, { x: L.receiptBlockStart.x, y: L.receiptBlockStart.y - (idx * L.lineHeight) }, 10.5);
+    });
+
+    // ข้อ 3. ชื่อ - ที่อยู่ในการติดต่อ / ส่งผลการทดสอบ
+    const reportLines = [
+        ...wrapThaiText(rec.report?.name || rec.fullName, 78),
+        ...wrapThaiText(rec.report?.address || '', 78),
+        rec.receipt?.taxId ? `เลขประจำตัวผู้เสียภาษี ${rec.receipt.taxId}` : ''
+    ].filter(Boolean);
+
+    reportLines.slice(0, 4).forEach((line, idx) => {
+        draw(line, { x: L.reportBlockStart.x, y: L.reportBlockStart.y - (idx * L.lineHeight) }, 10.5);
+    });
+
+    const pdfBytes = await pdfDoc.save();
+    if (returnBytesOnly) return pdfBytes;
+
+    const url = URL.createObjectURL(new Blob([pdfBytes], { type: 'application/pdf' }));
+    triggerFileDownload(url, `ใบแจ้งค่าทดสอบ_${rec.jobCode}.pdf`);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    showToast(`ดาวน์โหลดใบแจ้งค่าทดสอบ (${rec.jobCode}) เรียบร้อยแล้ว`, 'success');
+}
+
+// ============================================================================
+// 4. สร้าง PDF ใบแจ้งหนี้ (forms/form-invoice.pdf) พร้อมลายเซ็นเจ้าหน้าที่การเงิน
+// ============================================================================
+async function generateInvoicePdf(rec, returnBytesOnly = false) {
+    const pdfPath = 'forms/form-invoice.pdf';
+    const pdfRes = await fetch(pdfPath);
+    if (!pdfRes.ok) throw new Error(`ไม่พบไฟล์ต้นฉบับ ${pdfPath}`);
+    const existingPdfBytes = await pdfRes.arrayBuffer();
+
+    if (!cachedThaiFontBytes) {
+        const fontRes = await fetch(THAI_FONT_URL);
+        if (!fontRes.ok) throw new Error(`ไม่พบไฟล์ฟอนต์ ${THAI_FONT_URL}`);
+        cachedThaiFontBytes = await fontRes.arrayBuffer();
+    }
+
+    const { PDFDocument, rgb } = PDFLib;
+    const pdfDoc = await PDFDocument.load(existingPdfBytes);
+    pdfDoc.registerFontkit(fontkit);
+    const thaiFont = await pdfDoc.embedFont(cachedThaiFontBytes);
+
+    const page = pdfDoc.getPages()[0];
+    const L = PDF_LAYOUTS['INVOICE'];
+    const black = rgb(0.05, 0.1, 0.2);
+    const white = rgb(1, 1, 1);
+
+    const draw = (text, pos, size = 10) => {
+        if (!page || !pos || text === undefined || text === null || text === '') return;
+        page.drawText(String(text), { x: pos.x, y: pos.y, size: size + 4, font: thaiFont, color: black });
+    };
+
+    const fee = rec.serviceFee || {
+        items: (rec.subTestItems || []).map(name => ({
+            name,
+            qty: `${rec.sampleCount || 1} ตัวอย่าง`,
+            unitPrice: 0,
+            amount: 0
+        })),
+        subtotal: 0,
+        discount: 0,
+        grandTotal: 0
+    };
+
+    // ส่วนหัวด้านขวา
+    draw(formatThaiFullDate(new Date()), L.invoiceDate, 10);
+    draw(formatJobCodeWithHyphen(rec.jobCode), L.jobCode, 10);
+    draw(`IV-${rec.jobCode}`, L.quoteNo, 10);
+
+    // ข้อมูลลูกค้า
+    wrapThaiText(rec.receipt?.name || rec.fullName, 68).slice(0, 2).forEach((line, idx) => {
+        draw(line, { x: L.customerName.x, y: L.customerName.y - (idx * 16) }, 10);
+    });
+    wrapThaiText(rec.receipt?.address || '', 72).slice(0, 2).forEach((line, idx) => {
+        draw(line, { x: L.address.x, y: L.address.y - (idx * 16) }, 9.5);
+    });
+    draw(rec.receipt?.taxId, L.taxId, 10);
+    draw(rec.phone, L.phone, 10);
+    draw(rec.email, L.email, 9.5);
+
+    // ปิดอีเมลตัวอย่างที่ติดมากับต้นฉบับตรงช่อง CC E-mail แล้วพิมพ์ของลูกค้าแทน
+    if (L.ccEmail) {
+        page.drawRectangle({ x: L.ccEmail.x - 2, y: L.ccEmail.y - 2, width: 170, height: 15, color: white });
+        draw(rec.ccEmail, L.ccEmail, 9.5);
+    }
+
+    // ตารางรายการทดสอบ
+    const bx = L.tableStart.x;
+    (fee.items || []).slice(0, 5).forEach((it, idx) => {
+        const y = L.tableStart.y - (idx * L.rowHeight);
+        draw(idx + 1, { x: bx, y }, 9.5);
+        wrapThaiText(it.name, 42).slice(0, 2).forEach((line, lIdx) => {
+            draw(line, { x: bx + 32, y: y - (lIdx * 12) }, 9);
+        });
+        draw(it.qty, { x: bx + 245, y }, 9.5);
+        draw(formatMoney2Dec(it.unitPrice), { x: bx + 332, y }, 9.5);
+        draw(formatMoney2Dec(it.amount), { x: bx + 412, y }, 9.5);
+    });
+
+    // สรุปยอดเงินและจำนวนเงินตัวอักษร
+    draw(formatMoney2Dec(fee.subtotal), L.subtotal, 10);
+    draw(fee.discount ? formatMoney2Dec(fee.discount) : '-', L.discount, 10);
+    draw(formatMoney2Dec(fee.grandTotal), L.grandTotal, 10.5);
+    draw(numberToThaiBahtText(fee.grandTotal), L.bahtText, 10);
+
+    // ฝังรูปภาพลายเซ็นเจ้าหน้าที่การเงิน (เสาวลักษณ์) ตรงช่องเจ้าหน้าที่ตรงกลางด้านล่าง
+    try {
+        if (!cachedFinanceSignBytes) {
+            const sigRes = await fetch(FINANCE_SIGN_URL);
+            if (sigRes.ok) cachedFinanceSignBytes = await sigRes.arrayBuffer();
+        }
+        if (cachedFinanceSignBytes && L.financeSignImg) {
+            const header = new Uint8Array(cachedFinanceSignBytes.slice(0, 4));
+            const isPng = header[0] === 0x89 && header[1] === 0x50 && header[2] === 0x4E && header[3] === 0x47;
+            const sigImg = isPng
+                ? await pdfDoc.embedPng(cachedFinanceSignBytes)
+                : await pdfDoc.embedJpg(cachedFinanceSignBytes);
+
+            page.drawImage(sigImg, {
+                x: L.financeSignImg.x,
+                y: L.financeSignImg.y,
+                width: 85,
+                height: 30
+            });
+        }
+    } catch (e) {
+        console.warn('Finance signature load skipped:', e);
+    }
+
+    const pdfBytes = await pdfDoc.save();
+    if (returnBytesOnly) return pdfBytes;
+
+    const url = URL.createObjectURL(new Blob([pdfBytes], { type: 'application/pdf' }));
+    triggerFileDownload(url, `ใบแจ้งหนี้_${rec.jobCode}.pdf`);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    showToast(`ดาวน์โหลดใบแจ้งหนี้ (${rec.jobCode}) เรียบร้อยแล้ว`, 'success');
 }
 
 function drawDebugGrid(page, font, rgb) {
