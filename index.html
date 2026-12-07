@@ -1680,6 +1680,58 @@
             </form>
         </div>
     </div>
+
+    <!-- =====================================================================
+         MODAL 9: หน้าต่างแนบหลักฐานการชำระเงิน (Payment Slip Upload Modal)
+    ====================================================================== -->
+    <div id="payment-slip-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+            <div class="bg-gradient-to-r from-navy-900 to-emerald-900 px-6 py-5 text-white flex items-center justify-between shrink-0">
+                <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-mint-500/20 text-mint-300 font-heading text-xs font-semibold mb-1">Payment Evidence</span>
+                    <h3 class="font-heading text-lg font-bold">แนบหลักฐานการชำระเงิน — งาน <span id="slip-modal-job-code" class="text-mint-400"></span></h3>
+                </div>
+                <button type="button" onclick="closePaymentSlipModal()" aria-label="ปิดหน้าต่าง" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <form id="payment-slip-form" class="p-6 overflow-y-auto space-y-4">
+                <input type="hidden" id="slip-job-code-input">
+                <input type="hidden" id="slip-instrument-input">
+
+                <!-- แสดงหลักฐานที่เคยแนบไว้แล้ว (ถ้ามี) -->
+                <div id="existing-slips-wrap" class="hidden space-y-1.5">
+                    <label class="block text-xs font-heading font-semibold text-navy-900">หลักฐานการชำระเงินที่บันทึกไว้แล้ว:</label>
+                    <div id="existing-slips-list" class="space-y-1.5 max-h-32 overflow-y-auto"></div>
+                </div>
+
+                <div>
+                    <label for="payment-slip-file" class="block text-sm font-medium text-slate-700 mb-1.5">
+                        เลือกไฟล์สลิปการโอนเงิน / หลักฐานการชำระเงิน <span class="text-rose-500">*</span>
+                        <span class="block text-xs text-slate-500 font-normal mt-0.5">รองรับไฟล์รูปภาพ (.jpg, .png) หรือ PDF สูงสุดไฟล์ละ 5MB</span>
+                    </label>
+                    <input type="file" id="payment-slip-file" multiple accept="image/*,.pdf" required
+                        class="w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-heading file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 border border-slate-200 rounded-xl p-2">
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                    * ระบบจะจัดเก็บหลักฐานใน Google Drive โฟลเดอร์ <strong>หลักฐานการชำระเงิน / เครื่องมือ / เลขที่คำขอ</strong> อัตโนมัติ
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closePaymentSlipModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 font-heading text-sm font-medium">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" id="upload-slip-submit-btn" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading text-sm font-semibold shadow-sm transition-colors disabled:opacity-60">
+                        บันทึกหลักฐานการชำระเงิน
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
     
     <!-- =====================================================================
          JAVASCRIPT: จัดการข้อมูลบทความ, ระบบล็อกอิน, ตารางราคา(Admin), ฟอร์ม, ติดตาม 8 ขั้นตอน
@@ -3130,6 +3182,8 @@
             const currentStep = Number(rec.statusStep) || 1;
             const currentStepObj = JOB_STATUS_STEPS.find(s => s.step === currentStep) || JOB_STATUS_STEPS[0];
             const hasResult = Boolean((rec.resultFile && rec.resultFile.url) || (rec.resultNote && rec.resultNote.trim()));
+            const isWaitingPayment = currentStep === 5;
+            const hasSlip = Boolean(rec.paymentSlip && rec.paymentSlip.url);
 
             const instColors = {
                 BET: 'bg-amber-100 text-amber-800 border-amber-200',
@@ -3246,6 +3300,22 @@
                                     </svg>
                                     ดาวน์โหลดเอกสารใบคำขอ
                                 </button>
+                                ${(isWaitingPayment || hasSlip) ? `
+                                    <button type="button" onclick="openPaymentSlipModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl ${hasSlip ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300' : 'bg-rose-600 hover:bg-rose-700 text-white shadow-sm'} font-heading text-xs sm:text-sm font-semibold transition-colors">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                                        </svg>
+                                        ${hasSlip ? 'หลักฐานการชำระเงิน (ดู/เพิ่ม)' : 'แนบหลักฐานการชำระเงิน'}
+                                    </button>
+                                ` : ''}
+                                ${currentStep >= 5 ? `
+                                    <button type="button" onclick="generateTestFeeNoticePdf(requestsCache.find(r=>r.jobCode==='${escapeHtml(rec.jobCode)}'))" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 text-sky-700 border border-sky-300 font-heading text-xs font-semibold transition-colors">
+                                        ใบแจ้งค่าทดสอบ
+                                    </button>
+                                    <button type="button" onclick="generateInvoicePdf(requestsCache.find(r=>r.jobCode==='${escapeHtml(rec.jobCode)}'))" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 text-sky-700 border border-sky-300 font-heading text-xs font-semibold transition-colors">
+                                        ใบแจ้งหนี้
+                                    </button>
+                                ` : ''}
                                 ${hasResult ? `
                                     <button type="button" onclick="downloadAnalysisResult('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-mint-600 hover:bg-mint-700 text-white font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -3295,26 +3365,153 @@
         // ---------------------------------------------------------------------
         async function updateJobStatus(jobCode, instrument, newStep) {
             if (!currentUser || currentUser.role !== 'admin') return;
+            const stepNum = Number(newStep);
+            const target = requestsCache.find(r => r.jobCode === jobCode);
+
             try {
+                let noticePdfBase64 = '';
+                let invoicePdfBase64 = '';
+
+                // เมื่อเลือกสถานะที่ 5 "รอชำระเงิน" ให้สร้างไฟล์ PDF 2 ฉบับเพื่อส่งแนบอีเมลอัตโนมัติ
+                if (stepNum === 5 && target) {
+                    showToast('กำลังสร้างไฟล์ใบแจ้งค่าทดสอบและใบแจ้งหนี้เพื่อส่งอีเมล...', 'info');
+                    if (typeof generateTestFeeNoticePdf === 'function') {
+                        const nBytes = await generateTestFeeNoticePdf(target, true);
+                        noticePdfBase64 = uint8ToBase64(nBytes);
+                    }
+                    if (typeof generateInvoicePdf === 'function') {
+                        const iBytes = await generateInvoicePdf(target, true);
+                        invoicePdfBase64 = uint8ToBase64(iBytes);
+                    }
+                }
+
                 const res = await callGasApi('updateStatus', {
                     adminEmail: currentUser.email,
                     jobCode,
                     instrument,
-                    statusStep: Number(newStep)
+                    statusStep: stepNum,
+                    noticePdfBase64,
+                    invoicePdfBase64
                 });
-                const target = requestsCache.find(r => r.jobCode === jobCode);
+
                 if (target) {
-                    target.statusStep = Number(newStep);
+                    target.statusStep = stepNum;
                     if (res.receivedAt) target.receivedAt = res.receivedAt;
                 }
                 renderHistorySection();
-                const stepLabel = JOB_STATUS_STEPS.find(s => s.step === Number(newStep))?.label || '';
-                showToast(`อัปเดตสถานะ ${jobCode} เป็น "${newStep}. ${stepLabel}" ลง Google Sheets แล้ว`, 'success');
+
+                const stepLabel = JOB_STATUS_STEPS.find(s => s.step === stepNum)?.label || '';
+                if (stepNum === 5 && res.emailSentTo) {
+                    showToast(`อัปเดตสถานะเป็น "5. รอชำระเงิน" และส่งอีเมลพร้อมเอกสารแนบไปยัง ${res.emailSentTo} แล้ว`, 'success');
+                } else {
+                    showToast(`อัปเดตสถานะ ${jobCode} เป็น "${stepNum}. ${stepLabel}" ลง Google Sheets แล้ว`, 'success');
+                }
             } catch (err) {
                 showToast(err.message || 'ไม่สามารถอัปเดตสถานะได้', 'error');
                 renderHistorySection();
             }
         }
+
+        // =====================================================================
+        // ระบบแนบหลักฐานการชำระเงิน (Payment Slip Upload)
+        // =====================================================================
+        const paymentSlipModal = document.getElementById('payment-slip-modal');
+
+        function openPaymentSlipModal(jobCode) {
+            const rec = requestsCache.find(r => r.jobCode === jobCode);
+            if (!rec) return;
+
+            document.getElementById('slip-modal-job-code').textContent = rec.jobCode;
+            document.getElementById('slip-job-code-input').value = rec.jobCode;
+            document.getElementById('slip-instrument-input').value = rec.instrument;
+            document.getElementById('payment-slip-file').value = '';
+
+            const existingWrap = document.getElementById('existing-slips-wrap');
+            const existingList = document.getElementById('existing-slips-list');
+            if (rec.paymentSlip && rec.paymentSlip.url) {
+                const names = String(rec.paymentSlip.name || '').split(/\s*\|\s*/).filter(Boolean);
+                const urls = String(rec.paymentSlip.url || '').split(/\s*\|\s*/).filter(Boolean);
+                existingWrap.classList.remove('hidden');
+                existingList.innerHTML = urls.map((u, i) => `
+                    <a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer"
+                       class="block px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-800 hover:underline truncate">
+                       ${i + 1}. ${escapeHtml(names[i] || 'หลักฐานการชำระเงิน')}
+                    </a>
+                `).join('');
+            } else {
+                existingWrap.classList.add('hidden');
+                existingList.innerHTML = '';
+            }
+
+            paymentSlipModal.classList.remove('hidden');
+            paymentSlipModal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closePaymentSlipModal() {
+            paymentSlipModal.classList.add('hidden');
+            paymentSlipModal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        paymentSlipModal.addEventListener('click', (e) => {
+            if (e.target === paymentSlipModal) closePaymentSlipModal();
+        });
+
+        document.getElementById('payment-slip-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const jobCode = document.getElementById('slip-job-code-input').value;
+            const instrument = document.getElementById('slip-instrument-input').value;
+            const files = Array.from(document.getElementById('payment-slip-file').files || []);
+            const btn = document.getElementById('upload-slip-submit-btn');
+
+            if (files.length === 0) {
+                showToast('กรุณาเลือกไฟล์หลักฐานการชำระเงินอย่างน้อย 1 ไฟล์', 'error');
+                return;
+            }
+            if (files.some(f => f.size > 5 * 1024 * 1024)) {
+                showToast('ไฟล์ต้องมีขนาดไม่เกิน 5MB ต่อไฟล์', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'กำลังอัปโหลดหลักฐาน...';
+
+            try {
+                const filePayloads = [];
+                for (const file of files) {
+                    const base64Data = await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = () => resolve(String(reader.result).split(',')[1]);
+                        reader.onerror = () => reject(new Error(`อ่านไฟล์ ${file.name} ไม่สำเร็จ`));
+                        reader.readAsDataURL(file);
+                    });
+                    filePayloads.push({
+                        fileName: file.name,
+                        mimeType: file.type || 'application/octet-stream',
+                        base64Data
+                    });
+                }
+
+                const res = await callGasApi('uploadPaymentSlip', {
+                    jobCode,
+                    instrument,
+                    files: filePayloads
+                });
+
+                const target = requestsCache.find(r => r.jobCode === jobCode);
+                if (target) target.paymentSlip = res.paymentSlip;
+
+                closePaymentSlipModal();
+                renderHistorySection();
+                showToast(`อัปโหลดหลักฐานการชำระเงินงาน ${jobCode} เรียบร้อยแล้ว`, 'success');
+            } catch (err) {
+                showToast(err.message || 'ไม่สามารถอัปโหลดหลักฐานได้', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'บันทึกหลักฐานการชำระเงิน';
+            }
+        });
 
         let pendingUploadFiles = []; // เก็บไฟล์ใหม่ที่แอดมินเลือก (กดยกเลิกทีละไฟล์ได้)
         let keptExistingFiles = [];  // เก็บไฟล์เดิมที่ยังไม่ถูกลบ { name, viewUrl }
