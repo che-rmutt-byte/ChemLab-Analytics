@@ -26,6 +26,8 @@
                 <option value="01-TGA">form-01-TGA.pdf (ภายใน - TGA)</option>
                 <option value="02-TGA">form-02-TGA.pdf (ภายนอก - TGA)</option>
                 <option value="SERVICE-FEE">form-service-fee.pdf (แบบฟอร์มแจ้งค่าบริการ)</option>
+                <option value="TEST-FEE-NOTICE">form-test-fee-notice.pdf (ใบแจ้งค่าทดสอบ)</option>
+                <option value="INVOICE">form-invoice.pdf (ใบแจ้งหนี้)</option>
             </select>
 
             <label class="inline-flex items-center gap-2 text-sm text-slate-300 cursor-pointer select-none bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-700">
@@ -50,7 +52,7 @@
         <!-- ฝั่งซ้าย: รายการพิกัดทั้งหมดของฟอร์มที่เลือก -->
         <aside class="w-[430px] bg-slate-800/80 border-r border-slate-700 flex flex-col shrink-0">
             <div class="p-3 border-b border-slate-700 bg-slate-800">
-                <input type="text" id="field-search" oninput="renderFieldsList()" placeholder="ค้นหาชื่อช่อง เช่น rate, receipt, haz, p2..."
+                <input type="text" id="field-search" oninput="renderFieldsList()" placeholder="ค้นหาชื่อช่อง เช่น rate, receipt, invoice, finance..."
                     class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white placeholder:text-slate-400 outline-none focus:border-teal-400">
                 <p class="text-[11px] text-slate-400 mt-1.5">
                     * ระบบเติมข้อมูลจำลอง + ติ๊กถูก <code class="text-teal-300">/</code> ครบทุกช่องให้อัตโนมัติเพื่อเช็กตำแหน่งพร้อมกัน
@@ -75,14 +77,13 @@
     </div>
 
     <script>
-        // คำอธิบายชื่อตัวแปรภาษาไทยเพื่อให้หาง่าย
         const FIELD_LABELS_TH = {
-            jobCode: 'เลขที่คำขอ (หน้า 1)',
-            date: 'วันที่ (หน้า 1)',
-            rate1: 'ติ๊ก อัตรา 1 (หน้า 1)',
-            rate2: 'ติ๊ก อัตรา 2 (หน้า 1)',
-            rate3: 'ติ๊ก อัตรา 3 (หน้า 1)',
-            rate4: 'ติ๊ก อัตรา 4 (หน้า 1)',
+            jobCode: 'เลขที่คำขอ',
+            date: 'วันที่',
+            rate1: 'ติ๊ก อัตรา 1',
+            rate2: 'ติ๊ก อัตรา 2',
+            rate3: 'ติ๊ก อัตรา 3',
+            rate4: 'ติ๊ก อัตรา 4',
             fullName: 'ชื่อผู้ขอรับบริการ',
             email: 'E-mail',
             phone: 'เบอร์มือถือ',
@@ -156,9 +157,9 @@
             staffNameP2: 'ชื่อผู้รับตัวอย่าง Staff (หน้า 2)',
             staffDateP2: 'วันที่ผู้รับตัวอย่าง (หน้า 2)',
             language: 'แจ้งค่าบริการ: ภาษา (Language)',
-            customerName: 'แจ้งค่าบริการ: ชื่อ/หน่วยงาน',
-            address: 'แจ้งค่าบริการ: ที่อยู่',
-            taxId: 'แจ้งค่าบริการ: เลขประจำตัวผู้เสียภาษี',
+            customerName: 'ชื่อ/หน่วยงานลูกค้า',
+            address: 'ที่อยู่ลูกค้า',
+            taxId: 'เลขประจำตัวผู้เสียภาษี',
             s2Urgent: 'ส่วนที่ 2: อัตราเร่งด่วน',
             s2OutOfHours: 'ส่วนที่ 2: นอกเวลา',
             s2OtherChk: 'ส่วนที่ 2: ติ๊ก อื่น ๆ',
@@ -167,16 +168,26 @@
             eqFtir: 'เครื่องมือ: FTIR',
             eqChns: 'เครื่องมือ: CHNS',
             eqBet: 'เครื่องมือ: BET (จุดปิดเครื่องหมายถูก)',
-            tableStart: 'ตารางค่าบริการ: ตำแหน่ง X, Y แถวแรก',
-            rowHeight: 'ตารางค่าบริการ: ความสูงแต่ละแถว (เลขเดียว)',
+            tableStart: 'ตารางรายการ: ตำแหน่ง X, Y แถวแรก',
+            rowHeight: 'ตารางรายการ: ความสูงแต่ละแถว (เลขเดียว)',
             subtotal: 'รวมเงิน (บาท)',
             discount: 'ส่วนลด (บาท)',
-            grandTotal: 'รวมค่าบริการทั้งหมด (บาท)',
+            grandTotal: 'รวมค่าบริการทั้งหมด / รวมเงินสุทธิ (บาท)',
             testerName: 'ชื่อเจ้าหน้าที่ทดสอบ',
             testerDate: 'วันที่เจ้าหน้าที่ทดสอบ',
             viceHeadSignImg: 'รูปภาพลายเซ็นรองหัวหน้าภาควิชาฯ',
             viceHeadDate: 'วันที่รองหัวหน้าภาควิชาฯ',
-            invoiceNo: 'เลขที่ใบแจ้งหนี้ (IV-...)'
+            invoiceNo: 'เลขที่ใบแจ้งหนี้ (IV-...)',
+            dearJobCode: 'ใบแจ้งค่าทดสอบ: เรียน (เลขที่คำขอ)',
+            reqJobCode: 'ใบแจ้งค่าทดสอบ: ข้อ 1.1 เลขที่คำขอ',
+            amountBaht: 'ใบแจ้งค่าทดสอบ: ยอดเงิน (บาท)',
+            receiptBlockStart: 'ใบแจ้งค่าทดสอบ: ข้อ 2 ชื่อ-ที่อยู่ใบเสร็จ',
+            reportBlockStart: 'ใบแจ้งค่าทดสอบ: ข้อ 3 ชื่อ-ที่อยู่รายงานผล',
+            lineHeight: 'ระยะห่างบรรทัด (เลขเดียว)',
+            invoiceDate: 'ใบแจ้งหนี้: วันที่',
+            quoteNo: 'ใบแจ้งหนี้: ใบเสนอราคาเลขที่ (IV-...)',
+            bahtText: 'ใบแจ้งหนี้: จำนวนเงินตัวอักษร',
+            financeSignImg: 'ใบแจ้งหนี้: รูปลายเซ็นเจ้าหน้าที่การเงิน'
         };
 
         let currentFormKey = '01-BET';
@@ -205,7 +216,6 @@
                 const val = layout[key];
 
                 if (typeof val === 'number') {
-                    // กรณีเป็นค่าตัวเลขเดี่ยว เช่น p2TableStartY, p2RowHeight
                     html += `
                         <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2.5 flex items-center justify-between gap-2">
                             <div class="min-w-0">
@@ -221,7 +231,6 @@
                         </div>
                     `;
                 } else if (val && typeof val === 'object') {
-                    // กรณีเป็นพิกัด { x, y }
                     html += `
                         <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-2.5 space-y-1.5">
                             <div class="flex items-center justify-between">
@@ -290,10 +299,39 @@
             statusEl.textContent = 'กำลังอัปเดต PDF...';
 
             try {
-             if (currentFormKey === 'SERVICE-FEE') {
-                 return await renderServiceFeeCalibrator();
-             }
-             const [formType, inst] = currentFormKey.split('-');
+                if (currentFormKey === 'SERVICE-FEE') {
+                    return await renderServiceFeeCalibrator();
+                }
+                if (currentFormKey === 'TEST-FEE-NOTICE') {
+                    const bytes = await generateTestFeeNoticePdf({
+                        jobCode: 'BET69015',
+                        fullName: 'โครงการวิจัยทดสอบ',
+                        receipt: { name: 'โครงการวิจัยทดสอบ มทร.กรุงเทพ', address: 'เลขที่ 2 ถนนนางลิ้นจี่ แขวงทุ่งมหาเมฆ เขตสาทร กรุงเทพมหานคร', taxId: '0994000150091' },
+                        report: { name: 'โครงการวิจัยทดสอบ มทร.กรุงเทพ', address: 'เลขที่ 2 ถนนนางลิ้นจี่ แขวงทุ่งมหาเมฆ เขตสาทร กรุงเทพมหานคร' },
+                        serviceFee: { grandTotal: 20900 }
+                    }, true);
+                    return await showPreviewBytes(bytes);
+                }
+                if (currentFormKey === 'INVOICE') {
+                    const bytes = await generateInvoicePdf({
+                        jobCode: 'BET69015',
+                        phone: '092-455-9547',
+                        email: 'test@rmutt.ac.th',
+                        ccEmail: 'advisor@rmutt.ac.th',
+                        receipt: { name: 'โครงการวิจัยทดสอบ มทร.กรุงเทพ', address: 'เลขที่ 2 ถนนนางลิ้นจี่ แขวงทุ่งมหาเมฆ เขตสาทร กรุงเทพมหานคร', taxId: '0994000150091' },
+                        serviceFee: {
+                            items: [
+                                { name: 'วิเคราะห์พื้นผิว ขนาดรูพรุนและการกระจายตัวรูพรุน', qty: '15 ตัวอย่าง', unitPrice: 1200, amount: 18000 },
+                                { name: 'ค่าวิเคราะห์พื้นผิวเกิน 24 ชั่วโมง', qty: '57 ชั่วโมง', unitPrice: 50, amount: 2850 },
+                                { name: 'ค่าส่งเอกสารทางไปรษณีย์', qty: '1 ซอง', unitPrice: 50, amount: 50 }
+                            ],
+                            subtotal: 20900, discount: 0, grandTotal: 20900
+                        }
+                    }, true);
+                    return await showPreviewBytes(bytes);
+                }
+
+                const [formType, inst] = currentFormKey.split('-');
                 const isInternal = formType === '01';
                 const pdfPath = `forms/form-${currentFormKey}.pdf`;
 
@@ -337,7 +375,6 @@
                     pages.forEach(p => drawDebugGrid(p, thaiFont, rgb));
                 }
 
-                // เติมข้อมูลจำลองครบทุกช่องพร้อมกัน!
                 draw(page1, `${inst}69001`, L.jobCode, 10);
                 draw(page1, '02/12/2026', L.date, 10);
                 mark(page1, L.rate1);
@@ -380,7 +417,6 @@
                 mark(page1, L.formatCertified);
                 mark(page1, L.formatUncertified);
 
-                // ติ๊กครบทุกรายการทดสอบของเครื่องนั้นๆ
                 if (inst === 'BET') {
                     mark(page1, L.betSurface);
                     mark(page1, L.betPore);
@@ -422,7 +458,6 @@
                 draw(page1, 'นาย ภูษณะ  สมพันธ์', L.staffNameP1, 9.5);
                 draw(page1, '03/12/2026', L.staffDateP1, 9.5);
 
-                // เติมตารางตัวอย่างจำลอง (หน้า 1 ถ้ามี + หน้า 2)
                 const p1RowCount = inst === 'BET' ? 0 : 4;
                 if (p1RowCount > 0 && L.p1TableStart) {
                     const baseX1 = L.p1TableStart.x;
@@ -569,10 +604,33 @@
             statusEl.textContent = 'อัปเดตล่าสุดแล้ว';
         }
 
+        async function showPreviewBytes(rawBytes) {
+            document.getElementById('error-overlay').classList.add('hidden');
+            if (!localFontBytes) {
+                const fRes = await fetch(THAI_FONT_URL);
+                if (!fRes.ok) throw new Error(`หาไฟล์ฟอนต์ ${THAI_FONT_URL} ไม่พบ`);
+                localFontBytes = await fRes.arrayBuffer();
+            }
+            const { PDFDocument, rgb } = PDFLib;
+            const pdfDoc = await PDFDocument.load(rawBytes);
+            pdfDoc.registerFontkit(fontkit);
+            const thaiFont = await pdfDoc.embedFont(localFontBytes);
+            if (document.getElementById('grid-toggle').checked && typeof drawDebugGrid === 'function') {
+                drawDebugGrid(pdfDoc.getPages()[0], thaiFont, rgb);
+            }
+            const outBytes = await pdfDoc.save();
+            const blobUrl = URL.createObjectURL(new Blob([outBytes], { type: 'application/pdf' }));
+            const iframe = document.getElementById('pdf-preview-frame');
+            if (iframe.dataset.prevUrl) URL.revokeObjectURL(iframe.dataset.prevUrl);
+            iframe.dataset.prevUrl = blobUrl;
+            iframe.src = blobUrl + '#zoom=110';
+            document.getElementById('status-msg').textContent = 'อัปเดตล่าสุดแล้ว';
+        }
+
         function copyAllLayoutsCode() {
             const formatted = `const PDF_LAYOUTS = ${JSON.stringify(PDF_LAYOUTS, null, 4)};`;
             navigator.clipboard.writeText(formatted).then(() => {
-                alert('คัดลอกโค้ด PDF_LAYOUTS ทั้งหมด 9 ฟอร์มเรียบร้อยแล้ว!\n\nให้นำไปวางทับตั้งแต่บรรทัด const PDF_LAYOUTS = { ... }; ในไฟล์ pdf-generator.js ได้เลยครับ');
+                alert('คัดลอกโค้ด PDF_LAYOUTS ทั้งหมด 11 ฟอร์มเรียบร้อยแล้ว!\n\nให้นำไปวางทับตั้งแต่บรรทัด const PDF_LAYOUTS = { ... }; ในไฟล์ pdf-generator.js ได้เลยครับ');
             });
         }
 
