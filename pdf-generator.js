@@ -329,7 +329,11 @@ const PDF_LAYOUTS = {
         testerDate: { x: 125, y: 200 },
         viceHeadSignImg: { x: 390, y: 232 },
         viceHeadDate: { x: 410, y: 200 },
-        invoiceNo: { x: 155, y: 155 }
+        // ส่วนที่ 3: เจ้าหน้าที่การเงิน
+        invoiceNo: { x: 155, y: 155 },
+        s3InvoiceDate: { x: 395, y: 155 },
+        s3TransferBank: { x: 132, y: 118 },
+        s3TransferDate: { x: 345, y: 118 }
     },
 
     // ========================================================================
@@ -383,6 +387,23 @@ function formatThaiDateOnly(rawVal) {
         }
     }
     return dateOnly;
+}
+
+function formatTransferDateForForm(rawVal) {
+    const str = String(rawVal || '').trim();
+    if (!str) return '';
+    const slashMatch = str.match(/(\d{1,2}\/\d{1,2}\/\d{4})/);
+    if (slashMatch) return slashMatch[1];
+    const thaiMonths = {
+        'ม.ค.': '01', 'ก.พ.': '02', 'มี.ค.': '03', 'เม.ย.': '04',
+        'พ.ค.': '05', 'มิ.ย.': '06', 'ก.ค.': '07', 'ส.ค.': '08',
+        'ก.ย.': '09', 'ต.ค.': '10', 'พ.ย.': '11', 'ธ.ค.': '12'
+    };
+    const thMatch = str.match(/(\d{1,2})\s*(ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)\s*(\d{4})/);
+    if (thMatch) {
+        return `${thMatch[1].padStart(2, '0')}/${thaiMonths[thMatch[2]] || '01'}/${thMatch[3]}`;
+    }
+    return formatThaiDateOnly(str);
 }
 
 function formatThaiFullDate(dateObj = new Date()) {
@@ -818,6 +839,15 @@ async function generateServiceFeePdf(rec) {
         }
 
         draw(`IV-${rec.jobCode}`, L.invoiceNo, 10.5);
+
+        // เมื่อชำระเงินเรียบร้อย (ขั้นที่ 6 ขึ้นไป) เติมวันที่แจ้งหนี้ + ติ๊กโอนเงินเข้าบัญชี + วันที่โอน
+        if (Number(rec.statusStep) >= 6 || rec.paymentVerifyStatus === 'VERIFIED') {
+            const invDate = formatTransferDateForForm(rec.invoicedAt || fee.quoteDate || rec.createdAt);
+            const transDate = formatTransferDateForForm(rec.paymentTransferDate || rec.invoicedAt || quoteDate);
+            draw(invDate, L.s3InvoiceDate, 10);
+            mark(true, L.s3TransferBank);
+            draw(transDate, L.s3TransferDate, 10);
+        }
 
         const pdfBytes = await pdfDoc.save();
         const blob = new Blob([pdfBytes], { type: 'application/pdf' });
