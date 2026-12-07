@@ -178,6 +178,9 @@
             viceHeadSignImg: 'รูปภาพลายเซ็นรองหัวหน้าภาควิชาฯ',
             viceHeadDate: 'วันที่รองหัวหน้าภาควิชาฯ',
             invoiceNo: 'เลขที่ใบแจ้งหนี้ (IV-...)',
+            s3InvoiceDate: 'ส่วนที่ 3: วันที่แจ้งหนี้',
+            s3TransferBank: 'ส่วนที่ 3: ติ๊ก โอนเงินเข้าบัญชี',
+            s3TransferDate: 'ส่วนที่ 3: วันที่โอนเงิน',
             dearJobCode: 'ใบแจ้งค่าทดสอบ: เรียน (เลขที่คำขอ)',
             reqJobCode: 'ใบแจ้งค่าทดสอบ: ข้อ 1.1 เลขที่คำขอ',
             amountBaht: 'ใบแจ้งค่าทดสอบ: ยอดเงิน (บาท)',
@@ -594,6 +597,9 @@
             draw('[ตำแหน่งรูปลายเซ็น]', L.viceHeadSignImg, 9);
             draw('03/12/2026', L.viceHeadDate, 9.5);
             draw('IV-BET69001', L.invoiceNo, 10.5);
+            draw('07/12/2569', L.s3InvoiceDate, 10);
+            mark(L.s3TransferBank);
+            draw('07/12/2569', L.s3TransferDate, 10);
 
             const outBytes = await pdfDoc.save();
             const blobUrl = URL.createObjectURL(new Blob([outBytes], { type: 'application/pdf' }));
