@@ -43,6 +43,9 @@
     </script>
     <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
     <script src="https://unpkg.com/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script src="pdf-generator.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-700 font-sans antialiased selection:bg-mint-100 selection:text-navy-900">
@@ -1732,6 +1735,62 @@
             </form>
         </div>
     </div>
+
+    <!-- =====================================================================
+         MODAL 10: หน้าต่างตรวจสอบหลักฐานการชำระเงินสำหรับ Admin (Slip Review Modal)
+    ====================================================================== -->
+    <div id="slip-review-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+            <div class="bg-gradient-to-r from-navy-900 to-rose-900 px-6 py-5 text-white flex items-center justify-between shrink-0">
+                <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-white/15 text-amber-200 font-heading text-xs font-semibold mb-1">Admin Payment Verification</span>
+                    <h3 class="font-heading text-lg font-bold">ตรวจสอบหลักฐานการชำระเงิน — งาน <span id="review-slip-job-code" class="text-mint-300"></span></h3>
+                </div>
+                <button type="button" onclick="closeSlipReviewModal()" aria-label="ปิดหน้าต่าง" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-4 flex-1">
+                <input type="hidden" id="review-slip-job-input">
+                <input type="hidden" id="review-slip-inst-input">
+
+                <!-- แสดงรูปภาพ / ไฟล์หลักฐานที่ลูกค้าแนบมา -->
+                <div id="review-slip-preview-box" class="bg-slate-900 rounded-2xl p-3 flex flex-col items-center justify-center min-h-[260px] max-h-[380px] overflow-auto border border-slate-700">
+                    <!-- เติมรูปภาพหรือลิงก์ผ่าน JS -->
+                </div>
+
+                <!-- ข้อมูลที่ระบบ OCR อ่านได้เบื้องต้น + ช่องยืนยันวันที่โอน -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm">
+                    <div>
+                        <label for="review-slip-transfer-date" class="block text-xs font-heading font-semibold text-slate-600 mb-1">วันที่และเวลาโอนเงิน (ตรวจสอบ/แก้ไขได้)</label>
+                        <input type="text" id="review-slip-transfer-date" placeholder="เช่น 07/12/2569 14:30"
+                            class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm font-medium text-navy-900 outline-none focus:border-mint-500">
+                    </div>
+                    <div>
+                        <span class="block text-xs font-heading font-semibold text-slate-600 mb-1">ยอดเงินที่ระบบ OCR อ่านได้</span>
+                        <p id="review-slip-amount-display" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-mono font-bold text-mint-700">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <button type="button" onclick="closeSlipReviewModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 font-heading text-sm font-medium">
+                    ปิดหน้าต่าง
+                </button>
+                <div class="flex items-center gap-2.5">
+                    <button type="button" id="review-reject-btn" onclick="submitSlipReview('reject')" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-heading text-sm font-semibold shadow-sm transition-colors disabled:opacity-60">
+                        ไม่อนุมัติ (ขอหลักฐานใหม่)
+                    </button>
+                    <button type="button" id="review-approve-btn" onclick="submitSlipReview('approve')" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading text-sm font-semibold shadow-sm transition-colors disabled:opacity-60">
+                        อนุมัติ (ชำระเงินเรียบร้อย)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
     
     <!-- =====================================================================
          JAVASCRIPT: จัดการข้อมูลบทความ, ระบบล็อกอิน, ตารางราคา(Admin), ฟอร์ม, ติดตาม 8 ขั้นตอน
@@ -3226,9 +3285,18 @@
                             <span class="px-2.5 py-1 rounded-lg border text-xs font-heading font-bold ${instColors[rec.instrument] || 'bg-slate-100 text-slate-700'}">${escapeHtml(rec.instrument)}</span>${rec.serviceRateType === 'อัตราเร่งด่วน' ? `<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 border border-rose-200 text-xs font-heading font-bold">⚡ อัตราเร่งด่วน (+30%)</span>` : ''}
                             <span class="text-xs text-slate-500">ส่งเมื่อ ${escapeHtml(rec.createdAt)}</span>
                             <span class="px-2.5 py-1 rounded-full bg-mint-100 text-mint-800 font-heading text-xs font-semibold">
-                                ขั้นที่ ${currentStep}/9: ${escapeHtml(currentStepObj.label)}
-                            </span>
-                        </div>
+                             ขั้นที่ ${currentStep}/9: ${escapeHtml(currentStepObj.label)}
+                         </span>
+                         ${rec.paymentVerifyStatus === 'PENDING_REVIEW' ? `
+                             <span class="px-3 py-1 rounded-full bg-rose-600 text-white font-heading text-xs font-bold shadow-sm animate-pulse">
+                                 รอเจ้าหน้าที่ตรวจสอบการชำระเงิน
+                             </span>
+                         ` : rec.paymentVerifyStatus === 'REJECTED' ? `
+                             <span class="px-3 py-1 rounded-full bg-rose-600 text-white font-heading text-xs font-bold shadow-sm">
+                                 โปรดแนบหลักฐานการชำระเงินใหม่
+                             </span>
+                         ` : ''}
+                     </div>
 
                         ${isAdmin ? `
                             <div class="flex flex-wrap items-center gap-2">
@@ -3331,8 +3399,16 @@
                             </div>
 
                             ${isAdmin ? `
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <button type="button" onclick="openServiceFeeModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                             <div class="flex flex-wrap items-center gap-2">
+                                 ${hasSlip ? `
+                                     <button type="button" onclick="openSlipReviewModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl ${rec.paymentVerifyStatus === 'PENDING_REVIEW' ? 'bg-rose-600 hover:bg-rose-700 text-white animate-pulse' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                         </svg>
+                                         ตรวจสอบหลักฐานการชำระเงิน
+                                     </button>
+                                 ` : ''}
+                                 <button type="button" onclick="openServiceFeeModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                                         </svg>
@@ -3397,6 +3473,9 @@
                 if (target) {
                     target.statusStep = stepNum;
                     if (res.receivedAt) target.receivedAt = res.receivedAt;
+                    if (res.invoicedAt) target.invoicedAt = res.invoicedAt;
+                    if (res.paymentVerifyStatus) target.paymentVerifyStatus = res.paymentVerifyStatus;
+                    if (res.paymentTransferDate) target.paymentTransferDate = res.paymentTransferDate;
                 }
                 renderHistorySection();
 
@@ -3458,6 +3537,93 @@
             if (e.target === paymentSlipModal) closePaymentSlipModal();
         });
 
+        // =====================================================================
+        // ฟังก์ชันสแกน QR Code (jsQR) + อ่านวันที่-เวลาและยอดเงิน (OCR) จากรูป/PDF
+        // =====================================================================
+        async function analyzePaymentSlipFile(file) {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+
+            if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+                if (typeof pdfjsLib !== 'undefined') {
+                    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                    const arrayBuf = await file.arrayBuffer();
+                    const pdf = await pdfjsLib.getDocument({ data: arrayBuf }).promise;
+                    const page = await pdf.getPage(1);
+                    const viewport = page.getViewport({ scale: 2.0 });
+                    canvas.width = viewport.width;
+                    canvas.height = viewport.height;
+                    await page.render({ canvasContext: ctx, viewport }).promise;
+                }
+            } else {
+                const imgUrl = URL.createObjectURL(file);
+                try {
+                    const img = await new Promise((resolve, reject) => {
+                        const i = new Image();
+                        i.onload = () => resolve(i);
+                        i.onerror = reject;
+                        i.src = imgUrl;
+                    });
+                    const maxW = 1600;
+                    const scale = img.width > maxW ? (maxW / img.width) : 1;
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                } finally {
+                    URL.revokeObjectURL(imgUrl);
+                }
+            }
+
+            // 1. สแกนหา QR Code ทั้งภาพเต็มและ 4 มุม (รองรับ Mini-QR ทุกธนาคาร)
+            let qrRef = '';
+            if (typeof jsQR === 'function' && canvas.width > 0 && canvas.height > 0) {
+                const w = canvas.width;
+                const h = canvas.height;
+                const regions = [
+                    [0, 0, w, h],
+                    [Math.floor(w * 0.45), Math.floor(h * 0.45), Math.ceil(w * 0.55), Math.ceil(h * 0.55)],
+                    [Math.floor(w * 0.45), 0, Math.ceil(w * 0.55), Math.ceil(h * 0.55)],
+                    [0, Math.floor(h * 0.45), Math.ceil(w * 0.55), Math.ceil(h * 0.55)]
+                ];
+                for (const [rx, ry, rw, rh] of regions) {
+                    const imgData = ctx.getImageData(rx, ry, rw, rh);
+                    const code = jsQR(imgData.data, rw, rh, { inversionAttempts: 'attemptBoth' });
+                    if (code && code.data && code.data.trim().length >= 10) {
+                        qrRef = code.data.trim();
+                        break;
+                    }
+                }
+            }
+
+            // 2. ใช้ OCR อ่านวันที่-เวลาโอน และยอดเงิน
+            let transferDate = '';
+            let amount = '';
+            if (typeof Tesseract !== 'undefined' && canvas.width > 0) {
+                try {
+                    const ocrRes = await Tesseract.recognize(canvas, 'tha+eng');
+                    const text = (ocrRes && ocrRes.data && ocrRes.data.text) || '';
+
+                    // จับวันที่รูปแบบไทย เช่น "04 ธ.ค. 2569 13:57:32" หรือ "04 พ.ย. 2569 - 09:47"
+                    const thDateMatch = text.match(/(\d{1,2}\s*(?:ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)\s*\d{2,4}(?:\s*[-–]?\s*\d{1,2}:\d{2}(?::\d{2})?)?)/);
+                    // จับวันที่รูปแบบตัวเลข เช่น "10/11/2563 10:15:54"
+                    const numDateMatch = text.match(/(\d{1,2}\/\d{1,2}\/\d{2,4}(?:\s*\d{1,2}:\d{2}(?::\d{2})?)?)/);
+                    transferDate = (thDateMatch && thDateMatch[1]) || (numDateMatch && numDateMatch[1]) || '';
+
+                    // จับยอดเงินทศนิยม 2 ตำแหน่ง เช่น 2,400.00 หรือ 30,000.00
+                    const amtMatches = text.match(/\b\d{1,3}(?:,\d{3})*\.\d{2}\b/g);
+                    if (amtMatches && amtMatches.length > 0) {
+                        // เลือกยอดที่ไม่ใช่ 0.00 (ค่าธรรมเนียม)
+                        const nonZero = amtMatches.find(v => parseFloat(v.replace(/,/g, '')) > 0);
+                        amount = nonZero || amtMatches[0];
+                    }
+                } catch (ocrErr) {
+                    console.warn('OCR skipped:', ocrErr);
+                }
+            }
+
+            return { qrRef, transferDate, amount };
+        }
+
         document.getElementById('payment-slip-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const jobCode = document.getElementById('slip-job-code-input').value;
@@ -3475,9 +3641,13 @@
             }
 
             btn.disabled = true;
-            btn.textContent = 'กำลังอัปโหลดหลักฐาน...';
+            btn.textContent = 'กำลังสแกน QR Code และอ่านข้อมูลสลิป...';
 
             try {
+                // ขั้นที่ 1 & 2: สแกน QR Code ก่อน และอ่านวันที่-เวลา/ยอดเงินด้วย OCR
+                const scanInfo = await analyzePaymentSlipFile(files[0]);
+
+                btn.textContent = 'กำลังบันทึกหลักฐานลง Google Drive...';
                 const filePayloads = [];
                 for (const file of files) {
                     const base64Data = await new Promise((resolve, reject) => {
@@ -3496,15 +3666,30 @@
                 const res = await callGasApi('uploadPaymentSlip', {
                     jobCode,
                     instrument,
+                    qrRef: scanInfo.qrRef,
+                    transferDate: scanInfo.transferDate,
+                    amount: scanInfo.amount,
                     files: filePayloads
                 });
 
                 const target = requestsCache.find(r => r.jobCode === jobCode);
-                if (target) target.paymentSlip = res.paymentSlip;
+                if (target) {
+                    target.paymentSlip = res.paymentSlip;
+                    target.paymentVerifyStatus = res.paymentVerifyStatus;
+                    target.paymentQrRef = res.paymentQrRef;
+                    target.paymentTransferDate = res.paymentTransferDate;
+                    target.paymentAmount = res.paymentAmount;
+                    if (res.statusStep) target.statusStep = res.statusStep;
+                }
 
                 closePaymentSlipModal();
                 renderHistorySection();
-                showToast(`อัปโหลดหลักฐานการชำระเงินงาน ${jobCode} เรียบร้อยแล้ว`, 'success');
+
+                if (res.paymentVerifyStatus === 'VERIFIED') {
+                    showToast(`ตรวจสอบ QR Code ผ่าน! ระบบเปลี่ยนสถานะ ${jobCode} เป็น "6. ชำระเงินเรียบร้อย" อัตโนมัติแล้ว`, 'success');
+                } else {
+                    showToast(`บันทึกหลักฐานแล้ว (ไม่พบ QR Code) — สถานะ: รอเจ้าหน้าที่ตรวจสอบการชำระเงิน`, 'info');
+                }
             } catch (err) {
                 showToast(err.message || 'ไม่สามารถอัปโหลดหลักฐานได้', 'error');
             } finally {
@@ -3512,6 +3697,106 @@
                 btn.textContent = 'บันทึกหลักฐานการชำระเงิน';
             }
         });
+
+        // =====================================================================
+        // Modal ตรวจสอบหลักฐานการชำระเงินสำหรับ Admin (อนุมัติ / ไม่อนุมัติ)
+        // =====================================================================
+        const slipReviewModal = document.getElementById('slip-review-modal');
+
+        function openSlipReviewModal(jobCode) {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            const rec = requestsCache.find(r => r.jobCode === jobCode);
+            if (!rec || !rec.paymentSlip || !rec.paymentSlip.url) return;
+
+            document.getElementById('review-slip-job-code').textContent = rec.jobCode;
+            document.getElementById('review-slip-job-input').value = rec.jobCode;
+            document.getElementById('review-slip-inst-input').value = rec.instrument;
+            document.getElementById('review-slip-transfer-date').value = rec.paymentTransferDate || '';
+            document.getElementById('review-slip-amount-display').textContent = rec.paymentAmount ? `${rec.paymentAmount} บาท` : 'ไม่พบตัวเลขยอดเงิน (กรุณาดูจากภาพ)';
+
+            const urls = String(rec.paymentSlip.url || '').split(/\s*\|\s*/).filter(Boolean);
+            const names = String(rec.paymentSlip.name || '').split(/\s*\|\s*/).filter(Boolean);
+            const previewBox = document.getElementById('review-slip-preview-box');
+
+            previewBox.innerHTML = urls.map((u, idx) => {
+                const match = u.match(/\/d\/([a-zA-Z0-9_-]+)/);
+                const fileId = match ? match[1] : '';
+                const fName = names[idx] || `หลักฐาน_${idx + 1}`;
+                const isPdf = fName.toLowerCase().endsWith('.pdf');
+
+                if (fileId && !isPdf) {
+                    return `
+                        <div class="w-full text-center space-y-2 mb-3">
+                            <img src="https://drive.google.com/thumbnail?id=${fileId}&sz=w1000" alt="${escapeHtml(fName)}" class="max-h-72 mx-auto rounded-xl object-contain border border-slate-700">
+                            <a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="inline-block text-xs text-mint-300 hover:underline">เปิดดูภาพขนาดเต็ม (${escapeHtml(fName)})</a>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="w-full text-center space-y-2 mb-3">
+                        ${fileId ? `<iframe src="https://drive.google.com/file/d/${fileId}/preview" class="w-full h-64 rounded-xl border border-slate-700"></iframe>` : ''}
+                        <a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="inline-block text-xs text-mint-300 hover:underline">เปิดไฟล์ ${escapeHtml(fName)} ในแท็บใหม่</a>
+                    </div>
+                `;
+            }).join('');
+
+            slipReviewModal.classList.remove('hidden');
+            slipReviewModal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeSlipReviewModal() {
+            slipReviewModal.classList.add('hidden');
+            slipReviewModal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        slipReviewModal.addEventListener('click', (e) => {
+            if (e.target === slipReviewModal) closeSlipReviewModal();
+        });
+
+        async function submitSlipReview(decision) {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            const jobCode = document.getElementById('review-slip-job-input').value;
+            const instrument = document.getElementById('review-slip-inst-input').value;
+            const transferDate = document.getElementById('review-slip-transfer-date').value.trim();
+
+            const approveBtn = document.getElementById('review-approve-btn');
+            const rejectBtn = document.getElementById('review-reject-btn');
+            approveBtn.disabled = true;
+            rejectBtn.disabled = true;
+
+            try {
+                const res = await callGasApi('reviewPaymentSlip', {
+                    adminEmail: currentUser.email,
+                    jobCode,
+                    instrument,
+                    decision,
+                    transferDate
+                });
+
+                const target = requestsCache.find(r => r.jobCode === jobCode);
+                if (target) {
+                    target.statusStep = res.statusStep;
+                    target.paymentVerifyStatus = res.paymentVerifyStatus;
+                    if (res.paymentTransferDate) target.paymentTransferDate = res.paymentTransferDate;
+                }
+
+                closeSlipReviewModal();
+                renderHistorySection();
+
+                if (decision === 'approve') {
+                    showToast(`อนุมัติการชำระเงินงาน ${jobCode} เรียบร้อยแล้ว (สถานะ: ชำระเงินเรียบร้อย)`, 'success');
+                } else {
+                    showToast(`บันทึกผลไม่อนุมัติ — แจ้งเตือนลูกค้า "โปรดแนบหลักฐานการชำระเงินใหม่" แล้ว`, 'info');
+                }
+            } catch (err) {
+                showToast(err.message || 'ไม่สามารถบันทึกผลการตรวจสอบได้', 'error');
+            } finally {
+                approveBtn.disabled = false;
+                rejectBtn.disabled = false;
+            }
+        }
 
         let pendingUploadFiles = []; // เก็บไฟล์ใหม่ที่แอดมินเลือก (กดยกเลิกทีละไฟล์ได้)
         let keptExistingFiles = [];  // เก็บไฟล์เดิมที่ยังไม่ถูกลบ { name, viewUrl }
