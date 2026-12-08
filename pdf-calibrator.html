@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="th">
 <head>
     <meta charset="UTF-8">
@@ -52,10 +52,10 @@
         <!-- ฝั่งซ้าย: รายการพิกัดทั้งหมดของฟอร์มที่เลือก -->
         <aside class="w-[430px] bg-slate-800/80 border-r border-slate-700 flex flex-col shrink-0">
             <div class="p-3 border-b border-slate-700 bg-slate-800">
-                <input type="text" id="field-search" oninput="renderFieldsList()" placeholder="ค้นหาชื่อช่อง เช่น col, width, table, invoice..."
+                <input type="text" id="field-search" oninput="renderFieldsList()" placeholder="ค้นหาชื่อช่อง เช่น s3, receipt, col, invoice..."
                     class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white placeholder:text-slate-400 outline-none focus:border-teal-400">
                 <p class="text-[11px] text-slate-400 mt-1.5">
-                    * ปรับตำแหน่งแยกอิสระทุกฟอร์ม + ปรับแกน X และความกว้างแต่ละคอลัมน์ในตารางได้ทันที
+                    * ปรับตำแหน่งแยกอิสระครบทั้ง 11 ฟอร์ม + พรีวิวช่องใบเสร็จรับเงินและลายเซ็นเจ้าหน้าที่การเงิน
                 </p>
             </div>
             <div id="fields-container" class="flex-1 overflow-y-auto p-3 space-y-2">
@@ -192,10 +192,14 @@
             testerDate: 'วันที่เจ้าหน้าที่ทดสอบ',
             viceHeadSignImg: 'รูปภาพลายเซ็นรองหัวหน้าภาควิชาฯ',
             viceHeadDate: 'วันที่รองหัวหน้าภาควิชาฯ',
-            invoiceNo: 'เลขที่ใบแจ้งหนี้ (IV-...)',
+            invoiceNo: 'ส่วนที่ 3: เลขที่ใบแจ้งหนี้ (IV-...)',
             s3InvoiceDate: 'ส่วนที่ 3: วันที่แจ้งหนี้',
             s3TransferBank: 'ส่วนที่ 3: ติ๊ก โอนเงินเข้าบัญชี',
             s3TransferDate: 'ส่วนที่ 3: วันที่โอนเงิน',
+            s3ReceiptNo: 'ส่วนที่ 3: เลขที่ใบเสร็จรับเงิน',
+            s3ReceiptDate: 'ส่วนที่ 3: วันที่ใบเสร็จรับเงิน',
+            s3FinanceSignImg: 'ส่วนที่ 3: รูปลายเซ็นเจ้าหน้าที่ธุรการ/การเงิน',
+            s3FinanceDate: 'ส่วนที่ 3: วันที่เจ้าหน้าที่ธุรการ/การเงิน',
             dearJobCode: 'ใบแจ้งค่าทดสอบ: เรียน (เลขที่คำขอ)',
             reqJobCode: 'ใบแจ้งค่าทดสอบ: ข้อ 1.1 เลขที่คำขอ',
             amountBaht: 'ใบแจ้งค่าทดสอบ: ยอดเงิน (บาท)',
@@ -511,7 +515,7 @@
                     draw(page2, '03/12/2026', L.staffDateP2, 9.5);
 
                     const baseX2 = L.p2TableStart ? L.p2TableStart.x : 27;
-                    const startY2 = L.p2TableStart ? L.p2TableStart.y : 572;
+                    const startY2 = L.p2TableStart ? L.p2TableStart.y : 576;
                     const colNameX2 = L.p2ColNameX ?? (baseX2 + 23);
                     const colStorageX2 = L.p2ColStorageX ?? (baseX2 + 198);
                     for (let i = 0; i < 20; i++) {
@@ -627,12 +631,18 @@
 
             draw('(นาย ภูษณะ  สมพันธ์)', L.testerName, 9.5);
             draw('03/12/2026', L.testerDate, 9.5);
-            draw('[ตำแหน่งรูปลายเซ็น]', L.viceHeadSignImg, 9);
+            draw('[ลายเซ็นรองหัวหน้าภาคฯ]', L.viceHeadSignImg, 9);
             draw('03/12/2026', L.viceHeadDate, 9.5);
+
+            // ส่วนที่ 3: เจ้าหน้าที่การเงิน / ใบแจ้งหนี้ / ใบเสร็จรับเงิน
             draw('IV-BET69001', L.invoiceNo, 10.5);
             draw('07/12/2569', L.s3InvoiceDate, 10);
             mark(L.s3TransferBank);
             draw('07/12/2569', L.s3TransferDate, 10);
+            draw('RC-69001', L.s3ReceiptNo, 10);
+            draw('08/12/2569', L.s3ReceiptDate, 10);
+            draw('[ลายเซ็นเจ้าหน้าที่การเงิน]', L.s3FinanceSignImg, 9);
+            draw('08/12/2569', L.s3FinanceDate, 9.5);
 
             const outBytes = await pdfDoc.save();
             const blobUrl = URL.createObjectURL(new Blob([outBytes], { type: 'application/pdf' }));
