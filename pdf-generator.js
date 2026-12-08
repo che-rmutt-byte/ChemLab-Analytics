@@ -612,7 +612,7 @@ const PDF_LAYOUTS = {
         "grandTotal": { "x": 450, "y": 253 },
         "testerName": { "x": 94, "y": 217 },
         "testerDate": { "x": 100, "y": 203 },
-        "viceHeadSignImg": { "x": 370, "y": 234 },
+        "viceHeadSignImg": { "x": 370, "y": 230 },
         "viceHeadDate": { "x": 380, "y": 202 },
         "invoiceNo": { "x": 170, "y": 172 },
         "s3InvoiceDate": { "x": 395, "y": 172 },
