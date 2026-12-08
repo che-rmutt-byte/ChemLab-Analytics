@@ -652,7 +652,7 @@
         </section>
 
         <!-- =====================================================================
-             6. ส่วนประวัติคำขอทดสอบและติดตามสถานะ 8 ขั้นตอน (Request History & Tracking)
+             6. ส่วนประวัติคำขอทดสอบและติดตามสถานะ 9 ขั้นตอน (Request History & Tracking)
         ====================================================================== -->
         <section id="history-section" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
@@ -848,7 +848,7 @@
     ====================================================================== -->
     <div id="request-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-navy-950/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="request-modal-title">
         <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
-            <!-- ส่วนหัวของฟอร์ม (ดีไซน์เดิม) -->
+            <!-- ส่วนหัวของฟอร์ม -->
             <div class="bg-gradient-to-r from-navy-900 to-navy-800 px-6 sm:px-8 py-6 text-white flex items-start justify-between gap-4 shrink-0">
                 <div>
                     <span class="inline-block px-3 py-1 rounded-full bg-mint-500/20 text-mint-300 font-heading text-xs font-semibold mb-1.5">
@@ -1087,8 +1087,6 @@
                             </div>
                             <!-- กล่องแสดงผลการคำนวณอัตราและแบบฟอร์มอัตโนมัติ -->
                             <div id="rate-preview-banner" class="hidden p-3 rounded-xl bg-white border border-mint-300 text-xs sm:text-sm text-navy-900"></div>
-                            <div class="hidden">
-                            </div>
                             <div>
                                 <label for="receiptAddress" class="block text-sm font-medium text-slate-700 mb-1.5">ที่อยู่ (Address) <span class="text-rose-500">*</span></label>
                                 <textarea id="receiptAddress" rows="2" oninput="syncCopiedAddresses()" required placeholder="บ้านเลขที่ ถนน ตำบล/แขวง อำเภอ/เขต จังหวัด รหัสไปรษณีย์"
@@ -1679,7 +1677,7 @@
                 </div>
 
                 <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900">
-                    * เมื่อกด <strong>"บันทึกและส่งอีเมลขออนุมัติ"</strong> ระบบจะบันทึกข้อมูล สร้างเอกสารแจ้งค่าบริการ และส่งอีเมลพร้อมปุ่ม <strong>อนุมัติ/ไม่อนุมัติ</strong> ไปยัง <strong>phusana.s@en.rmutt.ac.th</strong> ทันที
+                    * เมื่อกด <strong>"บันทึกและส่งอีเมลขออนุมัติ"</strong> ระบบจะบันทึกข้อมูล สร้างไฟล์ PDF แบบฟอร์มแจ้งค่าบริการ และส่งแนบอีเมลพร้อมปุ่ม <strong>อนุมัติ/ไม่อนุมัติ</strong> ไปยัง <strong>phusana.s@en.rmutt.ac.th</strong> ทันที
                 </div>
 
                 <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
@@ -1731,7 +1729,7 @@
                 </div>
 
                 <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
-                    * ระบบจะจัดเก็บหลักฐานใน Google Drive โฟลเดอร์ <strong>หลักฐานการชำระเงิน / เครื่องมือ / เลขที่คำขอ</strong> อัตโนมัติ
+                    * ระบบจะสแกนตรวจสอบ QR Code และยอดเงินอัตโนมัติ พร้อมจัดเก็บใน Google Drive โฟลเดอร์ <strong>หลักฐานการชำระเงิน / เครื่องมือ / เลขที่คำขอ</strong>
                 </div>
 
                 <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
@@ -1780,7 +1778,7 @@
                             class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-sm font-medium text-navy-900 outline-none focus:border-mint-500">
                     </div>
                     <div>
-                        <span class="block text-xs font-heading font-semibold text-slate-600 mb-1">ยอดเงินที่ระบบ OCR อ่านได้</span>
+                        <span class="block text-xs font-heading font-semibold text-slate-600 mb-1">ยอดเงินที่ระบบ OCR อ่านได้ / ยอดแจ้งหนี้</span>
                         <p id="review-slip-amount-display" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-mono font-bold text-mint-700">-</p>
                     </div>
                 </div>
@@ -1801,9 +1799,80 @@
             </div>
         </div>
     </div>
-    
+
     <!-- =====================================================================
-         JAVASCRIPT: จัดการข้อมูลบทความ, ระบบล็อกอิน, ตารางราคา(Admin), ฟอร์ม, ติดตาม 8 ขั้นตอน
+         MODAL 11: หน้าต่างอัปโหลดใบเสร็จรับเงินสำหรับ Admin (Receipt Upload Modal)
+    ====================================================================== -->
+    <div id="receipt-upload-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
+            <div class="bg-gradient-to-r from-navy-900 to-sky-900 px-6 py-5 text-white flex items-center justify-between shrink-0">
+                <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-mint-500/20 text-mint-300 font-heading text-xs font-semibold mb-1">Official Receipt Manager</span>
+                    <h3 class="font-heading text-lg font-bold">อัปโหลดใบเสร็จรับเงิน — งาน <span id="receipt-modal-job-code" class="text-mint-400"></span></h3>
+                </div>
+                <button type="button" onclick="closeReceiptUploadModal()" aria-label="ปิดหน้าต่าง" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <form id="receipt-upload-form" class="p-6 overflow-y-auto space-y-4">
+                <input type="hidden" id="receipt-job-code-input">
+                <input type="hidden" id="receipt-instrument-input">
+
+                <!-- แสดงไฟล์ใบเสร็จเดิมที่เคยอัปโหลดไว้แล้ว (ถ้ามี) -->
+                <div id="existing-receipt-files-wrap" class="hidden space-y-1.5">
+                    <label class="block text-xs font-heading font-semibold text-navy-900">ไฟล์ใบเสร็จรับเงินที่บันทึกไว้แล้ว:</label>
+                    <div id="existing-receipt-files-list" class="space-y-1.5 max-h-28 overflow-y-auto"></div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="receipt-number-input" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            เลขที่ใบเสร็จรับเงิน <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" id="receipt-number-input" required placeholder="เช่น RC-69001 หรือ เล่มที่/เลขที่"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-mint-500 focus:ring-2 focus:ring-mint-500/20 outline-none text-sm text-slate-800">
+                    </div>
+                    <div>
+                        <label for="receipt-date-input" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            วันที่ใบเสร็จรับเงิน <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" id="receipt-date-input" required placeholder="เช่น 08/12/2569"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-mint-500 focus:ring-2 focus:ring-mint-500/20 outline-none text-sm text-slate-800">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="receipt-file-input" class="block text-sm font-medium text-slate-700 mb-1.5">
+                        แนบไฟล์ใบเสร็จรับเงิน (PDF, PNG, JPEG) <span class="text-xs text-slate-400 font-normal">(สูงสุดไฟล์ละ 5MB)</span>
+                    </label>
+                    <input type="file" id="receipt-file-input" multiple accept=".pdf,image/png,image/jpeg,.jpg,.jpeg,.png"
+                        class="w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-heading file:font-semibold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 border border-slate-200 rounded-xl p-2">
+                </div>
+
+                <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900 space-y-1">
+                    <p>* เมื่อกดบันทึก ระบบจะดำเนินการให้อัตโนมัติ:</p>
+                    <p>1. บันทึกเลขที่และวันที่ใบเสร็จรับเงิน + ลายเซ็นเจ้าหน้าที่ธุรการ/การเงิน ลงในแบบฟอร์มแจ้งค่าบริการ</p>
+                    <p>2. ส่งอีเมลแจ้งลูกค้าให้มารับใบเสร็จรับเงิน และปรับสถานะเป็น <strong>"9. ได้รับใบเสร็จรับเงิน"</strong></p>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeReceiptUploadModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-100 font-heading text-sm font-medium">
+                        ยกเลิก
+                    </button>
+                    <button type="submit" id="upload-receipt-submit-btn" class="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-heading text-sm font-semibold shadow-sm transition-colors disabled:opacity-60">
+                        บันทึกใบเสร็จรับเงินและแจ้งลูกค้า
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT: จัดการข้อมูลบทความ, ระบบล็อกอิน, ตารางราคา(Admin), ฟอร์ม,
+                     ติดตาม 9 ขั้นตอน, ตรวจสลิป, แจ้งค่าบริการ และใบเสร็จรับเงิน
     ====================================================================== -->
     <script>
         // =====================================================================
@@ -1888,13 +1957,9 @@
         // 2. การตั้งค่าเชื่อมต่อ Google Sheets (Google Apps Script Web App)
         //    และข้อมูลตารางอัตราค่าบริการเริ่มต้น
         // =====================================================================
-        // ใส่ URL ของ Web App ที่ได้จากการ Deploy ไฟล์ Code.gs ใน Google Apps Script
         const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxyicxUQrX8xkJEzetxY5UAxwJ0ZDNeuvc19ScWI2-dvG-zAllCPPOEK_2R2406fJHzkA/exec';
-
-        // เก็บเฉพาะข้อมูลเซสชันการล็อกอินไว้ในเบราว์เซอร์ (ข้อมูลจริงทั้งหมดอยู่ใน Google Sheets)
         const STORAGE_KEY_SESSION = 'chemlab_session_live_v1';
 
-        // ขั้นตอนสถานะงานทั้งหมด 9 ขั้นตอน
         const JOB_STATUS_STEPS = [
             { step: 1, label: 'ส่งใบคำขอทดสอบ' },
             { step: 2, label: 'รับตัวอย่าง' },
@@ -1913,10 +1978,6 @@
         let requestsCache = [];
         let isLoadingRequests = false;
 
-        /**
-         * ฟังก์ชันกลางสำหรับเรียกใช้งาน Google Apps Script Web App API
-         * ใช้ Content-Type: text/plain เพื่อหลีกเลี่ยง CORS Preflight
-         */
         async function callGasApi(action, payload = {}) {
             if (!GAS_WEBAPP_URL || GAS_WEBAPP_URL.includes('YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL')) {
                 throw new Error('กรุณานำ URL ของ Google Apps Script Web App มาใส่ในตัวแปร GAS_WEBAPP_URL ก่อนใช้งานจริง');
@@ -2071,7 +2132,6 @@
             let html = '';
 
             pricingData.forEach((cat, catIdx) => {
-                // แถวหัวหมวดหมู่
                 html += `
                     <tr class="bg-mint-50/80 font-heading">
                         <td class="py-3 px-3 text-center font-bold text-navy-900 border-r border-slate-200">${cat.id}</td>
@@ -2094,7 +2154,6 @@
                     </tr>
                 `;
 
-                // แถวรายการย่อยในหมวด
                 cat.items.forEach((item, itemIdx) => {
                     if (isPricingEditMode) {
                         html += `
@@ -2214,7 +2273,6 @@
                 indicator.classList.add('bg-slate-400');
                 indicator.classList.remove('bg-amber-500', 'animate-pulse');
                 statusText.textContent = 'สิทธิ์ผู้ดูแลระบบ (Admin): กดปุ่มด้านขวาเพื่อแก้ไขชื่อรายการและราคา';
-                // โหลดค่าล่าสุดจาก Google Sheets กลับคืนหากยังไม่ได้กดบันทึก
                 loadPricingFromSheet();
                 return;
             }
@@ -2233,7 +2291,7 @@
                     pricingData
                 });
                 showToast('บันทึกตารางอัตราค่าบริการลง Google Sheets เรียบร้อยแล้ว', 'success');
-                isPricingEditMode = true; // เพื่อให้ togglePricingEditMode ปิดโหมดแก้ไข
+                isPricingEditMode = true;
                 togglePricingEditMode();
             } catch (e) {
                 console.error('Save pricing failed:', e);
@@ -2337,23 +2395,16 @@
         }
 
         // =====================================================================
-        // 4. ฟังก์ชันจัดการฟิลด์แบบไดนามิกในแบบฟอร์ม (สถานะ, คัดลอกที่อยู่, รายการตัวอย่าง, อันตราย)
+        // 4. ฟังก์ชันจัดการฟิลด์แบบไดนามิกในแบบฟอร์ม
         // =====================================================================
-
-        /**
-         * ฟังก์ชันหลักคำนวณอัตราค่าบริการ (1-4) และแบบฟอร์ม (01 หรือ 02)
-         * กติกา: ดูจากเลขผู้เสียภาษีเป็นหลัก แล้วค่อยดูระดับของสมาชิก
-         */
         function determineRateAndForm(orgText, taxId) {
             const cleanTax = String(taxId || '').replace(/[^0-9]/g, '');
             const org = String(orgText || '');
 
-            // 1. ไม่ได้กรอกเลขผู้เสียภาษี หรือไม่ได้ขึ้นต้นด้วย 0994 -> อัตราที่ 4 (ฟอร์ม 02)
             if (!cleanTax.startsWith('0994')) {
                 return { rate: 4, formType: '02', label: 'อัตราที่ 4 (รัฐวิสาหกิจ / เอกชน / ไม่ได้ใช้เลขผู้เสียภาษีขึ้นต้นด้วย 0994)' };
             }
 
-            // 2. เลขผู้เสียภาษีตรงกับ มทร.ธัญบุรี (0994000153180) -> ดูระดับของสมาชิก
             if (cleanTax === '0994000153180') {
                 if (org.includes('ภาควิชาวิศวกรรมเคมีและวัสดุ')) {
                     return { rate: 1, formType: '01', label: 'อัตราที่ 1 (อาจารย์/นักศึกษา ภาควิชาวิศวกรรมเคมีและวัสดุ)' };
@@ -2363,7 +2414,6 @@
                 }
             }
 
-            // 3. เลขผู้เสียภาษีขึ้นต้นด้วย 0994 แต่ไม่ใช่ 0994000153180 (หน่วยงานราชการอื่น / ม.เอกชน) -> อัตราที่ 3 (ฟอร์ม 02)
             return { rate: 3, formType: '02', label: 'อัตราที่ 3 (หน่วยงานราชการภายนอก / มหาวิทยาลัยเอกชน)' };
         }
 
@@ -2372,7 +2422,6 @@
             const detailWrap = document.getElementById('organization-detail-wrap');
             const isDept = orgType.includes('ภาควิชาวิศวกรรมเคมีและวัสดุ');
 
-            // อัตรา 2, 3, 4 ให้แสดงช่องกรอกชื่อหน่วยงาน / คณะ / บริษัท
             detailWrap.classList.toggle('hidden', !orgType || isDept);
             updateRatePreview();
         }
@@ -2443,7 +2492,6 @@
                 countInput.value = 100;
             }
 
-            // เก็บค่าเดิมที่กรอกไว้ไม่ให้หายเมื่อเปลี่ยนจำนวนตัวอย่าง
             const existingValues = Array.from(container.querySelectorAll('.sample-row')).map(row => ({
                 name: row.querySelector('.sample-name-input')?.value || '',
                 storage: row.querySelector('.sample-storage-select')?.value || 'อุณหภูมิห้อง'
@@ -2483,7 +2531,7 @@
         }
 
         // =====================================================================
-        // 5. การเปิด-ปิด Modal แบบฟอร์มขอรับบริการทดสอบ (บังคับล็อกอินก่อนใช้งาน)
+        // 5. การเปิด-ปิด Modal แบบฟอร์มขอรับบริการทดสอบ
         // =====================================================================
         const requestModal = document.getElementById('request-modal');
 
@@ -2497,7 +2545,6 @@
 
             document.getElementById('form-error-banner').classList.add('hidden');
 
-            // เติมข้อมูลบัญชีที่ล็อกอินให้อัตโนมัติ (ถ้ายังว่าง)
             const fullNameEl = document.getElementById('fullName');
             const phoneEl = document.getElementById('phone');
             const emailEl = document.getElementById('email');
@@ -2535,7 +2582,7 @@
         });
 
         // =====================================================================
-        // 6. การส่งแบบฟอร์มขอรับบริการทดสอบไปยัง Google Sheets (แยกชีตตามเครื่อง)
+        // 6. การส่งแบบฟอร์มขอรับบริการทดสอบไปยัง Google Sheets
         // =====================================================================
         function updateSavedCountBadge() {
             const navBadge = document.getElementById('nav-history-badge');
@@ -2563,7 +2610,6 @@
             const origBtnHtml = submitBtn.innerHTML;
 
             try {
-                // 1. ตรวจสอบเครื่องมือและรายการย่อย
                 const instrument = document.querySelector('input[name="instrument"]:checked')?.value || '';
                 if (!instrument) {
                     return showFormError('กรุณาเลือกเครื่องมือหลักที่ต้องการทดสอบ (BET, CHNS, FTIR หรือ TGA)', document.getElementById('instrument-radio-group'));
@@ -2588,7 +2634,6 @@
                     }
                 }
 
-                // 2. ข้อมูลผู้ขอรับบริการและสถานะ
                 const fullNameEl = document.getElementById('fullName');
                 const orgTypeEl = document.getElementById('organizationType');
                 const orgDetailEl = document.getElementById('organizationDetail');
@@ -2626,7 +2671,6 @@
                     return showFormError('กรุณาระบุข้อมูลสถานะเพิ่มเติม', statusOtherEl);
                 }
 
-                // 3. ข้อมูลเอกสาร ใบเสร็จ ใบรายงานผล การจัดส่ง
                 const receiptNameEl = document.getElementById('receiptName');
                 const receiptAddressEl = document.getElementById('receiptAddress');
                 const reportNameEl = document.getElementById('reportName');
@@ -2653,7 +2697,6 @@
                     return showFormError('กรุณาเลือกวิธีการรับเอกสาร (ด้วยตนเอง หรือ ทางไปรษณีย์)', document.getElementById('doc-delivery-group'));
                 }
 
-                // 4. ข้อมูลตัวอย่าง สภาวะทดสอบ การรับคืน และความเป็นอันตราย
                 const sampleCountEl = document.getElementById('sampleCount');
                 const sampleTypeEl = document.getElementById('sampleType');
                 const sampleCount = parseInt(sampleCountEl.value, 10);
@@ -2688,7 +2731,6 @@
                     return showFormError('กรุณาเลือกการรับคืนตัวอย่าง (รับคืน หรือ ไม่รับคืน)', document.getElementById('sample-disposition-group'));
                 }
 
-                // ตรวจสอบค่าที่เพิ่มใหม่ (ประเภทอัตราทดสอบ, ภาษา/รูปแบบรายงานผล, รายละเอียดอื่นๆ)
                 const serviceRateType = document.querySelector('input[name="serviceRateType"]:checked')?.value || 'อัตราปกติ';
                 const reportLanguage = document.querySelector('input[name="reportLanguage"]:checked')?.value || '';
                 const reportFormat = document.querySelector('input[name="reportFormat"]:checked')?.value || '';
@@ -2711,7 +2753,7 @@
 
                 errorBanner.classList.add('hidden');
                 submitBtn.disabled = true;
-                submitBtn.textContent = 'กำลังบันทึกข้อมูลลง Google Sheets...';
+                submitBtn.textContent = 'กำลังบันทึกข้อมูลและแจ้งเตือนเจ้าหน้าที่...';
 
                 const payloadRecord = {
                     ownerEmail: currentUser ? currentUser.email : email,
@@ -2742,7 +2784,6 @@
                     otherDetail
                 };
 
-                // ส่งไปยัง Google Apps Script เพื่อรันรหัสงานและบันทึกลงชีตประจำเครื่อง (BET/CHNS/FTIR/TGA)
                 const res = await callGasApi('createRequest', { record: payloadRecord });
                 const savedRecord = res.record;
 
@@ -2768,13 +2809,11 @@
             errorBanner.classList.remove('hidden');
             showToast(msg, 'error');
 
-            // ล้างกรอบสีแดงเก่าออกก่อน
             document.querySelectorAll('.field-validation-highlight').forEach(el => {
                 el.classList.remove('field-validation-highlight', 'ring-2', 'ring-rose-500', 'border-rose-500');
             });
 
             if (targetEl) {
-                // เลื่อนหน้าจอให้ช่องที่ลืมกรอกมาอยู่กลางจอ + ตีกรอบสีแดง + เคอร์เซอร์กระพริบพร้อมพิมพ์
                 targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 targetEl.classList.add('field-validation-highlight', 'ring-2', 'ring-rose-500', 'border-rose-500');
                 if (typeof targetEl.focus === 'function' && ['INPUT', 'SELECT', 'TEXTAREA'].includes(targetEl.tagName)) {
@@ -2809,8 +2848,7 @@
         }
 
         // =====================================================================
-        // 7. หน้าต่างยืนยัน (Confirmation Modal), ระบบล็อกอิน (Auth),
-        //    ประวัติคำขอทดสอบ 8 ขั้นตอน (User/Admin), ดาวน์โหลดเอกสารและผลตรวจ
+        // 7. หน้าต่างยืนยัน, ระบบล็อกอิน, ประวัติคำขอทดสอบ 9 ขั้นตอน
         // =====================================================================
         const confirmModal = document.getElementById('confirm-modal');
         const authModal = document.getElementById('auth-modal');
@@ -2891,7 +2929,7 @@
         }
 
         // ---------------------------------------------------------------------
-        // 7.1 ระบบจัดการสมาชิกและการล็อกอินผ่าน Google Sheets (Users & Admins)
+        // 7.1 ระบบจัดการสมาชิกและการล็อกอินผ่าน Google Sheets
         // ---------------------------------------------------------------------
         function loadCurrentSession() {
             try {
@@ -3128,7 +3166,7 @@
         }
 
         // ---------------------------------------------------------------------
-        // 7.2 ดึงข้อมูลคำขอทดสอบจาก Google Sheets และแสดงผล 8 ขั้นตอน
+        // 7.2 ดึงข้อมูลคำขอทดสอบจาก Google Sheets และแสดงผล 9 ขั้นตอน
         // ---------------------------------------------------------------------
         async function fetchRequestsFromSheet(showNotify = false) {
             if (!currentUser) return;
@@ -3166,7 +3204,7 @@
             if (!currentUser) {
                 guestView.classList.remove('hidden');
                 authView.classList.add('hidden');
-                subtitle.textContent = 'ตรวจสอบสถานะงานวิเคราะห์ทั้ง 8 ขั้นตอน ดาวน์โหลดเอกสารใบคำขอ และดาวน์โหลดไฟล์ผลการทดสอบได้ทันที';
+                subtitle.textContent = 'ตรวจสอบสถานะงานวิเคราะห์ทั้ง 9 ขั้นตอน ดาวน์โหลดเอกสารใบคำขอ และดาวน์โหลดไฟล์ผลการทดสอบได้ทันที';
                 return;
             }
 
@@ -3177,7 +3215,7 @@
             const allRequests = requestsCache;
 
             if (isAdmin) {
-                subtitle.textContent = `มุมมองผู้ดูแลระบบ (Admin) — จัดการรายการคำขอทดสอบทั้งหมด (${allRequests.length} รายการ) แยกตามชีตเครื่องมือ อัปเดตสถานะ 8 ขั้นตอน และอัปโหลดผลวิเคราะห์`;
+                subtitle.textContent = `มุมมองผู้ดูแลระบบ (Admin) — จัดการรายการคำขอทดสอบทั้งหมด (${allRequests.length} รายการ) แยกตามชีตเครื่องมือ อัปเดตสถานะ 9 ขั้นตอน และอัปโหลดผลวิเคราะห์`;
                 adminControls.classList.remove('hidden');
 
                 const tabs = [
@@ -3253,6 +3291,7 @@
             const hasResult = Boolean((rec.resultFile && rec.resultFile.url) || (rec.resultNote && rec.resultNote.trim()));
             const isWaitingPayment = currentStep === 5;
             const hasSlip = Boolean(rec.paymentSlip && rec.paymentSlip.url);
+            const hasReceiptFile = Boolean(rec.receiptFile && rec.receiptFile.url);
 
             const instColors = {
                 BET: 'bg-amber-100 text-amber-800 border-amber-200',
@@ -3295,18 +3334,18 @@
                             <span class="px-2.5 py-1 rounded-lg border text-xs font-heading font-bold ${instColors[rec.instrument] || 'bg-slate-100 text-slate-700'}">${escapeHtml(rec.instrument)}</span>${rec.serviceRateType === 'อัตราเร่งด่วน' ? `<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 border border-rose-200 text-xs font-heading font-bold">⚡ อัตราเร่งด่วน (+30%)</span>` : ''}
                             <span class="text-xs text-slate-500">ส่งเมื่อ ${escapeHtml(rec.createdAt)}</span>
                             <span class="px-2.5 py-1 rounded-full bg-mint-100 text-mint-800 font-heading text-xs font-semibold">
-                             ขั้นที่ ${currentStep}/9: ${escapeHtml(currentStepObj.label)}
-                         </span>
-                         ${rec.paymentVerifyStatus === 'PENDING_REVIEW' ? `
-                             <span class="px-3 py-1 rounded-full bg-rose-600 text-white font-heading text-xs font-bold shadow-sm animate-pulse">
-                                 รอเจ้าหน้าที่ตรวจสอบการชำระเงิน
-                             </span>
-                         ` : rec.paymentVerifyStatus === 'REJECTED' ? `
-                             <span class="px-3 py-1 rounded-full bg-rose-600 text-white font-heading text-xs font-bold shadow-sm">
-                                 โปรดแนบหลักฐานการชำระเงินใหม่
-                             </span>
-                         ` : ''}
-                     </div>
+                                ขั้นที่ ${currentStep}/9: ${escapeHtml(currentStepObj.label)}
+                            </span>
+                            ${rec.paymentVerifyStatus === 'PENDING_REVIEW' ? `
+                                <span class="px-3 py-1 rounded-full bg-rose-600 text-white font-heading text-xs font-bold shadow-sm animate-pulse">
+                                    รอเจ้าหน้าที่ตรวจสอบการชำระเงิน
+                                </span>
+                            ` : rec.paymentVerifyStatus === 'REJECTED' ? `
+                                <span class="px-3 py-1 rounded-full bg-rose-600 text-white font-heading text-xs font-bold shadow-sm">
+                                    โปรดแนบหลักฐานการชำระเงินใหม่
+                                </span>
+                            ` : ''}
+                        </div>
 
                         ${isAdmin ? `
                             <div class="flex flex-wrap items-center gap-2">
@@ -3363,6 +3402,22 @@
                             </div>
                         ` : ''}
 
+                        ${(rec.receiptNumber || hasReceiptFile) ? `
+                            <div class="p-3.5 rounded-2xl bg-sky-50/80 border border-sky-200 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2">
+                                <div class="text-sky-950">
+                                    <span class="font-heading font-bold">ใบเสร็จรับเงิน:</span>
+                                    เลขที่ <strong>${escapeHtml(rec.receiptNumber || '-')}</strong>
+                                    ${rec.receiptDate ? ` (วันที่ ${escapeHtml(rec.receiptDate)})` : ''}
+                                </div>
+                                ${hasReceiptFile ? `
+                                    <a href="${escapeHtml(String(rec.receiptFile.url).split(/\s*\|\s*/).pop())}" target="_blank" rel="noopener noreferrer"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-heading text-xs font-semibold shadow-sm transition-colors">
+                                        ดูสำเนาใบเสร็จรับเงิน
+                                    </a>
+                                ` : ''}
+                            </div>
+                        ` : ''}
+
                         <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
                             <div class="flex flex-wrap items-center gap-2.5">
                                 <button type="button" onclick="openDetailModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-heading text-xs sm:text-sm font-semibold transition-colors">
@@ -3409,16 +3464,8 @@
                             </div>
 
                             ${isAdmin ? `
-                             <div class="flex flex-wrap items-center gap-2">
-                                 ${hasSlip ? `
-                                     <button type="button" onclick="openSlipReviewModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl ${rec.paymentVerifyStatus === 'PENDING_REVIEW' ? 'bg-rose-600 hover:bg-rose-700 text-white animate-pulse' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
-                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                         </svg>
-                                         ตรวจสอบหลักฐานการชำระเงิน
-                                     </button>
-                                 ` : ''}
-                                 <button type="button" onclick="openServiceFeeModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button type="button" onclick="openServiceFeeModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                                         </svg>
@@ -3432,11 +3479,25 @@
                                             ดาวน์โหลดแบบฟอร์มแจ้งค่าบริการ ${rec.serviceFee.approvalStatus === 'APPROVED' ? '(อนุมัติแล้ว)' : rec.serviceFee.approvalStatus === 'REJECTED' ? '(ไม่อนุมัติ)' : '(รออนุมัติ)'}
                                         </button>
                                     ` : ''}
+                                    ${hasSlip ? `
+                                        <button type="button" onclick="openSlipReviewModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl ${rec.paymentVerifyStatus === 'PENDING_REVIEW' ? 'bg-rose-600 hover:bg-rose-700 text-white animate-pulse' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            ตรวจสอบหลักฐานการชำระเงิน
+                                        </button>
+                                    ` : ''}
                                     <button type="button" onclick="openResultUploadModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                                         </svg>
                                         ${hasResult ? 'แก้ไข/อัปโหลดผลวิเคราะห์ใหม่' : 'อัปโหลด/แนบผลวิเคราะห์'}
+                                    </button>
+                                    <button type="button" onclick="openReceiptUploadModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl ${rec.receiptNumber ? 'bg-sky-700 hover:bg-sky-800' : 'bg-sky-600 hover:bg-sky-700'} text-white font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                        </svg>
+                                        ${rec.receiptNumber ? 'แก้ไข/อัปโหลดใบเสร็จรับเงิน' : 'อัปโหลดใบเสร็จรับเงิน'}
                                     </button>
                                 </div>
                             ` : ''}
@@ -3447,7 +3508,7 @@
         }
 
         // ---------------------------------------------------------------------
-        // 7.3 การจัดการงานของ Admin (เปลี่ยนสถานะ & อัปโหลดไฟล์ผลวิเคราะห์ขึ้น Drive)
+        // 7.3 การจัดการงานของ Admin (เปลี่ยนสถานะ)
         // ---------------------------------------------------------------------
         async function updateJobStatus(jobCode, instrument, newStep) {
             if (!currentUser || currentUser.role !== 'admin') return;
@@ -3458,7 +3519,6 @@
                 let noticePdfBase64 = '';
                 let invoicePdfBase64 = '';
 
-                // เมื่อเลือกสถานะที่ 5 "รอชำระเงิน" ให้สร้างไฟล์ PDF 2 ฉบับเพื่อส่งแนบอีเมลอัตโนมัติ
                 if (stepNum === 5 && target) {
                     showToast('กำลังสร้างไฟล์ใบแจ้งค่าทดสอบและใบแจ้งหนี้เพื่อส่งอีเมล...', 'info');
                     if (typeof generateTestFeeNoticePdf === 'function') {
@@ -3502,7 +3562,7 @@
         }
 
         // =====================================================================
-        // ระบบแนบหลักฐานการชำระเงิน (Payment Slip Upload)
+        // ระบบแนบหลักฐานการชำระเงิน (Payment Slip Upload & Verification)
         // =====================================================================
         const paymentSlipModal = document.getElementById('payment-slip-modal');
 
@@ -3547,10 +3607,7 @@
             if (e.target === paymentSlipModal) closePaymentSlipModal();
         });
 
-        // =====================================================================
-        // ฟังก์ชันสแกน QR Code (jsQR) + อ่านวันที่-เวลาและยอดเงิน (OCR) จากรูป/PDF
-        // =====================================================================
-        async function analyzePaymentSlipFile(file) {
+        async function analyzePaymentSlipFile(file, expectedGrandTotal = 0) {
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
 
@@ -3584,7 +3641,7 @@
                 }
             }
 
-            // 1. สแกนหา QR Code ทั้งภาพเต็มและ 4 มุม (รองรับ Mini-QR ทุกธนาคาร)
+            // 1. สแกนหา QR Code ทั้งภาพเต็มและ 4 มุม
             let qrRef = '';
             if (typeof jsQR === 'function' && canvas.width > 0 && canvas.height > 0) {
                 const w = canvas.width;
@@ -3613,18 +3670,19 @@
                     const ocrRes = await Tesseract.recognize(canvas, 'tha+eng');
                     const text = (ocrRes && ocrRes.data && ocrRes.data.text) || '';
 
-                    // จับวันที่รูปแบบไทย เช่น "04 ธ.ค. 2569 13:57:32" หรือ "04 พ.ย. 2569 - 09:47"
                     const thDateMatch = text.match(/(\d{1,2}\s*(?:ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)\s*\d{2,4}(?:\s*[-–]?\s*\d{1,2}:\d{2}(?::\d{2})?)?)/);
-                    // จับวันที่รูปแบบตัวเลข เช่น "10/11/2563 10:15:54"
                     const numDateMatch = text.match(/(\d{1,2}\/\d{1,2}\/\d{2,4}(?:\s*\d{1,2}:\d{2}(?::\d{2})?)?)/);
                     transferDate = (thDateMatch && thDateMatch[1]) || (numDateMatch && numDateMatch[1]) || '';
 
-                    // จับยอดเงินทศนิยม 2 ตำแหน่ง เช่น 2,400.00 หรือ 30,000.00
                     const amtMatches = text.match(/\b\d{1,3}(?:,\d{3})*\.\d{2}\b/g);
                     if (amtMatches && amtMatches.length > 0) {
-                        // เลือกยอดที่ไม่ใช่ 0.00 (ค่าธรรมเนียม)
-                        const nonZero = amtMatches.find(v => parseFloat(v.replace(/,/g, '')) > 0);
-                        amount = nonZero || amtMatches[0];
+                        const nonZero = amtMatches.filter(v => parseFloat(v.replace(/,/g, '')) > 0);
+                        if (expectedGrandTotal > 0 && nonZero.length > 0) {
+                            const exact = nonZero.find(v => Math.abs(parseFloat(v.replace(/,/g, '')) - expectedGrandTotal) < 0.01);
+                            amount = exact || nonZero[0];
+                        } else {
+                            amount = nonZero[0] || amtMatches[0];
+                        }
                     }
                 } catch (ocrErr) {
                     console.warn('OCR skipped:', ocrErr);
@@ -3650,12 +3708,14 @@
                 return;
             }
 
+            const target = requestsCache.find(r => r.jobCode === jobCode);
+            const expectedAmount = target && target.serviceFee ? Number(target.serviceFee.grandTotal) || 0 : 0;
+
             btn.disabled = true;
-            btn.textContent = 'กำลังสแกน QR Code และอ่านข้อมูลสลิป...';
+            btn.textContent = 'กำลังสแกน QR Code และตรวจสอบยอดเงิน...';
 
             try {
-                // ขั้นที่ 1 & 2: สแกน QR Code ก่อน และอ่านวันที่-เวลา/ยอดเงินด้วย OCR
-                const scanInfo = await analyzePaymentSlipFile(files[0]);
+                const scanInfo = await analyzePaymentSlipFile(files[0], expectedAmount);
 
                 btn.textContent = 'กำลังบันทึกหลักฐานลง Google Drive...';
                 const filePayloads = [];
@@ -3679,10 +3739,10 @@
                     qrRef: scanInfo.qrRef,
                     transferDate: scanInfo.transferDate,
                     amount: scanInfo.amount,
+                    expectedAmount,
                     files: filePayloads
                 });
 
-                const target = requestsCache.find(r => r.jobCode === jobCode);
                 if (target) {
                     target.paymentSlip = res.paymentSlip;
                     target.paymentVerifyStatus = res.paymentVerifyStatus;
@@ -3696,9 +3756,9 @@
                 renderHistorySection();
 
                 if (res.paymentVerifyStatus === 'VERIFIED') {
-                    showToast(`ตรวจสอบ QR Code ผ่าน! ระบบเปลี่ยนสถานะ ${jobCode} เป็น "6. ชำระเงินเรียบร้อย" อัตโนมัติแล้ว`, 'success');
+                    showToast(`ตรวจสอบ QR Code และยอดเงินตรงกัน! ระบบปรับสถานะ ${jobCode} เป็น "6. ชำระเงินเรียบร้อย" อัตโนมัติแล้ว`, 'success');
                 } else {
-                    showToast(`บันทึกหลักฐานแล้ว (ไม่พบ QR Code) — สถานะ: รอเจ้าหน้าที่ตรวจสอบการชำระเงิน`, 'info');
+                    showToast(`บันทึกหลักฐานแล้ว (ไม่พบ QR Code หรือยอดเงินไม่ตรงกับยอดแจ้งหนี้) — สถานะ: รอเจ้าหน้าที่ตรวจสอบการชำระเงิน`, 'info');
                 }
             } catch (err) {
                 showToast(err.message || 'ไม่สามารถอัปโหลดหลักฐานได้', 'error');
@@ -3709,7 +3769,7 @@
         });
 
         // =====================================================================
-        // Modal ตรวจสอบหลักฐานการชำระเงินสำหรับ Admin (อนุมัติ / ไม่อนุมัติ)
+        // Modal ตรวจสอบหลักฐานการชำระเงินสำหรับ Admin
         // =====================================================================
         const slipReviewModal = document.getElementById('slip-review-modal');
 
@@ -3722,7 +3782,12 @@
             document.getElementById('review-slip-job-input').value = rec.jobCode;
             document.getElementById('review-slip-inst-input').value = rec.instrument;
             document.getElementById('review-slip-transfer-date').value = rec.paymentTransferDate || '';
-            document.getElementById('review-slip-amount-display').textContent = rec.paymentAmount ? `${rec.paymentAmount} บาท` : 'ไม่พบตัวเลขยอดเงิน (กรุณาดูจากภาพ)';
+
+            const expectedText = rec.serviceFee
+                ? `${Number(rec.serviceFee.grandTotal || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} บาท`
+                : '-';
+            const readAmtText = rec.paymentAmount ? `${rec.paymentAmount} บาท` : 'อ่านค่าไม่ได้';
+            document.getElementById('review-slip-amount-display').textContent = `${readAmtText} / แจ้งหนี้ ${expectedText}`;
 
             const urls = String(rec.paymentSlip.url || '').split(/\s*\|\s*/).filter(Boolean);
             const names = String(rec.paymentSlip.name || '').split(/\s*\|\s*/).filter(Boolean);
@@ -3808,15 +3873,137 @@
             }
         }
 
-        let pendingUploadFiles = []; // เก็บไฟล์ใหม่ที่แอดมินเลือก (กดยกเลิกทีละไฟล์ได้)
-        let keptExistingFiles = [];  // เก็บไฟล์เดิมที่ยังไม่ถูกลบ { name, viewUrl }
+        // =====================================================================
+        // Modal อัปโหลดใบเสร็จรับเงินสำหรับ Admin (Receipt Upload)
+        // =====================================================================
+        const receiptUploadModal = document.getElementById('receipt-upload-modal');
+
+        function openReceiptUploadModal(jobCode) {
+            if (!currentUser || currentUser.role !== 'admin') return;
+            const rec = requestsCache.find(r => r.jobCode === jobCode);
+            if (!rec) return;
+
+            document.getElementById('receipt-modal-job-code').textContent = rec.jobCode;
+            document.getElementById('receipt-job-code-input').value = rec.jobCode;
+            document.getElementById('receipt-instrument-input').value = rec.instrument;
+            document.getElementById('receipt-number-input').value = rec.receiptNumber || '';
+
+            const today = new Date();
+            const defaultToday = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear() + 543}`;
+            document.getElementById('receipt-date-input').value = rec.receiptDate || defaultToday;
+            document.getElementById('receipt-file-input').value = '';
+
+            const existingWrap = document.getElementById('existing-receipt-files-wrap');
+            const existingList = document.getElementById('existing-receipt-files-list');
+            if (rec.receiptFile && rec.receiptFile.url) {
+                const names = String(rec.receiptFile.name || '').split(/\s*\|\s*/).filter(Boolean);
+                const urls = String(rec.receiptFile.url || '').split(/\s*\|\s*/).filter(Boolean);
+                existingWrap.classList.remove('hidden');
+                existingList.innerHTML = urls.map((u, i) => `
+                    <a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer"
+                       class="block px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-xs font-medium text-sky-800 hover:underline truncate">
+                       ${i + 1}. ${escapeHtml(names[i] || 'ใบเสร็จรับเงิน')}
+                    </a>
+                `).join('');
+            } else {
+                existingWrap.classList.add('hidden');
+                existingList.innerHTML = '';
+            }
+
+            receiptUploadModal.classList.remove('hidden');
+            receiptUploadModal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeReceiptUploadModal() {
+            receiptUploadModal.classList.add('hidden');
+            receiptUploadModal.classList.remove('flex');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        receiptUploadModal.addEventListener('click', (e) => {
+            if (e.target === receiptUploadModal) closeReceiptUploadModal();
+        });
+
+        document.getElementById('receipt-upload-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || currentUser.role !== 'admin') return;
+
+            const jobCode = document.getElementById('receipt-job-code-input').value;
+            const instrument = document.getElementById('receipt-instrument-input').value;
+            const receiptNumber = document.getElementById('receipt-number-input').value.trim();
+            const receiptDate = document.getElementById('receipt-date-input').value.trim();
+            const files = Array.from(document.getElementById('receipt-file-input').files || []);
+            const btn = document.getElementById('upload-receipt-submit-btn');
+
+            if (!receiptNumber || !receiptDate) {
+                showToast('กรุณากรอกเลขที่ใบเสร็จรับเงินและวันที่ใบเสร็จรับเงินให้ครบถ้วน', 'error');
+                return;
+            }
+            if (files.some(f => f.size > 5 * 1024 * 1024)) {
+                showToast('ไฟล์ต้องมีขนาดไม่เกิน 5MB ต่อไฟล์', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'กำลังบันทึกใบเสร็จและส่งอีเมลแจ้งลูกค้า...';
+
+            try {
+                const filePayloads = [];
+                for (const file of files) {
+                    const base64Data = await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = () => resolve(String(reader.result).split(',')[1]);
+                        reader.onerror = () => reject(new Error(`อ่านไฟล์ ${file.name} ไม่สำเร็จ`));
+                        reader.readAsDataURL(file);
+                    });
+                    filePayloads.push({
+                        fileName: file.name,
+                        mimeType: file.type || 'application/octet-stream',
+                        base64Data
+                    });
+                }
+
+                const res = await callGasApi('uploadReceipt', {
+                    adminEmail: currentUser.email,
+                    jobCode,
+                    instrument,
+                    receiptNumber,
+                    receiptDate,
+                    files: filePayloads
+                });
+
+                const target = requestsCache.find(r => r.jobCode === jobCode);
+                if (target) {
+                    target.statusStep = res.statusStep || 9;
+                    target.receiptNumber = res.receiptNumber;
+                    target.receiptDate = res.receiptDate;
+                    if (res.receiptFile) target.receiptFile = res.receiptFile;
+                }
+
+                closeReceiptUploadModal();
+                renderHistorySection();
+                showToast(`บันทึกใบเสร็จรับเงิน ${receiptNumber} แจ้งอีเมลลูกค้า และปรับสถานะเป็น "9. ได้รับใบเสร็จรับเงิน" แล้ว`, 'success');
+            } catch (err) {
+                showToast(err.message || 'ไม่สามารถบันทึกใบเสร็จรับเงินได้', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'บันทึกใบเสร็จรับเงินและแจ้งลูกค้า';
+            }
+        });
+
+        // =====================================================================
+        // ระบบอัปโหลดผลวิเคราะห์สำหรับ Admin
+        // =====================================================================
+        let pendingUploadFiles = [];
+        let keptExistingFiles = [];
 
         function handleSelectUploadFiles(inputEl) {
             const newFiles = Array.from(inputEl.files || []);
             if (newFiles.length > 0) {
                 pendingUploadFiles.push(...newFiles);
             }
-            inputEl.value = ''; // ล้าง input เพื่อให้กดเลือกเพิ่มไฟล์จากโฟลเดอร์อื่นซ้ำได้อีก
+            inputEl.value = '';
             renderSelectedUploadFiles();
         }
 
@@ -3890,7 +4077,6 @@
             document.getElementById('upload-result-note').value = rec.resultNote || '';
             document.getElementById('upload-result-file').value = '';
 
-            // รีเซ็ตไฟล์ใหม่ และดึงรายการไฟล์เดิมมาแสดงเพื่อให้กดลบรายไฟล์ได้
             pendingUploadFiles = [];
             keptExistingFiles = parseResultFiles(rec);
             renderExistingAttachedFiles();
@@ -3956,7 +4142,7 @@
                     });
                 }
 
-                submitBtn.textContent = 'กำลังบันทึกข้อมูล...';
+                submitBtn.textContent = 'กำลังบันทึกข้อมูลและแจ้งอีเมลลูกค้า...';
                 const res = await callGasApi('uploadResult', {
                     adminEmail: currentUser.email,
                     jobCode,
@@ -3975,7 +4161,7 @@
 
                 closeResultUploadModal();
                 renderHistorySection();
-                showToast(`บันทึกข้อมูลผลวิเคราะห์สำหรับงาน ${jobCode} เรียบร้อยแล้ว`, 'success');
+                showToast(`บันทึกผลวิเคราะห์และส่งอีเมลแจ้งลูกค้าสำหรับงาน ${jobCode} เรียบร้อยแล้ว`, 'success');
             } catch (err) {
                 showToast(err.message || 'ไม่สามารถอัปโหลดผลวิเคราะห์ได้', 'error');
             } finally {
@@ -4228,7 +4414,7 @@
 
             const btn = document.getElementById('save-service-fee-btn');
             btn.disabled = true;
-            btn.textContent = 'กำลังบันทึกและส่งอีเมลขออนุมัติ...';
+            btn.textContent = 'กำลังสร้างไฟล์ PDF และส่งอีเมลขออนุมัติ...';
 
             try {
                 const payloadFee = {
@@ -4253,15 +4439,24 @@
                     grandTotal: parseFloat(document.getElementById('fee-grand-total').value) || 0
                 };
 
+                // สร้างไฟล์ PDF แบบฟอร์มแจ้งค่าบริการเพื่อส่งแนบอีเมลไปยังรองหัวหน้าภาควิชาฯ (ข้อ 2)
+                let serviceFeePdfBase64 = '';
+                if (typeof generateServiceFeePdf === 'function') {
+                    const tempRec = { ...rec, serviceFee: { ...payloadFee, approvalStatus: 'PENDING' } };
+                    const pdfBytes = await generateServiceFeePdf(tempRec, true);
+                    serviceFeePdfBase64 = uint8ToBase64(pdfBytes);
+                }
+
                 const res = await callGasApi('saveServiceFee', {
                     adminEmail: currentUser.email,
-                    serviceFee: payloadFee
+                    serviceFee: payloadFee,
+                    serviceFeePdfBase64
                 });
 
                 rec.serviceFee = res.serviceFee;
                 closeServiceFeeModal();
                 renderHistorySection();
-                showToast(`บันทึกใบแจ้งค่าบริการ ${jobCode} และส่งอีเมลขออนุมัติแล้ว`, 'success');
+                showToast(`บันทึกใบแจ้งค่าบริการ ${jobCode} และส่งอีเมลพร้อมแนบไฟล์ PDF ขออนุมัติแล้ว`, 'success');
             } catch (err) {
                 showToast(err.message || 'ไม่สามารถบันทึกแบบฟอร์มแจ้งค่าบริการได้', 'error');
             } finally {
@@ -4274,7 +4469,6 @@
             let rec = requestsCache.find(r => r.jobCode === jobCode);
             if (!rec || !rec.serviceFee) return;
 
-            // ถ้าสถานะยังรออนุมัติ ให้ดึงข้อมูลล่าสุดจาก Google Sheets ก่อนเผื่อรองหัวหน้าภาคกดอนุมัติแล้ว
             if (rec.serviceFee.approvalStatus !== 'APPROVED') {
                 showToast('กำลังตรวจสอบสถานะการอนุมัติล่าสุด...', 'info');
                 await fetchRequestsFromSheet(false);
@@ -4289,13 +4483,11 @@
             }
         }
         
-        // ฟังก์ชันช่วยแยกชื่อไฟล์และลิงก์ Google Drive ออกมาเป็นรายการ
         function parseResultFiles(rec) {
             if (!rec || !rec.resultFile || !rec.resultFile.url) return [];
             const names = String(rec.resultFile.name || '').split(/\s*\|\s*/).filter(Boolean);
             const urls = String(rec.resultFile.url || '').split(/\s*\|\s*/).filter(Boolean);
             return urls.map((url, idx) => {
-                // แปลงลิงก์ Google Drive ให้เป็นลิงก์ดาวน์โหลดไฟล์ทันที
                 const driveMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
                 const directDownloadUrl = driveMatch
                     ? `https://drive.google.com/uc?export=download&id=${driveMatch[1]}`
@@ -4350,12 +4542,11 @@
                     </div>
                 `).join('');
 
-                // ตั้งค่าปุ่ม "ดาวน์โหลดทั้งหมด"
                 document.getElementById('download-all-results-btn').onclick = () => {
                     files.forEach((f, idx) => {
                         setTimeout(() => {
                             window.open(f.downloadUrl, '_blank', 'noopener,noreferrer');
-                        }, idx * 450); // หน่วง 0.45 วินาทีต่อไฟล์เพื่อไม่ให้เบราว์เซอร์บล็อก Pop-up
+                        }, idx * 450);
                     });
                     showToast(`กำลังเริ่มดาวน์โหลดทั้งหมด ${files.length} ไฟล์`, 'success');
                 };
@@ -4397,7 +4588,6 @@
             });
         });
 
-        // กรองหมวดหมู่บทความ
         const filterBtns = document.querySelectorAll('.filter-btn');
         const articleCards = document.querySelectorAll('.article-card');
         filterBtns.forEach(btn => {
@@ -4417,7 +4607,6 @@
             });
         });
 
-        // Article Modal
         const articleModal = document.getElementById('article-modal');
         function openArticleModal(key) {
             const data = instrumentsData[key];
@@ -4477,7 +4666,6 @@
             if (e.target === articleModal) closeArticleModal();
         });
 
-        // ปิด Modal ทั้งหมดด้วยปุ่ม Escape
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 closeArticleModal();
@@ -4486,10 +4674,14 @@
                 closeAuthModal();
                 closeDetailModal();
                 closeResultUploadModal();
+                closeResultFilesModal();
+                closeServiceFeeModal();
+                closePaymentSlipModal();
+                closeSlipReviewModal();
+                closeReceiptUploadModal();
             }
         });
 
-        // คัดลอกข้อความ (ใช้ execCommand เพื่อรองรับ iFrame)
         function copyTextValue(text, btnEl) {
             const tempInput = document.createElement('textarea');
             tempInput.value = text;
@@ -4509,7 +4701,6 @@
             document.body.removeChild(tempInput);
         }
 
-        // แสดง Toast แจ้งเตือน
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const colors = {
@@ -4536,7 +4727,6 @@
                 .replace(/'/g, '&#039;');
         }
 
-        // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บ
         document.addEventListener('DOMContentLoaded', () => {
             loadCurrentSession();
             loadPricingFromSheet();
