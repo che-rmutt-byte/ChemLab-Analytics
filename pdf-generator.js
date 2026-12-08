@@ -20,68 +20,68 @@ const INSTRUMENT_STAFF = {
 };
 
 // ============================================================================
-// พิกัดของทั้ง 11 แบบฟอร์ม (แยกอิสระ 100% แก้ฟอร์มไหนจะไม่กระทบฟอร์มอื่น)
+// พิกัดของทั้ง 11 แบบฟอร์ม (อัปเดตตามค่าล่าสุด + แยกคอลัมน์จำนวนและหน่วยในใบแจ้งหนี้)
 // ============================================================================
 const PDF_LAYOUTS = {
     "01-BET": {
-        "jobCode": { "x": 420, "y": 722 },
-        "date": { "x": 420, "y": 706 },
-        "rate1": { "x": 421, "y": 693 },
-        "rate2": { "x": 457, "y": 693 },
-        "rate3": { "x": 493, "y": 693 },
-        "rate4": { "x": 530, "y": 693 },
-        "rateRegular": { "x": 301, "y": 679 },
-        "rateUrgent": { "x": 422, "y": 679 },
+        "jobCode": { "x": 420, "y": 727 },
+        "date": { "x": 420, "y": 711 },
+        "rate1": { "x": 421, "y": 698 },
+        "rate2": { "x": 457, "y": 698 },
+        "rate3": { "x": 493, "y": 698 },
+        "rate4": { "x": 530, "y": 698 },
+        "rateRegular": { "x": 301, "y": 683 },
+        "rateUrgent": { "x": 422, "y": 683 },
         "fullName": { "x": 91, "y": 639 },
         "email": { "x": 385, "y": 640 },
         "phone": { "x": 91, "y": 620 },
         "ccEmail": { "x": 400, "y": 620 },
         "advisor": { "x": 91, "y": 601 },
-        "statusUndergrad": { "x": 92, "y": 586 },
-        "statusMaster": { "x": 180, "y": 586 },
-        "statusLecturer": { "x": 268, "y": 586 },
+        "statusUndergrad": { "x": 92, "y": 591 },
+        "statusMaster": { "x": 180, "y": 591 },
+        "statusLecturer": { "x": 268, "y": 591 },
         "researchGrant": { "x": 395, "y": 583 },
         "receiptName": { "x": 120, "y": 547 },
         "receiptTaxId": { "x": 120, "y": 528 },
         "receiptAddress": { "x": 120, "y": 510 },
-        "reportSame": { "x": 135, "y": 493 },
+        "reportSame": { "x": 135, "y": 498 },
         "reportName": { "x": 120, "y": 473 },
         "reportAddress": { "x": 120, "y": 453 },
-        "shippingSame": { "x": 135, "y": 439 },
+        "shippingSame": { "x": 135, "y": 444 },
         "shippingName": { "x": 120, "y": 417 },
         "shippingAddress": { "x": 120, "y": 398 },
         "reportLanguage": { "x": 284, "y": 372 },
-        "formatCertified": { "x": 454, "y": 376 },
-        "formatUncertified": { "x": 503, "y": 376 },
-        "docSelf": { "x": 226, "y": 353 },
-        "docPost": { "x": 297, "y": 353 },
-        "betSurface": { "x": 21, "y": 320 },
-        "betPore": { "x": 21, "y": 301 },
-        "betCo2": { "x": 21, "y": 284 },
+        "formatCertified": { "x": 454, "y": 381 },
+        "formatUncertified": { "x": 503, "y": 381 },
+        "docSelf": { "x": 226, "y": 358 },
+        "docPost": { "x": 297, "y": 358 },
+        "betSurface": { "x": 21, "y": 321 },
+        "betPore": { "x": 21, "y": 302 },
+        "betCo2": { "x": 21, "y": 285 },
         "condition": { "x": 132, "y": 265 },
         "sampleCount": { "x": 155, "y": 210 },
-        "storageRoom": { "x": 404, "y": 211 },
-        "storageCool": { "x": 462, "y": 211 },
-        "storageDesic": { "x": 499, "y": 211 },
-        "dispReturn": { "x": 148, "y": 192 },
-        "dispNoReturn": { "x": 191, "y": 192 },
-        "hazFlammable": { "x": 404, "y": 192 },
+        "storageRoom": { "x": 404, "y": 212 },
+        "storageCool": { "x": 462, "y": 212 },
+        "storageDesic": { "x": 499, "y": 212 },
+        "dispReturn": { "x": 148, "y": 193 },
+        "dispNoReturn": { "x": 191, "y": 193 },
+        "hazFlammable": { "x": 404, "y": 193 },
         "otherDetail": { "x": 155, "y": 173 },
-        "hazOdor": { "x": 450, "y": 192 },
-        "hazOther": { "x": 485, "y": 192 },
+        "hazOdor": { "x": 450, "y": 193 },
+        "hazOther": { "x": 485, "y": 193 },
         "signNameP1": { "x": 75, "y": 103 },
         "signDateP1": { "x": 100, "y": 84 },
         "staffNameP1": { "x": 389, "y": 103 },
         "staffDateP1": { "x": 405, "y": 84 },
-        "p2JobCode": { "x": 420, "y": 721 },
-        "p2Date": { "x": 420, "y": 707 },
-        "p2Rate1": { "x": 424, "y": 693 },
-        "p2Rate2": { "x": 461, "y": 693 },
-        "p2Rate3": { "x": 497, "y": 693 },
-        "p2Rate4": { "x": 532, "y": 693 },
-        "p2RateRegular": { "x": 304, "y": 679 },
-        "p2RateUrgent": { "x": 424, "y": 679 },
-        "p2TableStart": { "x": 27, "y": 572 },
+        "p2JobCode": { "x": 420, "y": 725 },
+        "p2Date": { "x": 420, "y": 711 },
+        "p2Rate1": { "x": 424, "y": 697 },
+        "p2Rate2": { "x": 461, "y": 697 },
+        "p2Rate3": { "x": 497, "y": 697 },
+        "p2Rate4": { "x": 532, "y": 697 },
+        "p2RateRegular": { "x": 304, "y": 683 },
+        "p2RateUrgent": { "x": 425, "y": 683 },
+        "p2TableStart": { "x": 27, "y": 576 },
         "p2ColNameX": 50,
         "p2ColStorageX": 225,
         "p2RowHeight": 18.5,
@@ -107,16 +107,16 @@ const PDF_LAYOUTS = {
         "receiptName": { "x": 120, "y": 570 },
         "receiptTaxId": { "x": 120, "y": 550 },
         "receiptAddress": { "x": 120, "y": 531 },
-        "reportSame": { "x": 140, "y": 516 },
+        "reportSame": { "x": 141, "y": 516 },
         "reportName": { "x": 120, "y": 495 },
         "reportAddress": { "x": 120, "y": 476 },
-        "shippingSame": { "x": 140, "y": 460 },
+        "shippingSame": { "x": 141, "y": 460 },
         "shippingName": { "x": 120, "y": 441 },
         "shippingAddress": { "x": 120, "y": 421 },
         "reportLanguage": { "x": 288, "y": 397 },
         "formatCertified": { "x": 453, "y": 397 },
         "formatUncertified": { "x": 503, "y": 397 },
-        "docSelf": { "x": 225, "y": 371 },
+        "docSelf": { "x": 227, "y": 371 },
         "docPost": { "x": 297, "y": 371 },
         "betSurface": { "x": 22, "y": 337 },
         "betPore": { "x": 22, "y": 319 },
@@ -292,40 +292,40 @@ const PDF_LAYOUTS = {
         "staffDateP2": { "x": 400, "y": 62 }
     },
     "01-FTIR": {
-        "jobCode": { "x": 420, "y": 722 },
-        "date": { "x": 420, "y": 706 },
-        "rate1": { "x": 421, "y": 693 },
-        "rate2": { "x": 457, "y": 693 },
-        "rate3": { "x": 493, "y": 693 },
-        "rate4": { "x": 530, "y": 693 },
-        "rateRegular": { "x": 301, "y": 679 },
-        "rateUrgent": { "x": 422, "y": 679 },
+        "jobCode": { "x": 420, "y": 726 },
+        "date": { "x": 420, "y": 710 },
+        "rate1": { "x": 421, "y": 697 },
+        "rate2": { "x": 457, "y": 697 },
+        "rate3": { "x": 493, "y": 697 },
+        "rate4": { "x": 530, "y": 697 },
+        "rateRegular": { "x": 315, "y": 682 },
+        "rateUrgent": { "x": 421, "y": 681 },
         "fullName": { "x": 91, "y": 639 },
         "email": { "x": 385, "y": 640 },
         "phone": { "x": 91, "y": 620 },
         "ccEmail": { "x": 400, "y": 620 },
         "advisor": { "x": 91, "y": 601 },
-        "statusUndergrad": { "x": 92, "y": 586 },
-        "statusMaster": { "x": 180, "y": 586 },
-        "statusLecturer": { "x": 268, "y": 586 },
+        "statusUndergrad": { "x": 92, "y": 590 },
+        "statusMaster": { "x": 180, "y": 590 },
+        "statusLecturer": { "x": 268, "y": 590 },
         "researchGrant": { "x": 395, "y": 583 },
         "receiptName": { "x": 120, "y": 547 },
         "receiptTaxId": { "x": 120, "y": 528 },
         "receiptAddress": { "x": 120, "y": 510 },
-        "reportSame": { "x": 135, "y": 493 },
+        "reportSame": { "x": 135, "y": 497 },
         "reportName": { "x": 120, "y": 473 },
         "reportAddress": { "x": 120, "y": 453 },
-        "shippingSame": { "x": 135, "y": 439 },
+        "shippingSame": { "x": 135, "y": 443 },
         "shippingName": { "x": 120, "y": 417 },
         "shippingAddress": { "x": 120, "y": 398 },
         "reportLanguage": { "x": 284, "y": 372 },
-        "formatCertified": { "x": 454, "y": 376 },
-        "formatUncertified": { "x": 503, "y": 376 },
-        "docSelf": { "x": 226, "y": 353 },
-        "docPost": { "x": 297, "y": 353 },
+        "formatCertified": { "x": 454, "y": 380 },
+        "formatUncertified": { "x": 503, "y": 380 },
+        "docSelf": { "x": 227, "y": 357 },
+        "docPost": { "x": 298, "y": 357 },
         "ftirWavelengthChk": { "x": 45, "y": 320 },
         "ftirWavelengthText": { "x": 155, "y": 320 },
-        "ftirUatrUnid": { "x": 240, "y": 320 },
+        "ftirUatrUnid": { "x": 242, "y": 320 },
         "ftirUatrId": { "x": 412, "y": 320 },
         "sampleCount": { "x": 160, "y": 278 },
         "storageRoom": { "x": 410, "y": 278 },
@@ -345,15 +345,15 @@ const PDF_LAYOUTS = {
         "signDateP1": { "x": 100, "y": 45 },
         "staffNameP1": { "x": 390, "y": 62 },
         "staffDateP1": { "x": 405, "y": 45 },
-        "p2JobCode": { "x": 420, "y": 721 },
-        "p2Date": { "x": 420, "y": 707 },
-        "p2Rate1": { "x": 424, "y": 693 },
-        "p2Rate2": { "x": 461, "y": 693 },
-        "p2Rate3": { "x": 497, "y": 693 },
-        "p2Rate4": { "x": 532, "y": 693 },
-        "p2RateRegular": { "x": 304, "y": 679 },
-        "p2RateUrgent": { "x": 424, "y": 679 },
-        "p2TableStart": { "x": 27, "y": 572 },
+        "p2JobCode": { "x": 420, "y": 725 },
+        "p2Date": { "x": 420, "y": 711 },
+        "p2Rate1": { "x": 425, "y": 697 },
+        "p2Rate2": { "x": 461, "y": 697 },
+        "p2Rate3": { "x": 497, "y": 697 },
+        "p2Rate4": { "x": 532, "y": 697 },
+        "p2RateRegular": { "x": 304, "y": 683 },
+        "p2RateUrgent": { "x": 424, "y": 683 },
+        "p2TableStart": { "x": 27, "y": 576 },
         "p2ColNameX": 50,
         "p2ColStorageX": 225,
         "p2RowHeight": 18.5,
@@ -369,7 +369,7 @@ const PDF_LAYOUTS = {
         "rate2": { "x": 457, "y": 696 },
         "rate3": { "x": 493, "y": 696 },
         "rate4": { "x": 528, "y": 696 },
-        "rateRegular": { "x": 301, "y": 683 },
+        "rateRegular": { "x": 315, "y": 683 },
         "rateUrgent": { "x": 421, "y": 683 },
         "fullName": { "x": 91, "y": 642 },
         "email": { "x": 410, "y": 642 },
@@ -390,7 +390,7 @@ const PDF_LAYOUTS = {
         "formatUncertified": { "x": 503, "y": 397 },
         "docSelf": { "x": 225, "y": 371 },
         "docPost": { "x": 297, "y": 371 },
-        "ftirWavelengthChk": { "x": 140, "y": 350 },
+        "ftirWavelengthChk": { "x": 140, "y": 353 },
         "ftirWavelengthText": { "x": 160, "y": 338 },
         "ftirUatrUnid": { "x": 242, "y": 335 },
         "ftirUatrId": { "x": 405, "y": 335 },
@@ -404,7 +404,7 @@ const PDF_LAYOUTS = {
         "otherDetail": { "x": 150, "y": 260 },
         "hazOdor": { "x": 450, "y": 281 },
         "hazOther": { "x": 485, "y": 281 },
-        "p1TableStart": { "x": 30, "y": 164 },
+        "p1TableStart": { "x": 30, "y": 167 },
         "p1ColNameX": 53,
         "p1ColStorageX": 228,
         "p1RowHeight": 18.5,
@@ -430,37 +430,37 @@ const PDF_LAYOUTS = {
         "staffDateP2": { "x": 400, "y": 62 }
     },
     "01-TGA": {
-        "jobCode": { "x": 420, "y": 722 },
-        "date": { "x": 420, "y": 706 },
-        "rate1": { "x": 421, "y": 693 },
-        "rate2": { "x": 457, "y": 693 },
-        "rate3": { "x": 493, "y": 693 },
-        "rate4": { "x": 530, "y": 693 },
-        "rateRegular": { "x": 301, "y": 679 },
-        "rateUrgent": { "x": 422, "y": 679 },
+        "jobCode": { "x": 420, "y": 726 },
+        "date": { "x": 420, "y": 710 },
+        "rate1": { "x": 421, "y": 697 },
+        "rate2": { "x": 457, "y": 697 },
+        "rate3": { "x": 493, "y": 697 },
+        "rate4": { "x": 530, "y": 697 },
+        "rateRegular": { "x": 301, "y": 683 },
+        "rateUrgent": { "x": 422, "y": 683 },
         "fullName": { "x": 91, "y": 639 },
         "email": { "x": 385, "y": 640 },
         "phone": { "x": 91, "y": 620 },
         "ccEmail": { "x": 400, "y": 620 },
         "advisor": { "x": 91, "y": 601 },
-        "statusUndergrad": { "x": 92, "y": 586 },
-        "statusMaster": { "x": 180, "y": 586 },
-        "statusLecturer": { "x": 268, "y": 586 },
+        "statusUndergrad": { "x": 92, "y": 590 },
+        "statusMaster": { "x": 180, "y": 590 },
+        "statusLecturer": { "x": 268, "y": 590 },
         "researchGrant": { "x": 395, "y": 583 },
         "receiptName": { "x": 120, "y": 547 },
         "receiptTaxId": { "x": 120, "y": 528 },
         "receiptAddress": { "x": 120, "y": 510 },
-        "reportSame": { "x": 135, "y": 493 },
+        "reportSame": { "x": 135, "y": 497 },
         "reportName": { "x": 120, "y": 473 },
         "reportAddress": { "x": 120, "y": 453 },
-        "shippingSame": { "x": 135, "y": 439 },
+        "shippingSame": { "x": 135, "y": 443 },
         "shippingName": { "x": 120, "y": 417 },
         "shippingAddress": { "x": 120, "y": 398 },
         "reportLanguage": { "x": 284, "y": 372 },
-        "formatCertified": { "x": 454, "y": 376 },
-        "formatUncertified": { "x": 503, "y": 376 },
-        "docSelf": { "x": 226, "y": 353 },
-        "docPost": { "x": 297, "y": 353 },
+        "formatCertified": { "x": 454, "y": 380 },
+        "formatUncertified": { "x": 503, "y": 380 },
+        "docSelf": { "x": 226, "y": 357 },
+        "docPost": { "x": 297, "y": 357 },
         "tgaDsc": { "x": 212, "y": 338 },
         "tgaOnly": { "x": 278, "y": 338 },
         "dscOnly": { "x": 326, "y": 338 },
@@ -476,7 +476,7 @@ const PDF_LAYOUTS = {
         "otherDetail": { "x": 160, "y": 239 },
         "hazOdor": { "x": 450, "y": 260 },
         "hazOther": { "x": 485, "y": 260 },
-        "p1TableStart": { "x": 30, "y": 151 },
+        "p1TableStart": { "x": 30, "y": 155 },
         "p1ColNameX": 53,
         "p1ColStorageX": 228,
         "p1RowHeight": 18.5,
@@ -484,15 +484,15 @@ const PDF_LAYOUTS = {
         "signDateP1": { "x": 100, "y": 44 },
         "staffNameP1": { "x": 387, "y": 62 },
         "staffDateP1": { "x": 400, "y": 44 },
-        "p2JobCode": { "x": 420, "y": 721 },
-        "p2Date": { "x": 420, "y": 707 },
-        "p2Rate1": { "x": 424, "y": 693 },
-        "p2Rate2": { "x": 461, "y": 693 },
-        "p2Rate3": { "x": 497, "y": 693 },
-        "p2Rate4": { "x": 532, "y": 693 },
-        "p2RateRegular": { "x": 304, "y": 679 },
-        "p2RateUrgent": { "x": 424, "y": 679 },
-        "p2TableStart": { "x": 27, "y": 572 },
+        "p2JobCode": { "x": 420, "y": 725 },
+        "p2Date": { "x": 420, "y": 711 },
+        "p2Rate1": { "x": 424, "y": 697 },
+        "p2Rate2": { "x": 461, "y": 697 },
+        "p2Rate3": { "x": 497, "y": 697 },
+        "p2Rate4": { "x": 532, "y": 697 },
+        "p2RateRegular": { "x": 304, "y": 683 },
+        "p2RateUrgent": { "x": 424, "y": 683 },
+        "p2TableStart": { "x": 27, "y": 576 },
         "p2ColNameX": 50,
         "p2ColStorageX": 225,
         "p2RowHeight": 18.5,
@@ -518,17 +518,17 @@ const PDF_LAYOUTS = {
         "receiptName": { "x": 120, "y": 570 },
         "receiptTaxId": { "x": 120, "y": 550 },
         "receiptAddress": { "x": 120, "y": 531 },
-        "reportSame": { "x": 140, "y": 516 },
+        "reportSame": { "x": 134, "y": 516 },
         "reportName": { "x": 120, "y": 495 },
         "reportAddress": { "x": 120, "y": 476 },
-        "shippingSame": { "x": 140, "y": 460 },
+        "shippingSame": { "x": 134, "y": 460 },
         "shippingName": { "x": 120, "y": 441 },
         "shippingAddress": { "x": 120, "y": 421 },
         "reportLanguage": { "x": 288, "y": 397 },
         "formatCertified": { "x": 453, "y": 397 },
         "formatUncertified": { "x": 503, "y": 397 },
-        "docSelf": { "x": 225, "y": 371 },
-        "docPost": { "x": 297, "y": 371 },
+        "docSelf": { "x": 227, "y": 375 },
+        "docPost": { "x": 297, "y": 375 },
         "tgaDsc": { "x": 212, "y": 357 },
         "tgaOnly": { "x": 278, "y": 357 },
         "dscOnly": { "x": 327, "y": 357 },
@@ -540,11 +540,11 @@ const PDF_LAYOUTS = {
         "storageDesic": { "x": 498, "y": 298 },
         "dispReturn": { "x": 148, "y": 278 },
         "dispNoReturn": { "x": 190, "y": 278 },
-        "hazFlammable": { "x": 405, "y": 278 },
+        "hazFlammable": { "x": 404, "y": 278 },
         "otherDetail": { "x": 155, "y": 258 },
         "hazOdor": { "x": 450, "y": 278 },
         "hazOther": { "x": 484, "y": 278 },
-        "p1TableStart": { "x": 30, "y": 172 },
+        "p1TableStart": { "x": 30, "y": 173 },
         "p1ColNameX": 53,
         "p1ColStorageX": 228,
         "p1RowHeight": 18.5,
@@ -572,7 +572,6 @@ const PDF_LAYOUTS = {
 
     // ========================================================================
     // 5. แบบฟอร์มแจ้งค่าบริการ (forms/form-service-fee.pdf)
-    //    แยกพิกัด X และความกว้าง (Width) ของแต่ละคอลัมน์ในตารางอย่างอิสระ
     // ========================================================================
     "SERVICE-FEE": {
         "jobCode": { "x": 430, "y": 745 },
@@ -598,22 +597,22 @@ const PDF_LAYOUTS = {
         "eqFtir": { "x": 260, "y": 499 },
         "eqChns": { "x": 325, "y": 499 },
         "eqBet": { "x": 382, "y": 499 },
-        "tableStartY": 450,
+        "tableStartY": 457,
         "rowHeight": 29,
         "colOrderX": 50,
-        "colItemX": 85,
-        "colItemWidth": 185,
-        "colQtyX": 280,
-        "colUnitPriceX": 345,
-        "colAmountX": 418,
-        "colNoteX": 488,
-        "colNoteWidth": 75,
+        "colItemX": 76,
+        "colItemWidth": 227,
+        "colQtyX": 312,
+        "colUnitPriceX": 383,
+        "colAmountX": 454,
+        "colNoteX": 507,
+        "colNoteWidth": 56,
         "subtotal": { "x": 450, "y": 282 },
-        "discount": { "x": 450, "y": 268 },
+        "discount": { "x": 468, "y": 268 },
         "grandTotal": { "x": 450, "y": 253 },
         "testerName": { "x": 94, "y": 217 },
         "testerDate": { "x": 100, "y": 203 },
-        "viceHeadSignImg": { "x": 370, "y": 236 },
+        "viceHeadSignImg": { "x": 370, "y": 234 },
         "viceHeadDate": { "x": 380, "y": 202 },
         "invoiceNo": { "x": 170, "y": 172 },
         "s3InvoiceDate": { "x": 395, "y": 172 },
@@ -629,13 +628,12 @@ const PDF_LAYOUTS = {
         "reqJobCode": { "x": 230, "y": 656 },
         "amountBaht": { "x": 320, "y": 657 },
         "receiptBlockStart": { "x": 122, "y": 410 },
-        "reportBlockStart": { "x": 122, "y": 265 },
+        "reportBlockStart": { "x": 127, "y": 265 },
         "lineHeight": 19
     },
 
     // ========================================================================
-    // 7. ใบแจ้งหนี้ (forms/form-invoice.pdf)
-    //    แยกพิกัด X และความกว้าง (Width) ของแต่ละคอลัมน์ในตารางอย่างอิสระ
+    // 7. ใบแจ้งหนี้ (forms/form-invoice.pdf) — แยกคอลัมน์ จำนวน (colQtyX) และ หน่วย (colUnitX)
     // ========================================================================
     "INVOICE": {
         "invoiceDate": { "x": 375, "y": 658 },
@@ -648,17 +646,18 @@ const PDF_LAYOUTS = {
         "taxId": { "x": 190, "y": 551 },
         "phone": { "x": 120, "y": 532 },
         "email": { "x": 315, "y": 535 },
-        "ccEmail": { "x": 150, "y": 514 },
-        "tableStartY": 440,
+        "ccEmail": { "x": 135, "y": 514 },
+        "tableStartY": 454,
         "rowHeight": 35,
-        "colOrderX": 100,
-        "colItemX": 132,
-        "colItemWidth": 200,
-        "colQtyX": 345,
-        "colUnitPriceX": 432,
-        "colAmountX": 512,
+        "colOrderX": 96,
+        "colItemX": 119,
+        "colItemWidth": 135,
+        "colQtyX": 270,
+        "colUnitX": 308,
+        "colUnitPriceX": 361,
+        "colAmountX": 430,
         "subtotal": { "x": 430, "y": 312 },
-        "discount": { "x": 456, "y": 295 },
+        "discount": { "x": 460, "y": 295 },
         "grandTotal": { "x": 430, "y": 277 },
         "bahtText": { "x": 160, "y": 242 },
         "financeSignImg": { "x": 280, "y": 118 }
@@ -722,6 +721,17 @@ function formatMoney2Dec(num) {
     });
 }
 
+// แยกจำนวนและหน่วยออกจากข้อความ (เช่น "15 ตัวอย่าง" -> { qty: "15", unit: "ตัวอย่าง" })
+function splitQtyAndUnit(rawQty) {
+    const str = String(rawQty ?? '').trim();
+    if (!str) return { qty: '', unit: '' };
+    const match = str.match(/^([\d.,]+)\s*(.*)$/);
+    if (match) {
+        return { qty: match[1].trim(), unit: match[2].trim() };
+    }
+    return { qty: str, unit: '' };
+}
+
 function numberToThaiBahtText(amount) {
     const num = Number(amount || 0);
     if (isNaN(num) || num === 0) return 'ศูนย์บาทถ้วน';
@@ -757,10 +767,6 @@ function numberToThaiBahtText(amount) {
     return result;
 }
 
-/**
- * ตัดข้อความให้ขึ้นบรรทัดใหม่ตามความกว้างจริงของฟอนต์ (pt) ไม่ให้ล้นข้ามคอลัมน์
- * รองรับการแบ่งคำภาษาไทย (Intl.Segmenter) โดยไม่ฉีกสระ/วรรณยุกต์ออกจากพยัญชนะ
- */
 function wrapTextByWidth(text, font, fontSize, maxWidth = 180) {
     const raw = String(text ?? '').trim();
     if (!raw) return [];
@@ -788,7 +794,6 @@ function wrapTextByWidth(text, font, fontSize, maxWidth = 180) {
                 if (currentLine.trim()) {
                     lines.push(currentLine.trim());
                 }
-                // กรณีคำเดียวหรือวลีเดียวไม่มีเว้นวรรคแล้วยาวเกิน maxWidth ให้แบ่งตามกลุ่มตัวอักษรไทย
                 if (font.widthOfTextAtSize(token.trim(), fontSize) > safeMaxW) {
                     const clusters = token.trim().match(/[\u0E00-\u0E7F][\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]*|./g) || [token.trim()];
                     let chunk = '';
@@ -1013,7 +1018,7 @@ async function generateOfficialPdf(rec) {
 
             const p2Samples = samples.slice(p1RowCount);
             const baseX2 = L.p2TableStart ? L.p2TableStart.x : 27;
-            const startY2 = L.p2TableStart ? L.p2TableStart.y : 572;
+            const startY2 = L.p2TableStart ? L.p2TableStart.y : 576;
             const colNameX2 = L.p2ColNameX ?? (baseX2 + 23);
             const colStorageX2 = L.p2ColStorageX ?? (baseX2 + 198);
             p2Samples.slice(0, 21).forEach((s, idx) => {
@@ -1116,24 +1121,22 @@ async function generateServiceFeePdf(rec) {
         mark(inst === 'FTIR', L.eqFtir);
         mark(inst === 'CHNS', L.eqChns);
 
-        // ตารางรายการแจ้งค่าบริการ (ใช้พิกัดแยกแต่ละคอลัมน์ + ตัดบรรทัดอัตโนมัติตามความกว้างคอลัมน์)
         const items = Array.isArray(fee.items) ? fee.items : [];
-        const startY = L.tableStartY ?? 450;
+        const startY = L.tableStartY ?? 457;
         const rowH = L.rowHeight ?? 29;
         const colOrderX = L.colOrderX ?? 50;
-        const colItemX = L.colItemX ?? 85;
-        const colItemW = L.colItemWidth ?? 185;
-        const colQtyX = L.colQtyX ?? 280;
-        const colUnitPriceX = L.colUnitPriceX ?? 345;
-        const colAmountX = L.colAmountX ?? 418;
-        const colNoteX = L.colNoteX ?? 488;
-        const colNoteW = L.colNoteWidth ?? 75;
+        const colItemX = L.colItemX ?? 76;
+        const colItemW = L.colItemWidth ?? 227;
+        const colQtyX = L.colQtyX ?? 312;
+        const colUnitPriceX = L.colUnitPriceX ?? 383;
+        const colAmountX = L.colAmountX ?? 454;
+        const colNoteX = L.colNoteX ?? 507;
+        const colNoteW = L.colNoteWidth ?? 56;
 
         items.slice(0, 5).forEach((it, idx) => {
             const y = startY - (idx * rowH);
             draw(idx + 1, { x: colOrderX, y }, 9.5);
 
-            // ตัดข้อความรายการไม่ให้ล้นไปยังคอลัมน์ปริมาณ
             const itemLines = wrapTextByWidth(it.name, thaiFont, 13, colItemW).slice(0, 2);
             itemLines.forEach((line, lIdx) => {
                 draw(line, { x: colItemX, y: y - (lIdx * 12) }, 9);
@@ -1143,7 +1146,6 @@ async function generateServiceFeePdf(rec) {
             draw(formatMoney2Dec(it.unitPrice), { x: colUnitPriceX, y }, 9.5);
             draw(formatMoney2Dec(it.amount), { x: colAmountX, y }, 9.5);
 
-            // ตัดข้อความหมายเหตุไม่ให้ล้นออกนอกกรอบขวา
             const noteLines = wrapTextByWidth(it.note, thaiFont, 12.5, colNoteW).slice(0, 2);
             noteLines.forEach((line, nIdx) => {
                 draw(line, { x: colNoteX, y: y - (nIdx * 11.5) }, 8.5);
@@ -1279,7 +1281,7 @@ async function generateTestFeeNoticePdf(rec, returnBytesOnly = false) {
 }
 
 // ============================================================================
-// 4. สร้าง PDF ใบแจ้งหนี้ (forms/form-invoice.pdf) พร้อมลายเซ็นเจ้าหน้าที่การเงิน
+// 4. สร้าง PDF ใบแจ้งหนี้ (forms/form-invoice.pdf) พร้อมแยกคอลัมน์ จำนวน และ หน่วย
 // ============================================================================
 async function generateInvoicePdf(rec, returnBytesOnly = false) {
     const pdfPath = 'forms/form-invoice.pdf';
@@ -1341,15 +1343,16 @@ async function generateInvoicePdf(rec, returnBytesOnly = false) {
         draw(rec.ccEmail, L.ccEmail, 9.5);
     }
 
-    // ตารางรายการทดสอบในใบแจ้งหนี้ (ใช้พิกัดแยกแต่ละคอลัมน์ + ตัดบรรทัดอัตโนมัติตามความกว้างคอลัมน์)
-    const startY = L.tableStartY ?? 440;
+    // ตารางรายการทดสอบในใบแจ้งหนี้ (แยกคอลัมน์ จำนวน colQtyX และ หน่วย colUnitX)
+    const startY = L.tableStartY ?? 454;
     const rowH = L.rowHeight ?? 35;
-    const colOrderX = L.colOrderX ?? 100;
-    const colItemX = L.colItemX ?? 132;
-    const colItemW = L.colItemWidth ?? 200;
-    const colQtyX = L.colQtyX ?? 345;
-    const colUnitPriceX = L.colUnitPriceX ?? 432;
-    const colAmountX = L.colAmountX ?? 512;
+    const colOrderX = L.colOrderX ?? 96;
+    const colItemX = L.colItemX ?? 119;
+    const colItemW = L.colItemWidth ?? 135;
+    const colQtyX = L.colQtyX ?? 270;
+    const colUnitX = L.colUnitX ?? 308;
+    const colUnitPriceX = L.colUnitPriceX ?? 361;
+    const colAmountX = L.colAmountX ?? 430;
 
     (fee.items || []).slice(0, 5).forEach((it, idx) => {
         const y = startY - (idx * rowH);
@@ -1360,7 +1363,9 @@ async function generateInvoicePdf(rec, returnBytesOnly = false) {
             draw(line, { x: colItemX, y: y - (lIdx * 12) }, 9);
         });
 
-        draw(it.qty, { x: colQtyX, y }, 9.5);
+        const { qty, unit } = splitQtyAndUnit(it.qty);
+        draw(qty, { x: colQtyX, y }, 9.5);
+        draw(unit, { x: colUnitX, y }, 9.5);
         draw(formatMoney2Dec(it.unitPrice), { x: colUnitPriceX, y }, 9.5);
         draw(formatMoney2Dec(it.amount), { x: colAmountX, y }, 9.5);
     });
