@@ -619,10 +619,10 @@ const PDF_LAYOUTS = {
         "s3InvoiceDate": { "x": 395, "y": 172 },
         "s3TransferBank": { "x": 303, "y": 159 },
         "s3TransferDate": { "x": 500, "y": 157 },
-        "s3ReceiptNo": { "x": 175, "y": 142 },
-        "s3ReceiptDate": { "x": 175, "y": 127 },
-        "s3FinanceSignImg": { "x": 445, "y": 115 },
-        "s3FinanceDate": { "x": 455, "y": 95 }
+        "s3ReceiptNo": { "x": 335, "y": 104 },
+        "s3ReceiptDate": { "x": 490, "y": 104 },
+        "s3FinanceSignImg": { "x": 400, "y": 78 },
+        "s3FinanceDate": { "x": 420, "y": 47 }
     },
 
     // ========================================================================
