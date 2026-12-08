@@ -1,4 +1,4 @@
-/** 
+/**
  * ============================================================================
  * pdf-generator.js
  * เติมข้อมูลลงบนไฟล์ PDF ต้นฉบับทั้ง 8 แบบฟอร์ม, แบบฟอร์มแจ้งค่าบริการ,
@@ -20,7 +20,7 @@ const INSTRUMENT_STAFF = {
 };
 
 // ============================================================================
-// พิกัดของทั้ง 11 แบบฟอร์ม (อัปเดตตามค่าล่าสุด + แยกคอลัมน์จำนวนและหน่วยในใบแจ้งหนี้)
+// พิกัดของทั้ง 11 แบบฟอร์ม (อัปเดตตามค่าล่าสุด + พิกัดใบเสร็จรับเงินส่วนที่ 3)
 // ============================================================================
 const PDF_LAYOUTS = {
     "01-BET": {
@@ -612,12 +612,17 @@ const PDF_LAYOUTS = {
         "grandTotal": { "x": 450, "y": 253 },
         "testerName": { "x": 94, "y": 217 },
         "testerDate": { "x": 100, "y": 203 },
-        "viceHeadSignImg": { "x": 370, "y": 225},
+        "viceHeadSignImg": { "x": 370, "y": 225 },
         "viceHeadDate": { "x": 380, "y": 202 },
+        // ส่วนที่ 3: เจ้าหน้าที่การเงิน
         "invoiceNo": { "x": 170, "y": 172 },
         "s3InvoiceDate": { "x": 395, "y": 172 },
         "s3TransferBank": { "x": 303, "y": 159 },
-        "s3TransferDate": { "x": 500, "y": 157 }
+        "s3TransferDate": { "x": 500, "y": 157 },
+        "s3ReceiptNo": { "x": 175, "y": 142 },
+        "s3ReceiptDate": { "x": 175, "y": 127 },
+        "s3FinanceSignImg": { "x": 445, "y": 115 },
+        "s3FinanceDate": { "x": 455, "y": 95 }
     },
 
     // ========================================================================
@@ -1044,8 +1049,10 @@ async function generateOfficialPdf(rec) {
 
 // ============================================================================
 // 2. สร้าง PDF แบบฟอร์มแจ้งค่าบริการ (forms/form-service-fee.pdf)
+//    - รองรับ returnBytesOnly = true เพื่อสร้างส่งแนบอีเมลรองหัวหน้าภาคฯ (ข้อ 2)
+//    - เติมเลขที่ใบเสร็จ วันที่ใบเสร็จ และลายเซ็นเจ้าหน้าที่ธุรการ ส่วนที่ 3 (ข้อ 7)
 // ============================================================================
-async function generateServiceFeePdf(rec) {
+async function generateServiceFeePdf(rec, returnBytesOnly = false) {
     try {
         const fee = rec.serviceFee;
         if (!fee) throw new Error('ยังไม่มีข้อมูลใบแจ้งค่าบริการสำหรับงานนี้');
@@ -1084,7 +1091,7 @@ async function generateServiceFeePdf(rec) {
             }
         };
 
-        if (DEBUG_GRID) drawDebugGrid(page, thaiFont, rgb);
+        if (DEBUG_GRID && !returnBytesOnly) drawDebugGrid(page, thaiFont, rgb);
 
         const quoteDate = formatThaiDateOnly(fee.quoteDate || rec.createdAt);
 
@@ -1163,6 +1170,7 @@ async function generateServiceFeePdf(rec) {
         }
         draw(quoteDate, L.testerDate, 9.5);
 
+        // ลายเซ็นรองหัวหน้าภาควิชาฯ (เมื่ออนุมัติแล้ว)
         if (fee.approvalStatus === 'APPROVED') {
             try {
                 if (!cachedViceHeadSignBytes) {
@@ -1186,7 +1194,7 @@ async function generateServiceFeePdf(rec) {
                 }
             } catch (sigErr) {
                 console.error('Signature image error:', sigErr);
-                showToast(`ไม่สามารถฝังรูปลายเซ็นได้: ${sigErr.message}`, 'error');
+                if (!returnBytesOnly) showToast(`ไม่สามารถฝังรูปลายเซ็นได้: ${sigErr.message}`, 'error');
             }
             const approvedDateOnly = formatThaiDateOnly(fee.approvedAt || quoteDate);
             draw(approvedDateOnly, L.viceHeadDate, 9.5);
@@ -1194,6 +1202,7 @@ async function generateServiceFeePdf(rec) {
 
         draw(`IV-${rec.jobCode}`, L.invoiceNo, 10.5);
 
+        // ส่วนที่ 3: ข้อมูลการชำระเงิน (เมื่อชำระเงินเรียบร้อย ขั้นที่ 6 ขึ้นไป)
         if (Number(rec.statusStep) >= 6 || rec.paymentVerifyStatus === 'VERIFIED') {
             const invDate = formatTransferDateForForm(rec.invoicedAt || fee.quoteDate || rec.createdAt);
             const transDate = formatTransferDateForForm(rec.paymentTransferDate || rec.invoicedAt || quoteDate);
@@ -1202,7 +1211,40 @@ async function generateServiceFeePdf(rec) {
             draw(transDate, L.s3TransferDate, 10);
         }
 
+        // ส่วนที่ 3 (ข้อ 7): ข้อมูลใบเสร็จรับเงินและลายเซ็นเจ้าหน้าที่ธุรการ/การเงิน
+        if (rec.receiptNumber || rec.receiptDate || Number(rec.statusStep) >= 9) {
+            const rcDateFormatted = formatTransferDateForForm(rec.receiptDate);
+            draw(rec.receiptNumber, L.s3ReceiptNo, 10);
+            draw(rcDateFormatted, L.s3ReceiptDate, 10);
+            draw(rcDateFormatted, L.s3FinanceDate, 9.5);
+
+            try {
+                if (!cachedFinanceSignBytes) {
+                    const finRes = await fetch(FINANCE_SIGN_URL);
+                    if (finRes.ok) cachedFinanceSignBytes = await finRes.arrayBuffer();
+                }
+                if (cachedFinanceSignBytes && L.s3FinanceSignImg) {
+                    const header = new Uint8Array(cachedFinanceSignBytes.slice(0, 4));
+                    const isPng = header[0] === 0x89 && header[1] === 0x50 && header[2] === 0x4E && header[3] === 0x47;
+                    const finImg = isPng
+                        ? await pdfDoc.embedPng(cachedFinanceSignBytes)
+                        : await pdfDoc.embedJpg(cachedFinanceSignBytes);
+
+                    page.drawImage(finImg, {
+                        x: L.s3FinanceSignImg.x,
+                        y: L.s3FinanceSignImg.y,
+                        width: 85,
+                        height: 30
+                    });
+                }
+            } catch (finErr) {
+                console.warn('Finance signature load skipped:', finErr);
+            }
+        }
+
         const pdfBytes = await pdfDoc.save();
+        if (returnBytesOnly) return pdfBytes;
+
         const blob = new Blob([pdfBytes], { type: 'application/pdf' });
         const url = URL.createObjectURL(blob);
         triggerFileDownload(url, `ServiceFee_${rec.jobCode}.pdf`);
@@ -1211,6 +1253,7 @@ async function generateServiceFeePdf(rec) {
 
     } catch (err) {
         console.error('Service Fee PDF error:', err);
+        if (returnBytesOnly) throw err;
         showToast(err.message || 'ไม่สามารถสร้างแบบฟอร์มแจ้งค่าบริการ PDF ได้', 'error');
     }
 }
@@ -1343,7 +1386,6 @@ async function generateInvoicePdf(rec, returnBytesOnly = false) {
         draw(rec.ccEmail, L.ccEmail, 9.5);
     }
 
-    // ตารางรายการทดสอบในใบแจ้งหนี้ (แยกคอลัมน์ จำนวน colQtyX และ หน่วย colUnitX)
     const startY = L.tableStartY ?? 454;
     const rowH = L.rowHeight ?? 35;
     const colOrderX = L.colOrderX ?? 96;
