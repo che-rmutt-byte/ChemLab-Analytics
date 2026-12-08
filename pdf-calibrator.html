@@ -52,10 +52,10 @@
         <!-- ฝั่งซ้าย: รายการพิกัดทั้งหมดของฟอร์มที่เลือก -->
         <aside class="w-[430px] bg-slate-800/80 border-r border-slate-700 flex flex-col shrink-0">
             <div class="p-3 border-b border-slate-700 bg-slate-800">
-                <input type="text" id="field-search" oninput="renderFieldsList()" placeholder="ค้นหาชื่อช่อง เช่น rate, receipt, invoice, finance..."
+                <input type="text" id="field-search" oninput="renderFieldsList()" placeholder="ค้นหาชื่อช่อง เช่น col, width, table, invoice..."
                     class="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white placeholder:text-slate-400 outline-none focus:border-teal-400">
                 <p class="text-[11px] text-slate-400 mt-1.5">
-                    * ระบบเติมข้อมูลจำลอง + ติ๊กถูก <code class="text-teal-300">/</code> ครบทุกช่องให้อัตโนมัติเพื่อเช็กตำแหน่งพร้อมกัน
+                    * ปรับตำแหน่งแยกอิสระทุกฟอร์ม + ปรับแกน X และความกว้างแต่ละคอลัมน์ในตารางได้ทันที
                 </p>
             </div>
             <div id="fields-container" class="flex-1 overflow-y-auto p-3 space-y-2">
@@ -130,7 +130,9 @@
             hazFlammable: 'อันตราย: สารไวไฟ',
             hazOdor: 'อันตราย: มีกลิ่น',
             hazOther: 'อันตราย: อื่นๆ',
-            p1TableStart: 'ตารางหน้า 1: ตำแหน่ง X, Y แถวแรก',
+            p1TableStart: 'ตารางหน้า 1: ตำแหน่ง X (ลำดับ), Y แถวแรก',
+            p1ColNameX: 'ตารางหน้า 1: คอลัมน์ชื่อตัวอย่าง (แกน X)',
+            p1ColStorageX: 'ตารางหน้า 1: คอลัมน์การเก็บตัวอย่าง (แกน X)',
             p1RowHeight: 'ตารางหน้า 1: ความสูงแต่ละแถว (เลขเดียว)',
             signNameP1: 'ชื่อในวงเล็บผู้ขอ (หน้า 1)',
             signDateP1: 'วันที่ลงนาม (หน้า 1)',
@@ -140,7 +142,9 @@
             p2Rate2: 'ติ๊ก อัตรา 2 (หน้า 2)',
             p2Rate3: 'ติ๊ก อัตรา 3 (หน้า 2)',
             p2Rate4: 'ติ๊ก อัตรา 4 (หน้า 2)',
-            p2TableStart: 'ตารางหน้า 2: ตำแหน่ง X, Y แถวแรก',
+            p2TableStart: 'ตารางหน้า 2: ตำแหน่ง X (ลำดับ), Y แถวแรก',
+            p2ColNameX: 'ตารางหน้า 2: คอลัมน์ชื่อตัวอย่าง (แกน X)',
+            p2ColStorageX: 'ตารางหน้า 2: คอลัมน์การเก็บตัวอย่าง (แกน X)',
             p2RowHeight: 'ตารางหน้า 2: ความสูงแต่ละแถว (เลขเดียว)',
             signNameP2: 'ชื่อในวงเล็บผู้ขอ (หน้า 2)',
             signDateP2: 'วันที่ลงนาม (หน้า 2)',
@@ -158,7 +162,9 @@
             staffDateP2: 'วันที่ผู้รับตัวอย่าง (หน้า 2)',
             language: 'แจ้งค่าบริการ: ภาษา (Language)',
             customerName: 'ชื่อ/หน่วยงานลูกค้า',
+            customerNameWidth: 'ความกว้างชื่อลูกค้า (ก่อนตัดบรรทัด)',
             address: 'ที่อยู่ลูกค้า',
+            addressWidth: 'ความกว้างที่อยู่ลูกค้า (ก่อนตัดบรรทัด)',
             taxId: 'เลขประจำตัวผู้เสียภาษี',
             s2Urgent: 'ส่วนที่ 2: อัตราเร่งด่วน',
             s2OutOfHours: 'ส่วนที่ 2: นอกเวลา',
@@ -168,8 +174,16 @@
             eqFtir: 'เครื่องมือ: FTIR',
             eqChns: 'เครื่องมือ: CHNS',
             eqBet: 'เครื่องมือ: BET (จุดปิดเครื่องหมายถูก)',
-            tableStart: 'ตารางรายการ: ตำแหน่ง X, Y แถวแรก',
-            rowHeight: 'ตารางรายการ: ความสูงแต่ละแถว (เลขเดียว)',
+            tableStartY: 'ตาราง: ตำแหน่ง Y แถวแรก (เลขเดียว)',
+            rowHeight: 'ตาราง: ความสูงแต่ละแถว (เลขเดียว)',
+            colOrderX: 'ตารางคอลัมน์ 1: ลำดับ (แกน X)',
+            colItemX: 'ตารางคอลัมน์ 2: รายการ (แกน X)',
+            colItemWidth: 'ตารางคอลัมน์ 2: ความกว้างรายการ (ตัดบรรทัด)',
+            colQtyX: 'ตารางคอลัมน์ 3: ปริมาณ/หน่วย (แกน X)',
+            colUnitPriceX: 'ตารางคอลัมน์ 4: ราคาต่อหน่วย (แกน X)',
+            colAmountX: 'ตารางคอลัมน์ 5: จำนวนเงิน (แกน X)',
+            colNoteX: 'ตารางคอลัมน์ 6: หมายเหตุ (แกน X)',
+            colNoteWidth: 'ตารางคอลัมน์ 6: ความกว้างหมายเหตุ (ตัดบรรทัด)',
             subtotal: 'รวมเงิน (บาท)',
             discount: 'ส่วนลด (บาท)',
             grandTotal: 'รวมค่าบริการทั้งหมด / รวมเงินสุทธิ (บาท)',
@@ -227,7 +241,7 @@
                             </div>
                             <div class="flex items-center gap-1 shrink-0">
                                 <button type="button" onclick="nudgeSingle('${key}', -1)" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-bold">-</button>
-                                <input type="number" step="0.5" value="${val}" onchange="updateSingle('${key}', this.value)"
+                                <input type="number" step="0.5" value="${val}" oninput="updateSingle('${key}', this.value)"
                                     class="w-16 text-center px-1.5 py-1 rounded bg-slate-800 border border-slate-600 text-xs text-white font-mono">
                                 <button type="button" onclick="nudgeSingle('${key}', 1)" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 text-xs font-bold">+</button>
                             </div>
@@ -266,13 +280,20 @@
         function updateXY(key, axis, newVal) {
             const num = parseFloat(newVal);
             if (!isNaN(num)) {
-                PDF_LAYOUTS[currentFormKey][key][axis] = num;
+                PDF_LAYOUTS[currentFormKey][key] = {
+                    ...PDF_LAYOUTS[currentFormKey][key],
+                    [axis]: num
+                };
                 scheduleRender();
             }
         }
 
         function nudgeXY(key, axis, delta) {
-            PDF_LAYOUTS[currentFormKey][key][axis] += delta;
+            const cur = PDF_LAYOUTS[currentFormKey][key];
+            PDF_LAYOUTS[currentFormKey][key] = {
+                ...cur,
+                [axis]: cur[axis] + delta
+            };
             renderFieldsList();
             scheduleRender();
         }
@@ -324,9 +345,9 @@
                         receipt: { name: 'โครงการวิจัยทดสอบ มทร.กรุงเทพ', address: 'เลขที่ 2 ถนนนางลิ้นจี่ แขวงทุ่งมหาเมฆ เขตสาทร กรุงเทพมหานคร', taxId: '0994000150091' },
                         serviceFee: {
                             items: [
-                                { name: 'วิเคราะห์พื้นผิว ขนาดรูพรุนและการกระจายตัวรูพรุน', qty: '15 ตัวอย่าง', unitPrice: 1200, amount: 18000 },
-                                { name: 'ค่าวิเคราะห์พื้นผิวเกิน 24 ชั่วโมง', qty: '57 ชั่วโมง', unitPrice: 50, amount: 2850 },
-                                { name: 'ค่าส่งเอกสารทางไปรษณีย์', qty: '1 ซอง', unitPrice: 50, amount: 50 }
+                                { name: 'วิเคราะห์พื้นผิว ขนาดรูพรุนและการกระจายตัวรูพรุน ใช้เวลาไม่เกิน 24 ชั่วโมง', qty: '15 ตัวอย่าง', unitPrice: 1200, amount: 18000 },
+                                { name: 'ค่าวิเคราะห์พื้นผิว ขนาดรูพรุนและการกระจายตัวรูพรุน ใช้เวลาเกิน 24 ชั่วโมง', qty: '57 ชั่วโมง', unitPrice: 50, amount: 2850 },
+                                { name: 'ค่าส่งเอกสารทางไปรษณีย์ น้ำหนักไม่เกิน 20 กรัม', qty: '1 ซอง', unitPrice: 50, amount: 50 }
                             ],
                             subtotal: 20900, discount: 0, grandTotal: 20900
                         }
@@ -464,11 +485,13 @@
                 const p1RowCount = inst === 'BET' ? 0 : 4;
                 if (p1RowCount > 0 && L.p1TableStart) {
                     const baseX1 = L.p1TableStart.x;
+                    const colNameX1 = L.p1ColNameX ?? (baseX1 + 23);
+                    const colStorageX1 = L.p1ColStorageX ?? (baseX1 + 198);
                     for (let i = 0; i < p1RowCount; i++) {
-                        const y = L.p1TableStart.y - (i * (L.p1RowHeight || 16.5));
+                        const y = L.p1TableStart.y - (i * (L.p1RowHeight || 18.5));
                         draw(page1, i + 1, { x: baseX1, y }, 9.5);
-                        draw(page1, `Sample-Test-0${i + 1}`, { x: baseX1 + 23, y }, 9.5);
-                        draw(page1, 'อุณหภูมิห้อง', { x: baseX1 + 198, y }, 8.5);
+                        draw(page1, `Sample-Test-0${i + 1}`, { x: colNameX1, y }, 9.5);
+                        draw(page1, 'อุณหภูมิห้อง', { x: colStorageX1, y }, 8.5);
                     }
                 }
 
@@ -486,13 +509,15 @@
                     draw(page2, 'นาย ภูษณะ  สมพันธ์', L.staffNameP2, 9.5);
                     draw(page2, '03/12/2026', L.staffDateP2, 9.5);
 
-                    const baseX2 = L.p2TableStart ? L.p2TableStart.x : 52;
-                    const startY2 = L.p2TableStart ? L.p2TableStart.y : 588;
+                    const baseX2 = L.p2TableStart ? L.p2TableStart.x : 27;
+                    const startY2 = L.p2TableStart ? L.p2TableStart.y : 572;
+                    const colNameX2 = L.p2ColNameX ?? (baseX2 + 23);
+                    const colStorageX2 = L.p2ColStorageX ?? (baseX2 + 198);
                     for (let i = 0; i < 20; i++) {
                         const y = startY2 - (i * L.p2RowHeight);
                         draw(page2, p1RowCount + i + 1, { x: baseX2, y }, 9.5);
-                        draw(page2, `Sample-Test-${String(p1RowCount + i + 1).padStart(2, '0')}`, { x: baseX2 + 23, y }, 9.5);
-                        draw(page2, 'อุณหภูมิห้อง', { x: baseX2 + 198, y }, 8.5);
+                        draw(page2, `Sample-Test-${String(p1RowCount + i + 1).padStart(2, '0')}`, { x: colNameX2, y }, 9.5);
+                        draw(page2, 'อุณหภูมิห้อง', { x: colStorageX2, y }, 8.5);
                     }
                 }
 
@@ -577,20 +602,27 @@
             mark(L.eqChns);
             mark(L.eqBet);
 
-            const bx = L.tableStart.x;
-            for (let i = 0; i < 3; i++) {
-                const y = L.tableStart.y - (i * L.rowHeight);
-                draw(i + 1, { x: bx, y }, 9.5);
-                draw(`วิเคราะห์พื้นผิวจำเพาะ รายการที่ ${i + 1}`, { x: bx + 35, y }, 9.5);
-                draw('2 ตัวอย่าง', { x: bx + 235, y }, 9.5);
-                draw('500.00', { x: bx + 298, y }, 9.5);
-                draw('1,000.00', { x: bx + 372, y }, 9.5);
-                draw('หมายเหตุ', { x: bx + 442, y }, 9);
-            }
+            const sampleRows = [
+                { name: 'วิเคราะห์พื้นผิว ขนาดรูพรุนและการกระจายตัวรูพรุน ใช้เวลาไม่เกิน 24 ชั่วโมง', qty: '2 ตัวอย่าง', unit: '500.00', amt: '1,000.00', note: 'ทดสอบรายการยาว' },
+                { name: 'วิเคราะห์พื้นผิวจำเพาะ ใช้เวลาเกิน 24 ชั่วโมง', qty: '5 ชั่วโมง', unit: '100.00', amt: '500.00', note: 'หมายเหตุ 2' },
+                { name: 'ค่าส่งเอกสารทางไปรษณีย์ น้ำหนักไม่เกิน 20 กรัม', qty: '1 ครั้ง', unit: '100.00', amt: '100.00', note: '-' }
+            ];
 
-            draw('3,000.00', L.subtotal, 10);
+            sampleRows.forEach((r, i) => {
+                const y = L.tableStartY - (i * L.rowHeight);
+                draw(i + 1, { x: L.colOrderX, y }, 9.5);
+                const itemLines = wrapTextByWidth(r.name, thaiFont, 13, L.colItemWidth).slice(0, 2);
+                itemLines.forEach((line, lIdx) => draw(line, { x: L.colItemX, y: y - (lIdx * 12) }, 9));
+                draw(r.qty, { x: L.colQtyX, y }, 9.5);
+                draw(r.unit, { x: L.colUnitPriceX, y }, 9.5);
+                draw(r.amt, { x: L.colAmountX, y }, 9.5);
+                const noteLines = wrapTextByWidth(r.note, thaiFont, 12.5, L.colNoteWidth).slice(0, 2);
+                noteLines.forEach((line, nIdx) => draw(line, { x: L.colNoteX, y: y - (nIdx * 11.5) }, 8.5));
+            });
+
+            draw('1,600.00', L.subtotal, 10);
             draw('0.00', L.discount, 10);
-            draw('3,000.00', L.grandTotal, 10.5);
+            draw('1,600.00', L.grandTotal, 10.5);
 
             draw('(นาย ภูษณะ  สมพันธ์)', L.testerName, 9.5);
             draw('03/12/2026', L.testerDate, 9.5);
