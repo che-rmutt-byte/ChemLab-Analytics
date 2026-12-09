@@ -573,13 +573,13 @@
                         <table id="pricing-table" class="w-full table-fixed text-left border-collapse">
                             <thead>
                                 <tr class="bg-navy-900 text-white font-heading text-[10px] sm:text-xs md:text-sm leading-tight">
-                                    <th class="py-2.5 sm:py-4 px-1 sm:px-3 text-center w-[10%] sm:w-16 md:w-20 border-r border-navy-800">ลำดับ</th>
-                                    <th class="py-2.5 sm:py-4 px-1.5 sm:px-4 w-[36%] sm:w-auto border-r border-navy-800">รายการวิเคราะห์</th>
-                                    <th class="py-2.5 sm:py-4 px-0.5 sm:px-3 text-center w-[10.5%] sm:w-20 md:w-24 border-r border-navy-800">อัตรา 1</th>
-                                    <th class="py-2.5 sm:py-4 px-0.5 sm:px-3 text-center w-[10.5%] sm:w-20 md:w-24 border-r border-navy-800">อัตรา 2</th>
-                                    <th class="py-2.5 sm:py-4 px-0.5 sm:px-3 text-center w-[10.5%] sm:w-20 md:w-24 border-r border-navy-800">อัตรา 3</th>
-                                    <th class="py-2.5 sm:py-4 px-0.5 sm:px-3 text-center w-[10.5%] sm:w-20 md:w-24 border-r border-navy-800">อัตรา 4</th>
-                                    <th class="py-2.5 sm:py-4 px-0.5 sm:px-3 text-center w-[12%] sm:w-20 md:w-24">หน่วย</th>
+                                    <th class="py-2.5 sm:py-4 px-0.5 sm:px-3 text-center w-[9%] sm:w-16 md:w-20 border-r border-navy-800 whitespace-nowrap">ลำดับ</th>
+                                    <th class="py-2.5 sm:py-4 px-1.5 sm:px-4 w-[33%] sm:w-auto border-r border-navy-800">รายการวิเคราะห์</th>
+                                    <th class="py-2.5 sm:py-4 px-0 sm:px-3 text-center w-[11.5%] sm:w-20 md:w-24 border-r border-navy-800 whitespace-nowrap">อัตรา 1</th>
+                                    <th class="py-2.5 sm:py-4 px-0 sm:px-3 text-center w-[11.5%] sm:w-20 md:w-24 border-r border-navy-800 whitespace-nowrap">อัตรา 2</th>
+                                    <th class="py-2.5 sm:py-4 px-0 sm:px-3 text-center w-[11.5%] sm:w-20 md:w-24 border-r border-navy-800 whitespace-nowrap">อัตรา 3</th>
+                                    <th class="py-2.5 sm:py-4 px-0 sm:px-3 text-center w-[11.5%] sm:w-20 md:w-24 border-r border-navy-800 whitespace-nowrap">อัตรา 4</th>
+                                    <th class="py-2.5 sm:py-4 px-0.5 sm:px-3 text-center w-[12%] sm:w-20 md:w-24 whitespace-nowrap">หน่วย</th>
                                     <th id="pricing-action-th" class="hidden py-2.5 sm:py-4 px-1 sm:px-2 text-center w-12 sm:w-14 border-l border-navy-800">ลบ</th>
                                 </tr>
                             </thead>
@@ -3430,7 +3430,7 @@
                         ` : ''}
 
                         <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-                            <div class="flex flex-wrap items-center gap-2.5">
+                            <div class="w-full sm:w-auto flex flex-wrap items-center gap-2.5">
                                 <button type="button" onclick="openDetailModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-heading text-xs sm:text-sm font-semibold transition-colors">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -3445,7 +3445,7 @@
                                     ดาวน์โหลดเอกสารใบคำขอ
                                 </button>
                                 ${(isWaitingPayment || hasSlip) ? `
-                                    <button type="button" onclick="openPaymentSlipModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl ${hasSlip ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300' : 'bg-rose-600 hover:bg-rose-700 text-white shadow-sm'} font-heading text-xs sm:text-sm font-semibold transition-colors">
+                                    <button type="button" onclick="openPaymentSlipModal('${escapeHtml(rec.jobCode)}')" class="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-4 py-2 rounded-xl ${hasSlip ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300' : 'bg-rose-600 hover:bg-rose-700 text-white shadow-sm'} font-heading text-xs sm:text-sm font-semibold transition-colors">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                                         </svg>
@@ -3453,22 +3453,24 @@
                                     </button>
                                 ` : ''}
                                 ${currentStep >= 5 ? `
-                                    <button type="button" onclick="generateTestFeeNoticePdf(requestsCache.find(r=>r.jobCode==='${escapeHtml(rec.jobCode)}'))" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 text-sky-700 border border-sky-300 font-heading text-xs font-semibold transition-colors">
-                                        ใบแจ้งค่าทดสอบ
-                                    </button>
-                                    <button type="button" onclick="generateInvoicePdf(requestsCache.find(r=>r.jobCode==='${escapeHtml(rec.jobCode)}'))" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 text-sky-700 border border-sky-300 font-heading text-xs font-semibold transition-colors">
-                                        ใบแจ้งหนี้
-                                    </button>
+                                    <div class="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-2.5">
+                                        <button type="button" onclick="generateTestFeeNoticePdf(requestsCache.find(r=>r.jobCode==='${escapeHtml(rec.jobCode)}'))" class="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 text-sky-700 border border-sky-300 font-heading text-xs font-semibold transition-colors">
+                                            ใบแจ้งค่าทดสอบ
+                                        </button>
+                                        <button type="button" onclick="generateInvoicePdf(requestsCache.find(r=>r.jobCode==='${escapeHtml(rec.jobCode)}'))" class="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 text-sky-700 border border-sky-300 font-heading text-xs font-semibold transition-colors">
+                                            ใบแจ้งหนี้
+                                        </button>
+                                    </div>
                                 ` : ''}
                                 ${hasResult ? `
-                                    <button type="button" onclick="downloadAnalysisResult('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-mint-600 hover:bg-mint-700 text-white font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                                    <button type="button" onclick="downloadAnalysisResult('${escapeHtml(rec.jobCode)}')" class="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-mint-600 hover:bg-mint-700 text-white font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                                         </svg>
                                         ดาวน์โหลดผลวิเคราะห์
                                     </button>
                                 ` : `
-                                    <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 text-slate-400 font-heading text-xs font-medium cursor-not-allowed">
+                                    <span class="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 text-slate-400 font-heading text-xs font-medium cursor-not-allowed">
                                         ยังรอผลวิเคราะห์จากเจ้าหน้าที่
                                     </span>
                                 `}
