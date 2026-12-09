@@ -567,23 +567,23 @@
                     </div>
                 </div>
 
-                <!-- ตารางอัตราค่าบริการแบบ Responsive -->
+                <!-- ตารางอัตราค่าบริการแบบ Responsive (พอดีขอบซ้าย-ขวาทุกขนาดหน้าจอมือถือ) -->
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse min-w-[780px]">
+                    <div class="w-full overflow-x-auto">
+                        <table id="pricing-table" class="w-full table-fixed text-left border-collapse">
                             <thead>
-                                <tr class="bg-navy-900 text-white font-heading text-xs sm:text-sm">
-                                    <th class="py-4 px-3 text-center w-20 border-r border-navy-800">ลำดับที่</th>
-                                    <th class="py-4 px-4 border-r border-navy-800">รายการวิเคราะห์</th>
-                                    <th class="py-4 px-3 text-center w-24 border-r border-navy-800">อัตราที่ 1</th>
-                                    <th class="py-4 px-3 text-center w-24 border-r border-navy-800">อัตราที่ 2</th>
-                                    <th class="py-4 px-3 text-center w-24 border-r border-navy-800">อัตราที่ 3</th>
-                                    <th class="py-4 px-3 text-center w-24 border-r border-navy-800">อัตราที่ 4</th>
-                                    <th class="py-4 px-3 text-center w-24">หน่วยนับ</th>
-                                    <th id="pricing-action-th" class="hidden py-4 px-2 text-center w-14 border-l border-navy-800">ลบ</th>
+                                <tr class="bg-navy-900 text-white font-heading text-[10px] sm:text-xs md:text-sm leading-tight">
+                                    <th class="py-2.5 sm:py-4 px-1 sm:px-3 text-center w-[10%] sm:w-16 md:w-20 border-r border-navy-800">ลำดับ</th>
+                                    <th class="py-2.5 sm:py-4 px-1.5 sm:px-4 w-[36%] sm:w-auto border-r border-navy-800">รายการวิเคราะห์</th>
+                                    <th class="py-2.5 sm:py-4 px-0.5 sm:px-3 text-center w-[10.5%] sm:w-20 md:w-24 border-r border-navy-800">อัตรา 1</th>
+                                    <th class="py-2.5 sm:py-4 px-0.5 sm:px-3 text-center w-[10.5%] sm:w-20 md:w-24 border-r border-navy-800">อัตรา 2</th>
+                                    <th class="py-2.5 sm:py-4 px-0.5 sm:px-3 text-center w-[10.5%] sm:w-20 md:w-24 border-r border-navy-800">อัตรา 3</th>
+                                    <th class="py-2.5 sm:py-4 px-0.5 sm:px-3 text-center w-[10.5%] sm:w-20 md:w-24 border-r border-navy-800">อัตรา 4</th>
+                                    <th class="py-2.5 sm:py-4 px-0.5 sm:px-3 text-center w-[12%] sm:w-20 md:w-24">หน่วย</th>
+                                    <th id="pricing-action-th" class="hidden py-2.5 sm:py-4 px-1 sm:px-2 text-center w-12 sm:w-14 border-l border-navy-800">ลบ</th>
                                 </tr>
                             </thead>
-                            <tbody id="pricing-tbody" class="divide-y divide-slate-200 text-sm">
+                            <tbody id="pricing-tbody" class="divide-y divide-slate-200 text-[10px] sm:text-xs md:text-sm">
                                 <!-- เติมข้อมูลผ่าน JavaScript -->
                             </tbody>
                         </table>
@@ -2125,17 +2125,28 @@
         }
 
         function renderPricingTable() {
+            const tableEl = document.getElementById('pricing-table');
             const tbody = document.getElementById('pricing-tbody');
             const actionTh = document.getElementById('pricing-action-th');
             actionTh.classList.toggle('hidden', !isPricingEditMode);
+
+            if (tableEl) {
+                if (isPricingEditMode) {
+                    tableEl.classList.remove('table-fixed');
+                    tableEl.classList.add('min-w-[780px]');
+                } else {
+                    tableEl.classList.add('table-fixed');
+                    tableEl.classList.remove('min-w-[780px]');
+                }
+            }
 
             let html = '';
 
             pricingData.forEach((cat, catIdx) => {
                 html += `
                     <tr class="bg-mint-50/80 font-heading">
-                        <td class="py-3 px-3 text-center font-bold text-navy-900 border-r border-slate-200">${cat.id}</td>
-                        <td colspan="${isPricingEditMode ? 6 : 6}" class="py-3 px-4 font-bold text-navy-900">
+                        <td class="py-2 sm:py-3 px-1 sm:px-3 text-center font-bold text-navy-900 border-r border-slate-200">${cat.id}</td>
+                        <td colspan="6" class="py-2 sm:py-3 px-1.5 sm:px-4 font-bold text-navy-900 break-words">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 ${isPricingEditMode ? `
                                     <input type="text" value="${escapeHtml(cat.title)}"
@@ -2216,18 +2227,18 @@
                         `;
                     } else {
                         html += `
-                            <tr class="hover:bg-slate-50/80 transition-colors">
-                                <td class="py-2.5 px-3 text-center text-slate-500 font-medium border-r border-slate-200">${escapeHtml(item.code)}</td>
-                                <td class="py-2.5 px-4 text-slate-700 border-r border-slate-200">${escapeHtml(item.name)}</td>
+                            <tr class="hover:bg-slate-50/80 transition-colors leading-snug">
+                                <td class="py-2 sm:py-2.5 px-0.5 sm:px-3 text-center text-slate-500 font-medium border-r border-slate-200 align-top sm:align-middle">${escapeHtml(item.code)}</td>
+                                <td class="py-2 sm:py-2.5 px-1.5 sm:px-4 text-slate-700 border-r border-slate-200 break-words">${escapeHtml(item.name)}</td>
                                 ${item.isFlatRate ? `
-                                    <td colspan="4" class="py-2.5 px-3 text-center font-semibold text-navy-900 bg-slate-50/50 border-r border-slate-200">${escapeHtml(item.r1)}</td>
+                                    <td colspan="4" class="py-2 sm:py-2.5 px-1 sm:px-3 text-center font-semibold text-navy-900 bg-slate-50/50 border-r border-slate-200">${escapeHtml(item.r1)}</td>
                                 ` : `
-                                    <td class="py-2.5 px-3 text-center font-medium text-slate-800 border-r border-slate-200">${escapeHtml(item.r1)}</td>
-                                    <td class="py-2.5 px-3 text-center font-medium text-slate-800 border-r border-slate-200">${escapeHtml(item.r2)}</td>
-                                    <td class="py-2.5 px-3 text-center font-medium text-slate-800 border-r border-slate-200">${escapeHtml(item.r3)}</td>
-                                    <td class="py-2.5 px-3 text-center font-medium text-slate-800 border-r border-slate-200">${escapeHtml(item.r4)}</td>
+                                    <td class="py-2 sm:py-2.5 px-0.5 sm:px-3 text-center font-medium text-slate-800 border-r border-slate-200">${escapeHtml(item.r1)}</td>
+                                    <td class="py-2 sm:py-2.5 px-0.5 sm:px-3 text-center font-medium text-slate-800 border-r border-slate-200">${escapeHtml(item.r2)}</td>
+                                    <td class="py-2 sm:py-2.5 px-0.5 sm:px-3 text-center font-medium text-slate-800 border-r border-slate-200">${escapeHtml(item.r3)}</td>
+                                    <td class="py-2 sm:py-2.5 px-0.5 sm:px-3 text-center font-medium text-slate-800 border-r border-slate-200">${escapeHtml(item.r4)}</td>
                                 `}
-                                <td class="py-2.5 px-3 text-center text-slate-600">${escapeHtml(item.unit)}</td>
+                                <td class="py-2 sm:py-2.5 px-0.5 sm:px-3 text-center text-slate-600 break-words">${escapeHtml(item.unit)}</td>
                             </tr>
                         `;
                     }
