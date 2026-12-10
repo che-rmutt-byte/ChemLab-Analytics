@@ -705,11 +705,11 @@
 
             <!-- กรณีที่เข้าสู่ระบบแล้ว -->
             <div id="history-auth-view" class="hidden space-y-6">
-                <!-- แถบควบคุมสำหรับ Admin (แท็บแบ่งตามเครื่องมือ + ช่องค้นหา) -->
-                <div id="admin-history-controls" class="hidden bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <!-- แถบควบคุมสำหรับ Admin (แท็บแบ่งตามเครื่องมือ / Invoice-Receipt + ช่องค้นหา) -->
+                <div id="admin-history-controls" class="hidden bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3.5">
                     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div class="flex flex-wrap gap-2" id="admin-instrument-tabs">
-                            <!-- เติมแท็บผ่าน JS -->
+                            <!-- เติมแท็บหลักผ่าน JS -->
                         </div>
                         <div class="relative w-full lg:w-72">
                             <input type="text" id="admin-search-input" oninput="renderHistorySection()" placeholder="ค้นหารหัสงาน, ชื่อผู้ขอ, อีเมล..."
@@ -717,6 +717,14 @@
                             <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                             </svg>
+                        </div>
+                    </div>
+
+                    <!-- แถบหัวข้อย่อยของโหมด Invoice/Receipt (แสดงเฉพาะตอนเลือกแท็บ Invoice/Receipt) -->
+                    <div id="admin-finance-subtabs-wrap" class="hidden pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-heading font-semibold text-indigo-800 mr-1">กรองหมวดการเงินตามเครื่องมือ:</span>
+                        <div class="flex flex-wrap gap-1.5" id="admin-finance-subtabs">
+                            <!-- เติมหัวข้อย่อย ทั้งหมด, BET, CHNS, FTIR, TGA ผ่าน JS -->
                         </div>
                     </div>
                 </div>
@@ -1967,6 +1975,7 @@
         let currentUser = null;
         let pendingInstrumentAfterAuth = null;
         let adminSelectedTab = 'ALL';
+        let adminFinanceSubTab = 'ALL';
         let requestsCache = [];
         let isLoadingRequests = false;
 
@@ -3194,6 +3203,14 @@
 
         function setAdminTab(tab) {
             adminSelectedTab = tab;
+            if (tab !== 'FINANCE') {
+                adminFinanceSubTab = 'ALL';
+            }
+            renderHistorySection();
+        }
+
+        function setFinanceSubTab(subTab) {
+            adminFinanceSubTab = subTab;
             renderHistorySection();
         }
 
@@ -3201,6 +3218,7 @@
             const guestView = document.getElementById('history-guest-view');
             const authView = document.getElementById('history-auth-view');
             const adminControls = document.getElementById('admin-history-controls');
+            const financeSubWrap = document.getElementById('admin-finance-subtabs-wrap');
             const container = document.getElementById('history-cards-container');
             const subtitle = document.getElementById('history-subtitle');
 
@@ -3215,10 +3233,13 @@
             authView.classList.remove('hidden');
 
             const isAdmin = currentUser.role === 'admin';
+            const isFinanceMode = isAdmin && adminSelectedTab === 'FINANCE';
             const allRequests = requestsCache;
 
             if (isAdmin) {
-                subtitle.textContent = `มุมมองผู้ดูแลระบบ (Admin) — จัดการรายการคำขอทดสอบทั้งหมด (${allRequests.length} รายการ) แยกตามชีตเครื่องมือ อัปเดตสถานะ 9 ขั้นตอน และอัปโหลดผลวิเคราะห์`;
+                subtitle.textContent = isFinanceMode
+                    ? `โหมด Invoice/Receipt สำหรับเจ้าหน้าที่การเงิน (${allRequests.length} รายการ) — จัดการใบแจ้งค่าทดสอบ ใบแจ้งหนี้ แบบฟอร์มแจ้งค่าบริการ การชำระเงิน และใบเสร็จรับเงิน`
+                    : `มุมมองผู้ดูแลระบบ (Admin) — จัดการรายการคำขอทดสอบทั้งหมด (${allRequests.length} รายการ) แยกตามชีตเครื่องมือ อัปเดตสถานะ 9 ขั้นตอน และอัปโหลดผลวิเคราะห์`;
                 adminControls.classList.remove('hidden');
 
                 const tabs = [
@@ -3226,22 +3247,58 @@
                     { key: 'BET', label: 'BET', count: allRequests.filter(r => r.instrument === 'BET').length },
                     { key: 'CHNS', label: 'CHNS', count: allRequests.filter(r => r.instrument === 'CHNS').length },
                     { key: 'FTIR', label: 'FTIR', count: allRequests.filter(r => r.instrument === 'FTIR').length },
-                    { key: 'TGA', label: 'TGA', count: allRequests.filter(r => r.instrument === 'TGA').length }
+                    { key: 'TGA', label: 'TGA', count: allRequests.filter(r => r.instrument === 'TGA').length },
+                    { key: 'FINANCE', label: 'Invoice/Receipt', count: allRequests.length, isFinance: true }
                 ];
 
                 document.getElementById('admin-instrument-tabs').innerHTML = tabs.map(t => {
                     const active = adminSelectedTab === t.key;
+                    const activeCls = t.isFinance
+                        ? 'bg-indigo-700 text-white shadow-sm ring-2 ring-indigo-300'
+                        : 'bg-navy-900 text-white shadow-sm';
+                    const inactiveCls = t.isFinance
+                        ? 'bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100'
+                        : 'bg-slate-100 text-slate-600 hover:bg-mint-50 hover:text-mint-700';
+                    const badgeCls = active
+                        ? (t.isFinance ? 'bg-amber-300 text-navy-950' : 'bg-mint-500 text-navy-950')
+                        : 'bg-white text-slate-700';
+
                     return `
                         <button type="button" onclick="setAdminTab('${t.key}')"
-                            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-heading text-sm font-medium transition-all ${active ? 'bg-navy-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-mint-50 hover:text-mint-700'}">
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-heading text-sm font-medium transition-all ${active ? activeCls : inactiveCls}">
                             <span>${t.label}</span>
-                            <span class="px-2 py-0.5 rounded-full text-xs font-bold ${active ? 'bg-mint-500 text-navy-950' : 'bg-white text-slate-700'}">${t.count}</span>
+                            <span class="px-2 py-0.5 rounded-full text-xs font-bold ${badgeCls}">${t.count}</span>
                         </button>
                     `;
                 }).join('');
+
+                if (isFinanceMode) {
+                    financeSubWrap.classList.remove('hidden');
+                    const subTabs = [
+                        { key: 'ALL', label: 'ทั้งหมด', count: allRequests.length },
+                        { key: 'BET', label: 'BET', count: allRequests.filter(r => r.instrument === 'BET').length },
+                        { key: 'CHNS', label: 'CHNS', count: allRequests.filter(r => r.instrument === 'CHNS').length },
+                        { key: 'FTIR', label: 'FTIR', count: allRequests.filter(r => r.instrument === 'FTIR').length },
+                        { key: 'TGA', label: 'TGA', count: allRequests.filter(r => r.instrument === 'TGA').length }
+                    ];
+
+                    document.getElementById('admin-finance-subtabs').innerHTML = subTabs.map(st => {
+                        const subActive = adminFinanceSubTab === st.key;
+                        return `
+                            <button type="button" onclick="setFinanceSubTab('${st.key}')"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-heading text-xs font-semibold transition-all ${subActive ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'}">
+                                <span>${st.label}</span>
+                                <span class="px-1.5 py-0.2 rounded-full text-[11px] ${subActive ? 'bg-white/20 text-white' : 'bg-white text-slate-700'}">${st.count}</span>
+                            </button>
+                        `;
+                    }).join('');
+                } else {
+                    financeSubWrap.classList.add('hidden');
+                }
             } else {
                 subtitle.textContent = `รายการคำขอทดสอบของ ${currentUser.name} (${currentUser.email}) — ติดตามสถานะทั้ง 9 ขั้นตอนและดาวน์โหลดเอกสารได้ตลอดเวลา`;
                 adminControls.classList.add('hidden');
+                if (financeSubWrap) financeSubWrap.classList.add('hidden');
             }
 
             if (isLoadingRequests) {
@@ -3256,18 +3313,22 @@
 
             let filtered = allRequests;
 
-            if (isAdmin && adminSelectedTab !== 'ALL') {
-                filtered = filtered.filter(r => r.instrument === adminSelectedTab);
-            }
-
             if (isAdmin) {
+                if (isFinanceMode && adminFinanceSubTab !== 'ALL') {
+                    filtered = filtered.filter(r => r.instrument === adminFinanceSubTab);
+                } else if (!isFinanceMode && adminSelectedTab !== 'ALL') {
+                    filtered = filtered.filter(r => r.instrument === adminSelectedTab);
+                }
+
                 const q = (document.getElementById('admin-search-input')?.value || '').trim().toLowerCase();
                 if (q) {
                     filtered = filtered.filter(r =>
                         String(r.jobCode).toLowerCase().includes(q) ||
                         String(r.fullName).toLowerCase().includes(q) ||
                         String(r.email).toLowerCase().includes(q) ||
-                        String(r.organization).toLowerCase().includes(q)
+                        String(r.organization).toLowerCase().includes(q) ||
+                        String(r.receipt?.name || '').toLowerCase().includes(q) ||
+                        String(r.receiptNumber || '').toLowerCase().includes(q)
                     );
                 }
             }
@@ -3285,16 +3346,17 @@
                 return;
             }
 
-            container.innerHTML = filtered.map(rec => renderJobCard(rec, isAdmin)).join('');
+            container.innerHTML = filtered.map(rec => renderJobCard(rec, isAdmin, isFinanceMode)).join('');
         }
 
-        function renderJobCard(rec, isAdmin) {
+        function renderJobCard(rec, isAdmin, isFinanceMode = false) {
             const currentStep = Number(rec.statusStep) || 1;
             const currentStepObj = JOB_STATUS_STEPS.find(s => s.step === currentStep) || JOB_STATUS_STEPS[0];
             const hasResult = Boolean((rec.resultFile && rec.resultFile.url) || (rec.resultNote && rec.resultNote.trim()));
             const isWaitingPayment = currentStep === 5;
             const hasSlip = Boolean(rec.paymentSlip && rec.paymentSlip.url);
             const hasReceiptFile = Boolean(rec.receiptFile && rec.receiptFile.url);
+            const grandTotalVal = rec.serviceFee ? Number(rec.serviceFee.grandTotal || 0) : 0;
 
             const instColors = {
                 BET: 'bg-amber-100 text-amber-800 border-amber-200',
@@ -3329,6 +3391,170 @@
 
             const progressPercent = Math.round(((currentStep - 1) / (JOB_STATUS_STEPS.length - 1)) * 100);
 
+            const infoGridHtml = isFinanceMode ? `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                    <div>
+                        <span class="block text-xs text-slate-400 font-heading">รายการทดสอบย่อย</span>
+                        <p class="font-medium text-navy-900 mt-0.5">${escapeHtml(rec.subTestItems.join(', '))}</p>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-slate-400 font-heading">ผู้ขอรับบริการ / ชื่อออกใบเสร็จ</span>
+                        <p class="font-medium text-navy-900 mt-0.5">${escapeHtml(rec.receipt?.name || rec.fullName)}</p>
+                        <p class="text-xs text-slate-500">${escapeHtml(rec.organization)}</p>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-slate-400 font-heading">เลขที่ใบแจ้งหนี้ / ยอดค่าบริการ</span>
+                        <p class="font-heading font-bold text-navy-900 mt-0.5">IV-${escapeHtml(rec.jobCode)}</p>
+                        <p class="text-xs font-semibold ${rec.serviceFee ? 'text-mint-700' : 'text-slate-400'}">
+                            ${rec.serviceFee ? `ยอดสุทธิ ${grandTotalVal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} บาท` : 'ยังไม่ได้แจ้งค่าบริการ'}
+                        </p>
+                    </div>
+                </div>
+            ` : `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                    <div>
+                        <span class="block text-xs text-slate-400 font-heading">รายการทดสอบย่อย</span>
+                        <p class="font-medium text-navy-900 mt-0.5">${escapeHtml(rec.subTestItems.join(', '))}</p>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-slate-400 font-heading">ผู้ขอรับบริการ / หน่วยงาน</span>
+                        <p class="font-medium text-navy-900 mt-0.5">${escapeHtml(rec.fullName)}</p>
+                        <p class="text-xs text-slate-500">${escapeHtml(rec.organization)}</p>
+                    </div>
+                    <div>
+                        <span class="block text-xs text-slate-400 font-heading">จำนวนตัวอย่างและลักษณะ</span>
+                        <p class="font-medium text-navy-900 mt-0.5">${rec.sampleCount} ตัวอย่าง (${escapeHtml(rec.sampleType)})</p>
+                        <p class="text-xs text-slate-500 truncate">${rec.samples.map(s => s.name).join(', ')}</p>
+                    </div>
+                </div>
+            `;
+
+            const financeOnlyButtonsHtml = `
+                <div class="w-full flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="generateTestFeeNoticePdf(requestsCache.find(r=>r.jobCode==='${escapeHtml(rec.jobCode)}'))" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 text-sky-700 border border-sky-300 font-heading text-xs sm:text-sm font-semibold transition-colors">
+                        ใบแจ้งค่าทดสอบ
+                    </button>
+                    <button type="button" onclick="generateInvoicePdf(requestsCache.find(r=>r.jobCode==='${escapeHtml(rec.jobCode)}'))" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 text-sky-700 border border-sky-300 font-heading text-xs sm:text-sm font-semibold transition-colors">
+                        ใบแจ้งหนี้
+                    </button>
+                    ${rec.serviceFee ? `
+                        <button type="button" onclick="downloadServiceFeeForm('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl ${rec.serviceFee.approvalStatus === 'APPROVED' ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-300'} font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            ดาวน์โหลดแบบฟอร์มแจ้งค่าบริการ ${rec.serviceFee.approvalStatus === 'APPROVED' ? '(อนุมัติแล้ว)' : rec.serviceFee.approvalStatus === 'REJECTED' ? '(ไม่อนุมัติ)' : '(รออนุมัติ)'}
+                        </button>
+                    ` : ''}
+                    ${hasSlip ? `
+                        <button type="button" onclick="openSlipReviewModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl ${rec.paymentVerifyStatus === 'PENDING_REVIEW' ? 'bg-rose-600 hover:bg-rose-700 text-white animate-pulse' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            ตรวจสอบการชำระเงิน
+                        </button>
+                    ` : `
+                        <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 text-slate-400 font-heading text-xs font-medium cursor-not-allowed">
+                            ยังไม่มีหลักฐานการชำระเงิน
+                        </span>
+                    `}
+                    <button type="button" onclick="openReceiptUploadModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl ${rec.receiptNumber ? 'bg-sky-700 hover:bg-sky-800' : 'bg-sky-600 hover:bg-sky-700'} text-white font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        ${rec.receiptNumber ? 'แก้ไข/อัปโหลดใบเสร็จรับเงิน' : 'อัปโหลดใบเสร็จรับเงิน'}
+                    </button>
+                </div>
+            `;
+
+            const standardActionBarHtml = `
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                    <div class="w-full sm:w-auto flex flex-wrap items-center gap-2.5">
+                        <button type="button" onclick="openDetailModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-heading text-xs sm:text-sm font-semibold transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                            ดูใบคำขอ
+                        </button>
+                        <button type="button" onclick="downloadRequestDocument('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-mint-50 text-mint-700 border border-mint-300 font-heading text-xs sm:text-sm font-semibold transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            ดาวน์โหลดเอกสารใบคำขอ
+                        </button>
+                        ${(isWaitingPayment || hasSlip) ? `
+                            <button type="button" onclick="openPaymentSlipModal('${escapeHtml(rec.jobCode)}')" class="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-4 py-2 rounded-xl ${hasSlip ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300' : 'bg-rose-600 hover:bg-rose-700 text-white shadow-sm'} font-heading text-xs sm:text-sm font-semibold transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                                </svg>
+                                ${hasSlip ? 'หลักฐานการชำระเงิน (ดู/เพิ่ม)' : 'แนบหลักฐานการชำระเงิน'}
+                            </button>
+                        ` : ''}
+                        ${currentStep >= 5 ? `
+                            <div class="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-2.5">
+                                <button type="button" onclick="generateTestFeeNoticePdf(requestsCache.find(r=>r.jobCode==='${escapeHtml(rec.jobCode)}'))" class="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 text-sky-700 border border-sky-300 font-heading text-xs font-semibold transition-colors">
+                                    ใบแจ้งค่าทดสอบ
+                                </button>
+                                <button type="button" onclick="generateInvoicePdf(requestsCache.find(r=>r.jobCode==='${escapeHtml(rec.jobCode)}'))" class="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 text-sky-700 border border-sky-300 font-heading text-xs font-semibold transition-colors">
+                                    ใบแจ้งหนี้
+                                </button>
+                            </div>
+                        ` : ''}
+                        ${hasResult ? `
+                            <button type="button" onclick="downloadAnalysisResult('${escapeHtml(rec.jobCode)}')" class="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-mint-600 hover:bg-mint-700 text-white font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                </svg>
+                                ดาวน์โหลดผลวิเคราะห์
+                            </button>
+                        ` : `
+                            <span class="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 text-slate-400 font-heading text-xs font-medium cursor-not-allowed">
+                                ยังรอผลวิเคราะห์จากเจ้าหน้าที่
+                            </span>
+                        `}
+                    </div>
+
+                    ${isAdmin ? `
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="openServiceFeeModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                                </svg>
+                                ${rec.serviceFee ? 'แก้ไขแจ้งค่าบริการ' : 'แจ้งค่าบริการ'}
+                            </button>
+                            ${rec.serviceFee ? `
+                                <button type="button" onclick="downloadServiceFeeForm('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl ${rec.serviceFee.approvalStatus === 'APPROVED' ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-300'} font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                    </svg>
+                                    ดาวน์โหลดแบบฟอร์มแจ้งค่าบริการ ${rec.serviceFee.approvalStatus === 'APPROVED' ? '(อนุมัติแล้ว)' : rec.serviceFee.approvalStatus === 'REJECTED' ? '(ไม่อนุมัติ)' : '(รออนุมัติ)'}
+                                </button>
+                            ` : ''}
+                            ${hasSlip ? `
+                                <button type="button" onclick="openSlipReviewModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl ${rec.paymentVerifyStatus === 'PENDING_REVIEW' ? 'bg-rose-600 hover:bg-rose-700 text-white animate-pulse' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    ตรวจสอบหลักฐานการชำระเงิน
+                                </button>
+                            ` : ''}
+                            <button type="button" onclick="openResultUploadModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                                </svg>
+                                ${hasResult ? 'แก้ไข/อัปโหลดผลวิเคราะห์ใหม่' : 'อัปโหลด/แนบผลวิเคราะห์'}
+                            </button>
+                            <button type="button" onclick="openReceiptUploadModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl ${rec.receiptNumber ? 'bg-sky-700 hover:bg-sky-800' : 'bg-sky-600 hover:bg-sky-700'} text-white font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                ${rec.receiptNumber ? 'แก้ไข/อัปโหลดใบเสร็จรับเงิน' : 'อัปโหลดใบเสร็จรับเงิน'}
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
             return `
                 <div class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-all overflow-hidden">
                     <div class="px-5 sm:px-6 py-4 bg-slate-50/80 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -3362,47 +3588,34 @@
                     </div>
 
                     <div class="p-5 sm:p-6 space-y-6">
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-                            <div>
-                                <span class="block text-xs text-slate-400 font-heading">รายการทดสอบย่อย</span>
-                                <p class="font-medium text-navy-900 mt-0.5">${escapeHtml(rec.subTestItems.join(', '))}</p>
-                            </div>
-                            <div>
-                                <span class="block text-xs text-slate-400 font-heading">ผู้ขอรับบริการ / หน่วยงาน</span>
-                                <p class="font-medium text-navy-900 mt-0.5">${escapeHtml(rec.fullName)}</p>
-                                <p class="text-xs text-slate-500">${escapeHtml(rec.organization)}</p>
-                            </div>
-                            <div>
-                                <span class="block text-xs text-slate-400 font-heading">จำนวนตัวอย่างและลักษณะ</span>
-                                <p class="font-medium text-navy-900 mt-0.5">${rec.sampleCount} ตัวอย่าง (${escapeHtml(rec.sampleType)})</p>
-                                <p class="text-xs text-slate-500 truncate">${rec.samples.map(s => s.name).join(', ')}</p>
-                            </div>
-                        </div>
+                        ${infoGridHtml}
 
-                        <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200/80 overflow-x-auto">
-                            <div class="min-w-[740px] relative pt-1">
-                                <div class="absolute top-4 sm:top-5 left-[5%] right-[5%] h-1 bg-slate-200 rounded-full">
-                                    <div class="h-full bg-mint-500 rounded-full transition-all duration-500" style="width: ${progressPercent}%"></div>
-                                </div>
-                                <div class="grid grid-cols-9 gap-1">
-                                    ${stepsHtml}
+                        ${!isFinanceMode ? `
+                            <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200/80 overflow-x-auto">
+                                <div class="min-w-[740px] relative pt-1">
+                                    <div class="absolute top-4 sm:top-5 left-[5%] right-[5%] h-1 bg-slate-200 rounded-full">
+                                        <div class="h-full bg-mint-500 rounded-full transition-all duration-500" style="width: ${progressPercent}%"></div>
+                                    </div>
+                                    <div class="grid grid-cols-9 gap-1">
+                                        ${stepsHtml}
+                                    </div>
                                 </div>
                             </div>
-                        </div>
 
-                        ${hasResult ? `
-                            <div class="p-4 rounded-2xl bg-mint-50/70 border border-mint-200 text-sm space-y-1.5">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="font-heading font-bold text-mint-800 flex items-center gap-1.5">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
-                                        ผลการวิเคราะห์จากห้องปฏิบัติการ
-                                    </span>
-                                    ${rec.resultFile && rec.resultFile.name ? `<span class="text-xs font-heading text-mint-700 bg-white px-2.5 py-0.5 rounded-full border border-mint-200">ไฟล์แนบ: ${escapeHtml(rec.resultFile.name)}</span>` : ''}
+                            ${hasResult ? `
+                                <div class="p-4 rounded-2xl bg-mint-50/70 border border-mint-200 text-sm space-y-1.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="font-heading font-bold text-mint-800 flex items-center gap-1.5">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            ผลการวิเคราะห์จากห้องปฏิบัติการ
+                                        </span>
+                                        ${rec.resultFile && rec.resultFile.name ? `<span class="text-xs font-heading text-mint-700 bg-white px-2.5 py-0.5 rounded-full border border-mint-200">ไฟล์แนบ: ${escapeHtml(rec.resultFile.name)}</span>` : ''}
+                                    </div>
+                                    ${rec.resultNote ? `<p class="text-slate-700 text-xs sm:text-sm whitespace-pre-line">${escapeHtml(rec.resultNote)}</p>` : ''}
                                 </div>
-                                ${rec.resultNote ? `<p class="text-slate-700 text-xs sm:text-sm whitespace-pre-line">${escapeHtml(rec.resultNote)}</p>` : ''}
-                            </div>
+                            ` : ''}
                         ` : ''}
 
                         ${(rec.receiptNumber || hasReceiptFile) ? `
@@ -3421,92 +3634,11 @@
                             </div>
                         ` : ''}
 
-                        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-                            <div class="w-full sm:w-auto flex flex-wrap items-center gap-2.5">
-                                <button type="button" onclick="openDetailModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-heading text-xs sm:text-sm font-semibold transition-colors">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                    </svg>
-                                    ดูใบคำขอ
-                                </button>
-                                <button type="button" onclick="downloadRequestDocument('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-mint-50 text-mint-700 border border-mint-300 font-heading text-xs sm:text-sm font-semibold transition-colors">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                    </svg>
-                                    ดาวน์โหลดเอกสารใบคำขอ
-                                </button>
-                                ${(isWaitingPayment || hasSlip) ? `
-                                    <button type="button" onclick="openPaymentSlipModal('${escapeHtml(rec.jobCode)}')" class="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-4 py-2 rounded-xl ${hasSlip ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300' : 'bg-rose-600 hover:bg-rose-700 text-white shadow-sm'} font-heading text-xs sm:text-sm font-semibold transition-colors">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                                        </svg>
-                                        ${hasSlip ? 'หลักฐานการชำระเงิน (ดู/เพิ่ม)' : 'แนบหลักฐานการชำระเงิน'}
-                                    </button>
-                                ` : ''}
-                                ${currentStep >= 5 ? `
-                                    <div class="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-2.5">
-                                        <button type="button" onclick="generateTestFeeNoticePdf(requestsCache.find(r=>r.jobCode==='${escapeHtml(rec.jobCode)}'))" class="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 text-sky-700 border border-sky-300 font-heading text-xs font-semibold transition-colors">
-                                            ใบแจ้งค่าทดสอบ
-                                        </button>
-                                        <button type="button" onclick="generateInvoicePdf(requestsCache.find(r=>r.jobCode==='${escapeHtml(rec.jobCode)}'))" class="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-sky-50 text-sky-700 border border-sky-300 font-heading text-xs font-semibold transition-colors">
-                                            ใบแจ้งหนี้
-                                        </button>
-                                    </div>
-                                ` : ''}
-                                ${hasResult ? `
-                                    <button type="button" onclick="downloadAnalysisResult('${escapeHtml(rec.jobCode)}')" class="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-mint-600 hover:bg-mint-700 text-white font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                                        </svg>
-                                        ดาวน์โหลดผลวิเคราะห์
-                                    </button>
-                                ` : `
-                                    <span class="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 text-slate-400 font-heading text-xs font-medium cursor-not-allowed">
-                                        ยังรอผลวิเคราะห์จากเจ้าหน้าที่
-                                    </span>
-                                `}
+                        ${isFinanceMode ? `
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                                ${financeOnlyButtonsHtml}
                             </div>
-
-                            ${isAdmin ? `
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <button type="button" onclick="openServiceFeeModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                                        </svg>
-                                        ${rec.serviceFee ? 'แก้ไขแจ้งค่าบริการ' : 'แจ้งค่าบริการ'}
-                                    </button>
-                                    ${rec.serviceFee ? `
-                                        <button type="button" onclick="downloadServiceFeeForm('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl ${rec.serviceFee.approvalStatus === 'APPROVED' ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-300'} font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                                            </svg>
-                                            ดาวน์โหลดแบบฟอร์มแจ้งค่าบริการ ${rec.serviceFee.approvalStatus === 'APPROVED' ? '(อนุมัติแล้ว)' : rec.serviceFee.approvalStatus === 'REJECTED' ? '(ไม่อนุมัติ)' : '(รออนุมัติ)'}
-                                        </button>
-                                    ` : ''}
-                                    ${hasSlip ? `
-                                        <button type="button" onclick="openSlipReviewModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl ${rec.paymentVerifyStatus === 'PENDING_REVIEW' ? 'bg-rose-600 hover:bg-rose-700 text-white animate-pulse' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                            </svg>
-                                            ตรวจสอบหลักฐานการชำระเงิน
-                                        </button>
-                                    ` : ''}
-                                    <button type="button" onclick="openResultUploadModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                                        </svg>
-                                        ${hasResult ? 'แก้ไข/อัปโหลดผลวิเคราะห์ใหม่' : 'อัปโหลด/แนบผลวิเคราะห์'}
-                                    </button>
-                                    <button type="button" onclick="openReceiptUploadModal('${escapeHtml(rec.jobCode)}')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl ${rec.receiptNumber ? 'bg-sky-700 hover:bg-sky-800' : 'bg-sky-600 hover:bg-sky-700'} text-white font-heading text-xs sm:text-sm font-semibold shadow-sm transition-colors">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                        </svg>
-                                        ${rec.receiptNumber ? 'แก้ไข/อัปโหลดใบเสร็จรับเงิน' : 'อัปโหลดใบเสร็จรับเงิน'}
-                                    </button>
-                                </div>
-                            ` : ''}
-                        </div>
+                        ` : standardActionBarHtml}
                     </div>
                 </div>
             `;
