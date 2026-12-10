@@ -5,7 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ChemLab Analytics | ศูนย์บริการวิเคราะห์ทดสอบทางเคมี CHNS, TGA, FTIR, BET</title>
     <link rel="icon" type="image/png" href="images/logo.png">
-    
+    <!-- [จุดที่ 1] วางใน <head> ต่อท้ายบรรทัด <link rel="icon" type="image/png" href="images/logo.png"> -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f1f33">
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <script>
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        OneSignalDeferred.push(async function (OneSignal) {
+            await OneSignal.init({
+                appId: "3c8c3efc-bc61-4cec-a2a9-d0540e3fd104",
+                notifyButton: { enable: true }
+            });
+        });
+    </script>
     <!-- โหลดฟอนต์ภาษาไทย Prompt (สำหรับหัวข้อ) และ Sarabun (สำหรับเนื้อหา) จาก Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2950,13 +2962,38 @@
             } catch (e) { currentUser = null; }
         }
 
+        // [จุดที่ 2] แทนที่ฟังก์ชัน setCurrentSession เดิมด้วยโค้ดนี้
+        function syncOneSignalAccount(email) {
+            const cleanEmail = String(email || '').trim().toLowerCase();
+            window.OneSignalDeferred = window.OneSignalDeferred || [];
+            window.OneSignalDeferred.push(async function (OneSignal) {
+                try {
+                    if (cleanEmail) {
+                        await OneSignal.login(cleanEmail);
+                        if (OneSignal.Notifications && OneSignal.Notifications.permission === false) {
+                            await OneSignal.Notifications.requestPermission();
+                        }
+                    } else {
+                        await OneSignal.logout();
+                    }
+                } catch (err) {
+                    console.warn('OneSignal sync warning:', err);
+                }
+            });
+        }
+
         function setCurrentSession(userObj) {
             currentUser = userObj;
             try {
                 if (userObj) {
                     localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(userObj));
+                    syncOneSignalAccount(userObj.email);
                 } else {
                     localStorage.removeItem(STORAGE_KEY_SESSION);
+                    syncOneSignalAccount('');
+                    if ('clearAppBadge' in navigator) {
+                        navigator.clearAppBadge().catch(() => {});
+                    }
                 }
             } catch (e) { console.error(e); }
             updateAuthUI();
@@ -3347,6 +3384,17 @@
             }
 
             container.innerHTML = filtered.map(rec => renderJobCard(rec, isAdmin, isFinanceMode)).join('');
+            
+            if ('setAppBadge' in navigator && currentUser) {
+                const badgeCount = isAdmin
+                    ? allRequests.filter(r => r.paymentVerifyStatus === 'PENDING_REVIEW' || Number(r.statusStep) === 1).length
+                    : allRequests.filter(r => Number(r.statusStep) === 5 || Number(r.statusStep) === 7).length;
+                if (badgeCount > 0) {
+                    navigator.setAppBadge(badgeCount).catch(() => {});
+                } else {
+                    navigator.clearAppBadge().catch(() => {});
+                }
+            }
         }
 
         function renderJobCard(rec, isAdmin, isFinanceMode = false) {
