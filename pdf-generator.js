@@ -1121,9 +1121,7 @@ async function generateServiceFeePdf(rec, returnBytesOnly = false) {
         mark(Boolean(fee.otherRateText), L.s2OtherChk);
         if (fee.otherRateText) draw(fee.otherRateText, L.s2OtherText, 9);
 
-        if (inst !== 'BET' && L.eqBet) {
-            page.drawRectangle({ x: L.eqBet.x - 1, y: L.eqBet.y - 1, width: 11, height: 11, color: white });
-        }
+        mark(inst === 'BET', L.eqBet);
         mark(inst === 'TGA', L.eqTga);
         mark(inst === 'FTIR', L.eqFtir);
         mark(inst === 'CHNS', L.eqChns);
