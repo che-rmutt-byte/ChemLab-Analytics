@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="th" class="scroll-smooth">
+<html lang="th">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Test List | สรุปรายการวิเคราะห์ทดสอบและการเงิน - ChemLab Analytics</title>
-    <link rel="icon" type="image/png" href="images/logo.png">
+    <title>Test list | ChemLab Analytics</title>
+    <link rel="icon" href="images/logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -18,117 +18,111 @@
                         heading: ['Prompt', 'sans-serif'],
                     },
                     colors: {
-                        navy: {
-                            800: '#162c46',
-                            900: '#0f1f33',
-                            950: '#091320',
-                        },
-                        mint: {
-                            50: '#f0fdfa',
-                            100: '#ccfbf1',
-                            400: '#2dd4bf',
-                            500: '#14b8a6',
-                            600: '#0d9488',
-                            700: '#0f766e',
-                        }
+                        navy: { 800: '#162c46', 900: '#0f1f33', 950: '#091320' },
+                        mint: { 50: '#f0fdfa', 100: '#ccfbf1', 400: '#2dd4bf', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e' }
                     }
                 }
             }
         }
     </script>
+    <style>
+        .tl-table { border-collapse: collapse; }
+        .tl-table th, .tl-table td { border: 1px solid #e2e8f0; padding: .5rem .6rem; vertical-align: middle; }
+        .tl-table thead th { border-color: #22395a; text-align: center; font-weight: 500; line-height: 1.25; }
+        .tl-table td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .tl-check { width: 1.05rem; height: 1.05rem; accent-color: #0d9488; cursor: pointer; }
+        .tl-check:disabled { cursor: wait; opacity: .5; }
+        .tl-scroll::-webkit-scrollbar { height: 10px; }
+        .tl-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    </style>
 </head>
-<body class="bg-slate-50 text-slate-700 font-sans antialiased selection:bg-mint-100 selection:text-navy-900 min-h-screen flex flex-col">
+<body class="bg-slate-50 font-sans text-slate-700 min-h-screen">
 
-    <!-- Toast Notification -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-    <!-- Header เหมือนหน้า index.html -->
+    <!-- ===== Navbar ===== -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
-        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-20 gap-4">
-                <a href="index.html" class="flex items-center gap-3 group shrink-0">
+                <a href="index.html#home" class="flex items-center gap-3 group shrink-0">
                     <img src="images/logo.png" alt="ChemLab Logo" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl object-contain bg-white p-0.5 shadow-sm group-hover:scale-105 transition-transform shrink-0">
                     <div class="whitespace-nowrap">
                         <span class="block font-heading font-bold text-lg sm:text-xl text-navy-900 leading-tight tracking-tight">ChemLab <span class="text-mint-600">Analytics</span></span>
                         <span class="block text-[11px] sm:text-xs text-slate-500 font-medium">ภาควิชาวิศวกรรมเคมีและวัสดุ มทร.ธัญบุรี</span>
                     </div>
                 </a>
-
-                <div class="flex items-center gap-3">
-                    <div id="user-badge-box" class="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-heading">
-                        <span class="w-2 h-2 rounded-full bg-mint-500"></span>
-                        <span id="user-name-label" class="font-bold text-navy-900"></span>
-                    </div>
-                    <a href="index.html#history-section"
-                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-mint-600 text-white font-heading font-semibold text-sm shadow-sm transition-all">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                        </svg>
-                        กลับ
-                    </a>
-                </div>
+                <a href="index.html#history-section"
+                   class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-navy-900 text-white font-heading text-sm font-medium hover:bg-navy-800 transition-all shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                    กลับ
+                </a>
             </div>
         </div>
     </header>
 
-    <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <!-- หัวข้อหน้า -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <main class="max-w-[1700px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Title -->
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
             <div>
-                <span class="inline-block px-3 py-1 rounded-full bg-mint-100 text-mint-700 font-heading text-xs font-semibold tracking-wide uppercase mb-2">
-                    Test List &amp; Financial Summary
-                </span>
-                <h1 class="font-heading text-2xl sm:text-3xl font-bold text-navy-900">
-                    Test list — รายการวิเคราะห์ทดสอบและสรุปการเงิน
-                </h1>
-                <p class="mt-1 text-slate-600 text-sm">
-                    บันทึกข้อมูลและคำนวณส่วนแบ่งค่าวิเคราะห์อัตโนมัติหลังจากเจ้าหน้าที่การเงินอัปโหลดใบเสร็จรับเงินเรียบร้อยแล้ว
-                </p>
+                <span class="inline-block px-3 py-1 rounded-full bg-mint-50 text-mint-700 text-xs font-semibold font-heading mb-2">Finance · Admin</span>
+                <h1 class="font-heading text-2xl sm:text-3xl font-bold text-navy-900">Test list <span class="text-mint-600">สรุปรายการวิเคราะห์ทดสอบ</span></h1>
+                <p class="text-sm text-slate-500 mt-1">ระบบบันทึกให้อัตโนมัติหลังเจ้าหน้าที่การเงินอัปโหลดใบเสร็จรับเงิน · ภายใน = อัตรา 1 · ภายนอก = อัตรา 2, 3, 4</p>
             </div>
-
-            <button type="button" onclick="loadTestListData(true)"
-                class="self-start md:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-navy-900 border border-slate-300 font-heading font-medium text-sm shadow-sm transition-all">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-                รีเฟรชข้อมูล
-            </button>
-        </div>
-
-        <!-- แถบเลือกหมวดหมู่: ทั้งหมด, BET, CHNS, FTIR, TGA -->
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div class="flex flex-wrap gap-2" id="category-tabs">
-                <!-- เติมแท็บผ่าน JS -->
-            </div>
-
-            <div class="relative w-full lg:w-72">
-                <input type="text" id="search-input" oninput="renderTestListTable()" placeholder="ค้นหาเลขที่คำขอ, ชื่อลูกค้า, รายการ..."
-                    class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 focus:border-mint-500 focus:ring-2 focus:ring-mint-500/20 outline-none text-sm text-slate-800">
-                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
+            <div id="tl-actions" class="flex flex-wrap gap-2">
+                <button type="button" onclick="loadEntries()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 font-heading text-sm hover:bg-mint-50 hover:text-mint-700 transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    รีเฟรช
+                </button>
+                <button type="button" id="btn-sync" onclick="syncEntries()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-mint-600 text-white font-heading text-sm hover:bg-mint-700 transition-all shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    ซิงค์ข้อมูลย้อนหลัง
+                </button>
             </div>
         </div>
 
-        <!-- พื้นที่แสดงผล -->
-        <div id="content-area"></div>
+        <!-- Access denied -->
+        <div id="tl-denied" class="hidden bg-white rounded-2xl border border-rose-200 p-10 text-center">
+            <h2 class="font-heading text-xl font-semibold text-navy-900 mb-2">เฉพาะผู้ดูแลระบบเท่านั้น</h2>
+            <p class="text-slate-500 mb-5">กรุณาเข้าสู่ระบบด้วยบัญชี Admin ที่หน้าหลักก่อนใช้งาน</p>
+            <a href="index.html" class="inline-flex px-5 py-2 rounded-xl bg-navy-900 text-white font-heading text-sm hover:bg-navy-800">ไปหน้าหลัก</a>
+        </div>
+
+        <!-- App -->
+        <div id="tl-app" class="hidden">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-6">
+                <div id="tl-tabs" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div id="tl-content"></div>
+        </div>
     </main>
+
+    <!-- Toast -->
+    <div id="tl-toast" class="fixed bottom-6 right-6 z-50 hidden px-4 py-3 rounded-xl shadow-lg font-heading text-sm"></div>
 
     <script>
         const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxyicxUQrX8xkJEzetxY5UAxwJ0ZDNeuvc19ScWI2-dvG-zAllCPPOEK_2R2406fJHzkA/exec';
         const STORAGE_KEY_SESSION = 'chemlab_session_live_v1';
-
-        const INSTRUMENT_ADMIN_NAMES = {
-            BET: 'นายภูษณะ สมพันธ์',
-            CHNS: 'นางสาวละอองทิพย์ ยุวรรณศรี',
-            FTIR: 'นางสาวปวีณา พลัดพราก',
-            TGA: 'นางสาวนภาพร รัศมีเฟื่องฟู'
-        };
+        const TAB_STORAGE_KEY = 'chemlab_testlist_tab';
+        const INSTRUMENTS = ['BET', 'CHNS', 'FTIR', 'TGA'];
+        const STATUS_FIELDS = [
+            ['transferred', 'โอนเงินแล้ว'],
+            ['receiptReceived', 'รับใบเสร็จแล้ว'],
+            ['waitingFaculty', 'รอเงินเข้าคณะ'],
+            ['disbursement', 'ทำเรื่องเบิกเงิน']
+        ];
+        const TICK = '<span class="inline-flex w-5 h-5 items-center justify-center rounded-full bg-mint-500 text-white text-[11px] font-bold">✓</span>';
 
         let currentUser = null;
+        let entries = [];
         let selectedTab = 'ALL';
-        let testListItems = [];
         let isLoading = false;
+        let loadError = '';
+
+        // ---------- Helpers ----------
+        function loadCurrentSession() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_SESSION);
+                currentUser = raw ? JSON.parse(raw) : null;
+            } catch (e) { currentUser = null; }
+        }
 
         async function callGasApi(action, payload = {}) {
             const response = await fetch(GAS_WEBAPP_URL, {
@@ -136,354 +130,357 @@
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify({ action, ...payload })
             });
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            if (!response.ok) throw new Error(`ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ (HTTP ${response.status})`);
             const data = await response.json();
-            if (!data.success) throw new Error(data.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อ');
+            if (!data.success) throw new Error(data.message || 'เกิดข้อผิดพลาดในการดำเนินการกับ Google Sheets');
             return data;
         }
 
-        function loadSession() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY_SESSION);
-                currentUser = raw ? JSON.parse(raw) : null;
-            } catch (e) {
-                currentUser = null;
-            }
-            if (currentUser) {
-                document.getElementById('user-badge-box').classList.remove('hidden');
-                document.getElementById('user-name-label').textContent = `${currentUser.name} (${currentUser.role === 'admin' ? 'แอดมิน' : 'ผู้ใช้งาน'})`;
-            }
+        function esc(s) {
+            return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
-        async function loadTestListData(notify = false) {
-            if (!currentUser || currentUser.role !== 'admin') {
-                renderTestListTable();
-                return;
-            }
-            isLoading = true;
-            renderTestListTable();
+        function fmt(n) {
+            return (Number(n) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function parseDate(str) {
+            const s = String(str || '').trim();
+            let m, d, mo, y;
+            if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))) { d = +m[1]; mo = +m[2]; y = +m[3]; }
+            else if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+            else return null;
+            if (y > 2400) y -= 543;
+            return new Date(y, mo - 1, d);
+        }
+
+        function displayDate(str) {
+            const d = parseDate(str);
+            if (!d) return esc(str) || '-';
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            return `${dd}/${mm}/${d.getFullYear() + 543}`;
+        }
+
+        let toastTimer = null;
+        function showToast(msg, isError = false) {
+            const el = document.getElementById('tl-toast');
+            el.textContent = msg;
+            el.className = `fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl shadow-lg font-heading text-sm ${isError ? 'bg-rose-600 text-white' : 'bg-navy-900 text-white'}`;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2500);
+        }
+
+        // ---------- Data ----------
+        function getRows(inst) {
+            return entries
+                .filter(e => e.instrument === inst)
+                .sort((a, b) => ((parseDate(a.receiptDate) || 0) - (parseDate(b.receiptDate) || 0)) || a.jobCode.localeCompare(b.jobCode));
+        }
+
+        function sumRows(rows) {
+            const s = {
+                count: rows.length, ext: 0, int: 0,
+                income: 0, universityFee: 0, facultyFee: 0, deptIncome: 0, netRemaining: 0,
+                analystExt: 0, analystInt: 0, adminExt: 0, adminInt: 0, advisorExt: 0, advisorInt: 0
+            };
+            STATUS_FIELDS.forEach(([k]) => s[k] = 0);
+            rows.forEach(r => {
+                const isInt = r.customerType === 'INTERNAL';
+                isInt ? s.int++ : s.ext++;
+                ['income', 'universityFee', 'facultyFee', 'deptIncome', 'netRemaining'].forEach(k => s[k] += Number(r[k]) || 0);
+                if (isInt) {
+                    s.analystInt += Number(r.analystShare) || 0;
+                    s.adminInt += Number(r.adminShare) || 0;
+                    s.advisorInt += Number(r.advisorShare) || 0;
+                } else {
+                    s.analystExt += Number(r.analystShare) || 0;
+                    s.adminExt += Number(r.adminShare) || 0;
+                    s.advisorExt += Number(r.advisorShare) || 0;
+                }
+                STATUS_FIELDS.forEach(([k]) => { if (r[k]) s[k]++; });
+            });
+            return s;
+        }
+
+        async function loadEntries() {
+            isLoading = true; loadError = ''; render();
             try {
-                const res = await callGasApi('getTestList', { adminEmail: currentUser.email });
-                testListItems = Array.isArray(res.items) ? res.items : [];
-                if (notify) showToast('อัปเดตข้อมูลล่าสุดเรียบร้อยแล้ว', 'success');
+                const data = await callGasApi('getTestList', { adminEmail: currentUser.email });
+                entries = data.entries || [];
             } catch (err) {
-                showToast(err.message || 'ไม่สามารถโหลดข้อมูลได้', 'error');
+                loadError = err.message;
             } finally {
-                isLoading = false;
-                renderTestListTable();
+                isLoading = false; render();
             }
         }
 
+        async function syncEntries() {
+            if (!confirm('ดึงงานที่อัปโหลดใบเสร็จแล้วทั้งหมดเข้ามาใน Test list?\n(ช่องติ๊กและหมายเหตุเดิมจะไม่ถูกลบ)')) return;
+            const btn = document.getElementById('btn-sync');
+            btn.disabled = true; btn.classList.add('opacity-60');
+            try {
+                const data = await callGasApi('syncTestList', { adminEmail: currentUser.email });
+                showToast(`ซิงค์ข้อมูลแล้ว ${data.synced} รายการ`);
+                await loadEntries();
+            } catch (err) {
+                showToast(err.message, true);
+            } finally {
+                btn.disabled = false; btn.classList.remove('opacity-60');
+            }
+        }
+
+        async function toggleStatus(jobCode, field, el) {
+            const value = el.checked;
+            el.disabled = true;
+            try {
+                await callGasApi('updateTestListEntry', { adminEmail: currentUser.email, jobCode, field, value });
+                const e = entries.find(x => x.jobCode === jobCode);
+                if (e) e[field] = value;
+                updateFooter();
+                showToast('บันทึกแล้ว');
+            } catch (err) {
+                el.checked = !value;
+                showToast(err.message, true);
+            } finally {
+                el.disabled = false;
+            }
+        }
+
+        async function saveNote(jobCode, el) {
+            const value = el.value.trim();
+            el.disabled = true;
+            try {
+                await callGasApi('updateTestListEntry', { adminEmail: currentUser.email, jobCode, field: 'note', value });
+                const e = entries.find(x => x.jobCode === jobCode);
+                if (e) e.note = value;
+                showToast('บันทึกหมายเหตุแล้ว');
+            } catch (err) {
+                showToast(err.message, true);
+            } finally {
+                el.disabled = false;
+            }
+        }
+
+        // ---------- Render ----------
         function setTab(tab) {
             selectedTab = tab;
-            renderTestListTable();
+            localStorage.setItem(TAB_STORAGE_KEY, tab);
+            render();
         }
 
-        function fmtMoney(num) {
-            const val = Number(num) || 0;
-            return val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        }
+        function render() { renderTabs(); renderContent(); }
 
-        function renderTestListTable() {
-            const tabsEl = document.getElementById('category-tabs');
-            const contentEl = document.getElementById('content-area');
-
+        function renderTabs() {
             const tabs = [
-                { key: 'ALL', label: 'ทั้งหมด' },
-                { key: 'BET', label: 'BET', count: testListItems.filter(i => i.instrument === 'BET').length },
-                { key: 'CHNS', label: 'CHNS', count: testListItems.filter(i => i.instrument === 'CHNS').length },
-                { key: 'FTIR', label: 'FTIR', count: testListItems.filter(i => i.instrument === 'FTIR').length },
-                { key: 'TGA', label: 'TGA', count: testListItems.filter(i => i.instrument === 'TGA').length }
+                { key: 'ALL', label: 'ทั้งหมด', count: entries.length },
+                ...INSTRUMENTS.map(k => ({ key: k, label: k, count: entries.filter(e => e.instrument === k).length }))
             ];
-
-            tabsEl.innerHTML = tabs.map(t => {
+            document.getElementById('tl-tabs').innerHTML = tabs.map(t => {
                 const active = selectedTab === t.key;
-                const activeCls = 'bg-navy-900 text-white shadow-sm';
-                const inactiveCls = 'bg-slate-100 text-slate-600 hover:bg-mint-50 hover:text-mint-700';
-                const badgeCls = active ? 'bg-mint-500 text-navy-950' : 'bg-white text-slate-700';
-
                 return `
                     <button type="button" onclick="setTab('${t.key}')"
-                        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-heading text-sm font-medium transition-all ${active ? activeCls : inactiveCls}">
+                        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-heading text-sm font-medium transition-all ${active ? 'bg-navy-900 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-mint-50 hover:text-mint-700'}">
                         <span>${t.label}</span>
-                        ${typeof t.count === 'number' ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold ${badgeCls}">${t.count}</span>` : ''}
-                    </button>
-                `;
+                        <span class="px-2 py-0.5 rounded-full text-xs font-bold ${active ? 'bg-mint-500 text-navy-950' : 'bg-white text-slate-700'}">${t.count}</span>
+                    </button>`;
             }).join('');
+        }
 
-            // ตรวจสอบสิทธิ์แอดมิน
-            if (!currentUser || currentUser.role !== 'admin') {
-                contentEl.innerHTML = `
-                    <div class="bg-white rounded-3xl border border-slate-200 p-12 text-center shadow-sm space-y-4">
-                        <p class="font-heading text-xl font-bold text-navy-900">กรุณาเข้าสู่ระบบด้วยบัญชีผู้ดูแลระบบ / เจ้าหน้าที่การเงิน</p>
-                        <p class="text-sm text-slate-500">หน้า Test list สงวนสิทธิ์เฉพาะผู้ดูแลระบบที่เข้าสู่ระบบจากหน้าหลักแล้วเท่านั้น</p>
-                        <a href="index.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-mint-600 hover:bg-mint-700 text-white font-heading font-semibold text-sm">
-                            กลับไปเข้าสู่ระบบที่หน้าหลัก
-                        </a>
-                    </div>
-                `;
-                return;
-            }
-
+        function renderContent() {
+            const el = document.getElementById('tl-content');
             if (isLoading) {
-                contentEl.innerHTML = `
-                    <div class="bg-white rounded-3xl border border-slate-200 p-14 text-center shadow-sm">
-                        <div class="w-10 h-10 border-4 border-mint-200 border-t-mint-600 rounded-full animate-spin mx-auto mb-3"></div>
-                        <p class="font-heading font-semibold text-navy-900">กำลังโหลดข้อมูล Test list...</p>
-                    </div>
-                `;
+                el.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+                        <div class="w-10 h-10 mx-auto mb-3 border-4 border-mint-100 border-t-mint-600 rounded-full animate-spin"></div>
+                        <p class="font-heading text-slate-500">กำลังโหลดข้อมูล...</p>
+                    </div>`;
                 return;
             }
-
-            // หมวด "ทั้งหมด" ปล่อยโล่งไว้ตามที่ระบุ
+            if (loadError) {
+                el.innerHTML = `
+                    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-6 text-rose-700">
+                        <p class="font-heading font-semibold mb-1">โหลดข้อมูลไม่สำเร็จ</p>
+                        <p class="text-sm">${esc(loadError)}</p>
+                    </div>`;
+                return;
+            }
             if (selectedTab === 'ALL') {
-                contentEl.innerHTML = `
-                    <div class="bg-white rounded-3xl border border-dashed border-slate-300 p-16 text-center text-slate-400">
-                        <p class="font-heading text-base font-medium">หมวด "ทั้งหมด" (ยังไม่มีรายการแสดงผล)</p>
-                        <p class="text-xs mt-1">กรุณาเลือกหมวด BET, CHNS, FTIR หรือ TGA ด้านบนเพื่อดูตารางสรุปรายการและยอดการเงิน</p>
-                    </div>
-                `;
+                el.innerHTML = `
+                    <div class="bg-white rounded-2xl border-2 border-dashed border-slate-200 p-14 text-center">
+                        <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-mint-50 text-mint-600 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2a4 4 0 014-4h4M3 7h18M3 12h6m-6 5h6"/></svg>
+                        </div>
+                        <h3 class="font-heading text-lg font-semibold text-navy-900 mb-1">หมวด "ทั้งหมด"</h3>
+                        <p class="text-slate-500 text-sm">ส่วนนี้อยู่ระหว่างพัฒนา กรุณาเลือก BET, CHNS, FTIR หรือ TGA เพื่อดูตารางสรุป</p>
+                    </div>`;
                 return;
             }
 
-            // กรองข้อมูลตามเครื่องมือและคำค้นหา
-            const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
-            let rows = testListItems.filter(item => item.instrument === selectedTab);
-            if (q) {
-                rows = rows.filter(item =>
-                    item.jobCode.toLowerCase().includes(q) ||
-                    item.customerName.toLowerCase().includes(q) ||
-                    item.subTestItems.toLowerCase().includes(q) ||
-                    item.note.toLowerCase().includes(q)
-                );
-            }
-
-            // คำนวณยอดรวมแต่ละคอลัมน์
-            const totals = rows.reduce((acc, r) => {
-                acc.income += r.income;
-                acc.univExp5 += r.univExp5;
-                acc.facExp5 += r.facExp5;
-                acc.deptIncome += r.deptIncome;
-                acc.analystExt10 += r.analystExt10;
-                acc.analystInt15 += r.analystInt15;
-                acc.adminExt3 += r.adminExt3;
-                acc.adminInt5 += r.adminInt5;
-                acc.supExt3 += r.supExt3;
-                acc.supInt5 += r.supInt5;
-                acc.netDeptRemain += r.netDeptRemain;
-                return acc;
-            }, {
-                income: 0, univExp5: 0, facExp5: 0, deptIncome: 0,
-                analystExt10: 0, analystInt15: 0, adminExt3: 0, adminInt5: 0,
-                supExt3: 0, supInt5: 0, netDeptRemain: 0
-            });
-
-            // ยอดสรุปรวมภายนอก + ภายใน ของแต่ละตำแหน่ง
-            const sumAnalystTotal = totals.analystExt10 + totals.analystInt15;
-            const sumAdminTotal = totals.adminExt3 + totals.adminInt5;
-            const sumSupTotal = totals.supExt3 + totals.supInt5;
-            const instrumentAdminName = INSTRUMENT_ADMIN_NAMES[selectedTab] || selectedTab;
-
-            const bodyRowsHtml = rows.length === 0
-                ? `<tr><td colspan="22" class="py-10 text-center text-slate-400 font-heading">ยังไม่มีรายการที่ออกใบเสร็จรับเงินสำหรับเครื่อง ${selectedTab}</td></tr>`
-                : rows.map(r => `
-                    <tr class="hover:bg-slate-50/90 transition-colors border-b border-slate-200 text-xs">
-                        <td class="py-2.5 px-2.5 text-center whitespace-nowrap border-r border-slate-200 font-medium">${escapeHtml(r.recordDate)}</td>
-                        <td class="py-2.5 px-2.5 text-center whitespace-nowrap border-r border-slate-200 font-heading font-bold text-navy-900">${escapeHtml(r.jobCode)}</td>
-                        <td class="py-2.5 px-3 border-r border-slate-200 min-w-[180px]">${escapeHtml(r.subTestItems)}</td>
-                        <td class="py-2.5 px-3 border-r border-slate-200 min-w-[160px] font-medium text-navy-900">${escapeHtml(r.customerName)}</td>
-                        <td class="py-2.5 px-2 text-center border-r border-slate-200 font-bold text-emerald-600 text-sm">${r.isExternal ? '✓' : ''}</td>
-                        <td class="py-2.5 px-2 text-center border-r border-slate-200 font-bold text-sky-600 text-sm">${r.isInternal ? '✓' : ''}</td>
-                        <td class="py-2.5 px-2.5 text-right font-mono font-semibold text-navy-900 border-r border-slate-200 whitespace-nowrap">${fmtMoney(r.income)}</td>
-                        <td class="py-2.5 px-2.5 text-right font-mono text-rose-700 border-r border-slate-200 whitespace-nowrap">${fmtMoney(r.univExp5)}</td>
-                        <td class="py-2.5 px-2.5 text-right font-mono text-rose-700 border-r border-slate-200 whitespace-nowrap">${fmtMoney(r.facExp5)}</td>
-                        <td class="py-2.5 px-2.5 text-right font-mono font-semibold text-mint-700 bg-mint-50/40 border-r border-slate-200 whitespace-nowrap">${fmtMoney(r.deptIncome)}</td>
-                        <td class="py-2.5 px-2.5 text-right font-mono border-r border-slate-200 whitespace-nowrap">${r.analystExt10 > 0 ? fmtMoney(r.analystExt10) : '-'}</td>
-                        <td class="py-2.5 px-2.5 text-right font-mono border-r border-slate-200 whitespace-nowrap">${r.analystInt15 > 0 ? fmtMoney(r.analystInt15) : '-'}</td>
-                        <td class="py-2.5 px-2.5 text-right font-mono border-r border-slate-200 whitespace-nowrap">${r.adminExt3 > 0 ? fmtMoney(r.adminExt3) : '-'}</td>
-                        <td class="py-2.5 px-2.5 text-right font-mono border-r border-slate-200 whitespace-nowrap">${r.adminInt5 > 0 ? fmtMoney(r.adminInt5) : '-'}</td>
-                        <td class="py-2.5 px-2.5 text-right font-mono border-r border-slate-200 whitespace-nowrap">${r.supExt3 > 0 ? fmtMoney(r.supExt3) : '-'}</td>
-                        <td class="py-2.5 px-2.5 text-right font-mono border-r border-slate-200 whitespace-nowrap">${r.supInt5 > 0 ? fmtMoney(r.supInt5) : '-'}</td>
-                        <td class="py-2.5 px-2.5 text-right font-mono font-bold text-navy-900 bg-amber-50/40 border-r border-slate-200 whitespace-nowrap">${fmtMoney(r.netDeptRemain)}</td>
-                        <td class="py-2.5 px-2 text-center border-r border-slate-200">
-                            <input type="checkbox" ${r.transferred ? 'checked' : ''} onchange="saveRowStatus('${escapeHtml(r.jobCode)}', 'transferred', this.checked)"
-                                class="w-4 h-4 rounded accent-teal-600 cursor-pointer">
-                        </td>
-                        <td class="py-2.5 px-2 text-center border-r border-slate-200">
-                            <input type="checkbox" ${r.receiptReceived ? 'checked' : ''} onchange="saveRowStatus('${escapeHtml(r.jobCode)}', 'receiptReceived', this.checked)"
-                                class="w-4 h-4 rounded accent-teal-600 cursor-pointer">
-                        </td>
-                        <td class="py-2.5 px-2 text-center border-r border-slate-200">
-                            <input type="checkbox" ${r.waitFacultyMoney ? 'checked' : ''} onchange="saveRowStatus('${escapeHtml(r.jobCode)}', 'waitFacultyMoney', this.checked)"
-                                class="w-4 h-4 rounded accent-teal-600 cursor-pointer">
-                        </td>
-                        <td class="py-2.5 px-2 text-center border-r border-slate-200">
-                            <input type="checkbox" ${r.withdrawProcessed ? 'checked' : ''} onchange="saveRowStatus('${escapeHtml(r.jobCode)}', 'withdrawProcessed', this.checked)"
-                                class="w-4 h-4 rounded accent-teal-600 cursor-pointer">
-                        </td>
-                        <td class="py-2 px-2 min-w-[180px]">
-                            <input type="text" value="${escapeHtml(r.note)}" placeholder="กรอกหมายเหตุ..."
-                                onblur="saveRowNote('${escapeHtml(r.jobCode)}', this.value)"
-                                onkeydown="if(event.key==='Enter'){ this.blur(); }"
-                                class="w-full px-2.5 py-1 rounded-lg border border-slate-300 focus:border-mint-500 outline-none text-xs bg-white">
-                        </td>
-                    </tr>
-                `).join('');
-
-            contentEl.innerHTML = `
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
-                    <div class="px-5 py-3.5 bg-navy-900 text-white flex flex-wrap items-center justify-between gap-2">
-                        <span class="font-heading font-bold text-base">ตารางสรุปรายการวิเคราะห์ทดสอบและการเงิน — เครื่อง ${selectedTab}</span>
-                        <span class="text-xs text-mint-300">เจ้าหน้าที่ผู้ดูแลเครื่อง: ${escapeHtml(instrumentAdminName)}</span>
+            const rows = getRows(selectedTab);
+            const s = sumRows(rows);
+            el.innerHTML = kpiHtml(s) + `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                        <h2 class="font-heading font-semibold text-navy-900">ตารางสรุปเครื่อง ${esc(selectedTab)}</h2>
+                        <span class="text-xs text-slate-400">เลื่อนซ้าย-ขวาเพื่อดูคอลัมน์ทั้งหมด</span>
                     </div>
-
-                    <div class="w-full overflow-x-auto">
-                        <table class="w-full border-collapse text-left">
-                            <thead>
-                                <!-- แถวหัวตารางชั้นที่ 1 -->
-                                <tr class="bg-navy-800 text-white font-heading text-xs text-center border-b border-navy-950">
-                                    <th rowspan="2" class="py-2.5 px-2.5 border-r border-slate-600 whitespace-nowrap">วัน/เดือน/ปี</th>
-                                    <th colspan="2" class="py-2 px-2 border-r border-slate-600">รายละเอียด</th>
-                                    <th rowspan="2" class="py-2.5 px-3 border-r border-slate-600 whitespace-nowrap">ชื่อลูกค้า</th>
-                                    <th rowspan="2" class="py-2.5 px-2 border-r border-slate-600 whitespace-nowrap">ภายนอก</th>
-                                    <th rowspan="2" class="py-2.5 px-2 border-r border-slate-600 whitespace-nowrap">ภายใน</th>
-                                    <th rowspan="2" class="py-2.5 px-2.5 border-r border-slate-600 whitespace-nowrap">รายรับ</th>
-                                    <th rowspan="2" class="py-2.5 px-2.5 border-r border-slate-600 whitespace-nowrap">รายจ่าย<br>(มหาวิทยาลัย 5%)</th>
-                                    <th rowspan="2" class="py-2.5 px-2.5 border-r border-slate-600 whitespace-nowrap">รายจ่าย<br>(คณะ 5%)</th>
-                                    <th rowspan="2" class="py-2.5 px-2.5 border-r border-slate-600 bg-teal-900 whitespace-nowrap">เงินเข้าภาควิชาฯ</th>
-                                    <th colspan="2" class="py-2 px-2 border-r border-slate-600">เจ้าหน้าที่วิเคราะห์</th>
-                                    <th colspan="2" class="py-2 px-2 border-r border-slate-600">เจ้าหน้าที่ธุรการ</th>
-                                    <th colspan="2" class="py-2 px-2 border-r border-slate-600">อาจารย์ผู้ดูแล</th>
-                                    <th rowspan="2" class="py-2.5 px-2.5 border-r border-slate-600 bg-amber-900/70 whitespace-nowrap">คงเหลือเข้าภาค<br>หลังหักแล้ว</th>
-                                    <th rowspan="2" class="py-2.5 px-2 border-r border-slate-600 whitespace-nowrap">โอนเงินแล้ว</th>
-                                    <th rowspan="2" class="py-2.5 px-2 border-r border-slate-600 whitespace-nowrap">รับใบเสร็จแล้ว</th>
-                                    <th rowspan="2" class="py-2.5 px-2 border-r border-slate-600 whitespace-nowrap">รอเงินเข้าคณะ</th>
-                                    <th rowspan="2" class="py-2.5 px-2 border-r border-slate-600 whitespace-nowrap">ทำเรื่องเบิกเงิน</th>
-                                    <th rowspan="2" class="py-2.5 px-3 whitespace-nowrap">หมายเหตุ</th>
-                                </tr>
-                                <!-- แถวหัวตารางชั้นที่ 2 (คอลัมน์ย่อย) -->
-                                <tr class="bg-navy-900 text-mint-200 font-heading text-[11px] text-center border-b border-slate-600">
-                                    <th class="py-2 px-2.5 border-r border-slate-700 whitespace-nowrap">เลขที่คำขอ</th>
-                                    <th class="py-2 px-3 border-r border-slate-700 whitespace-nowrap">รายการวิเคราะห์</th>
-                                    <th class="py-2 px-2 border-r border-slate-700 whitespace-nowrap">ภายนอก (10%)</th>
-                                    <th class="py-2 px-2 border-r border-slate-700 whitespace-nowrap">ภายใน (15%)</th>
-                                    <th class="py-2 px-2 border-r border-slate-700 whitespace-nowrap">ภายนอก (3%)</th>
-                                    <th class="py-2 px-2 border-r border-slate-700 whitespace-nowrap">ภายใน (5%)</th>
-                                    <th class="py-2 px-2 border-r border-slate-700 whitespace-nowrap">ภายนอก (3%)</th>
-                                    <th class="py-2 px-2 border-r border-slate-700 whitespace-nowrap">ภายใน (5%)</th>
-                                </tr>
-                            </thead>
-
+                    <div class="tl-scroll overflow-x-auto">
+                        <table class="tl-table w-full min-w-[2300px] text-xs">
+                            ${theadHtml()}
                             <tbody>
-                                ${bodyRowsHtml}
+                                ${rows.length ? rows.map(rowHtml).join('') : `<tr><td colspan="22" class="text-center text-slate-400 py-10 font-heading">ยังไม่มีรายการที่อัปโหลดใบเสร็จรับเงิน</td></tr>`}
                             </tbody>
-
-                            <!-- แถว "รวม" ของการเงินแต่ละคอลัมน์อยู่ล่างสุดเสมอ -->
-                            <tfoot>
-                                <tr class="bg-slate-200/90 font-heading font-bold text-xs text-navy-900 border-t-2 border-navy-900">
-                                    <td colspan="6" class="py-3 px-4 text-right border-r border-slate-300">รวม (บาท)</td>
-                                    <td class="py-3 px-2.5 text-right font-mono border-r border-slate-300 whitespace-nowrap">${fmtMoney(totals.income)}</td>
-                                    <td class="py-3 px-2.5 text-right font-mono text-rose-700 border-r border-slate-300 whitespace-nowrap">${fmtMoney(totals.univExp5)}</td>
-                                    <td class="py-3 px-2.5 text-right font-mono text-rose-700 border-r border-slate-300 whitespace-nowrap">${fmtMoney(totals.facExp5)}</td>
-                                    <td class="py-3 px-2.5 text-right font-mono text-mint-800 bg-mint-100/70 border-r border-slate-300 whitespace-nowrap">${fmtMoney(totals.deptIncome)}</td>
-                                    <td class="py-3 px-2.5 text-right font-mono border-r border-slate-300 whitespace-nowrap">${fmtMoney(totals.analystExt10)}</td>
-                                    <td class="py-3 px-2.5 text-right font-mono border-r border-slate-300 whitespace-nowrap">${fmtMoney(totals.analystInt15)}</td>
-                                    <td class="py-3 px-2.5 text-right font-mono border-r border-slate-300 whitespace-nowrap">${fmtMoney(totals.adminExt3)}</td>
-                                    <td class="py-3 px-2.5 text-right font-mono border-r border-slate-300 whitespace-nowrap">${fmtMoney(totals.adminInt5)}</td>
-                                    <td class="py-3 px-2.5 text-right font-mono border-r border-slate-300 whitespace-nowrap">${fmtMoney(totals.supExt3)}</td>
-                                    <td class="py-3 px-2.5 text-right font-mono border-r border-slate-300 whitespace-nowrap">${fmtMoney(totals.supInt5)}</td>
-                                    <td class="py-3 px-2.5 text-right font-mono text-navy-950 bg-amber-100/80 border-r border-slate-300 whitespace-nowrap">${fmtMoney(totals.netDeptRemain)}</td>
-                                    <td colspan="5" class="py-3 px-3 bg-slate-100"></td>
-                                </tr>
-
-                                <!-- แถว "สรุป" รวมยอดเงินแอดมินเครื่องนั้น / ธุรการ / รองหัวหน้าภาควิชาฯ (ทั้งภายนอก+ภายใน) -->
-                                <tr class="bg-mint-50 font-heading font-bold text-xs text-navy-900 border-t border-slate-300">
-                                    <td colspan="10" class="py-3 px-4 text-right border-r border-slate-300 text-mint-800">
-                                        สรุปยอดรวมค่าตอบแทน (ภายนอก + ภายใน) เครื่อง ${selectedTab}
-                                    </td>
-                                    <td colspan="2" class="py-3 px-2.5 text-center border-r border-slate-300 bg-white">
-                                        <span class="block text-[10px] text-slate-500 font-normal">แอดมิน (${escapeHtml(instrumentAdminName)})</span>
-                                        <span class="font-mono text-sm text-navy-900">${fmtMoney(sumAnalystTotal)} บาท</span>
-                                    </td>
-                                    <td colspan="2" class="py-3 px-2.5 text-center border-r border-slate-300 bg-white">
-                                        <span class="block text-[10px] text-slate-500 font-normal">ธุรการ / การเงิน</span>
-                                        <span class="font-mono text-sm text-navy-900">${fmtMoney(sumAdminTotal)} บาท</span>
-                                    </td>
-                                    <td colspan="2" class="py-3 px-2.5 text-center border-r border-slate-300 bg-white">
-                                        <span class="block text-[10px] text-slate-500 font-normal">รองหัวหน้าภาควิชาฯ</span>
-                                        <span class="font-mono text-sm text-navy-900">${fmtMoney(sumSupTotal)} บาท</span>
-                                    </td>
-                                    <td colspan="6" class="py-3 px-3 text-left text-[11px] font-normal text-slate-600">
-                                        * คิดรวมยอดเงินภายนอกและภายในของแต่ละผู้รับผิดชอบสำหรับเครื่อง ${selectedTab}
-                                    </td>
-                                </tr>
-                            </tfoot>
+                            <tfoot id="tl-tfoot">${footHtml(s)}</tfoot>
                         </table>
                     </div>
-                </div>
-            `;
+                </div>`;
         }
 
-        async function saveRowStatus(jobCode, field, checked) {
-            const item = testListItems.find(r => r.jobCode === jobCode);
-            if (!item) return;
-            item[field] = checked;
-            await persistRow(item);
+        function kpiHtml(s) {
+            const cards = [
+                { label: 'รายรับรวม', value: s.income, cls: 'text-navy-900' },
+                { label: 'เงินเข้าภาควิชาฯ', value: s.deptIncome, cls: 'text-navy-900' },
+                { label: 'แอดมิน (วิเคราะห์)', value: s.analystExt + s.analystInt, cls: 'text-mint-700' },
+                { label: 'ธุรการ', value: s.adminExt + s.adminInt, cls: 'text-mint-700' },
+                { label: 'รองหัวหน้าภาควิชาฯ', value: s.advisorExt + s.advisorInt, cls: 'text-mint-700' },
+                { label: 'คงเหลือเข้าภาค', value: s.netRemaining, cls: 'text-indigo-700' }
+            ];
+            return `
+                <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 mb-6">
+                    ${cards.map(c => `
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                            <p class="text-xs text-slate-500 font-heading">${c.label}</p>
+                            <p class="mt-1 font-heading text-lg font-bold ${c.cls}">฿${fmt(c.value)}</p>
+                        </div>`).join('')}
+                </div>`;
         }
 
-        async function saveRowNote(jobCode, noteVal) {
-            const item = testListItems.find(r => r.jobCode === jobCode);
-            if (!item || item.note === noteVal) return;
-            item.note = noteVal;
-            await persistRow(item);
+        function theadHtml() {
+            return `
+                <thead class="font-heading">
+                    <tr class="bg-navy-900 text-white">
+                        <th rowspan="2">วัน/เดือน/ปี</th>
+                        <th colspan="3">รายละเอียด</th>
+                        <th rowspan="2">ภายนอก</th>
+                        <th rowspan="2">ภายใน</th>
+                        <th rowspan="2">รายรับ</th>
+                        <th rowspan="2">รายจ่าย<br>(มหาวิทยาลัย 5%)</th>
+                        <th rowspan="2">รายจ่าย<br>(คณะ 5%)</th>
+                        <th rowspan="2">เงินเข้าภาควิชาฯ</th>
+                        <th colspan="2" class="!bg-mint-700">เจ้าหน้าที่วิเคราะห์</th>
+                        <th colspan="2" class="!bg-mint-700">เจ้าหน้าที่ธุรการ</th>
+                        <th colspan="2" class="!bg-mint-700">อาจารย์ผู้ดูแล</th>
+                        <th rowspan="2">คงเหลือเข้าภาค<br>หลังหักแล้ว</th>
+                        <th rowspan="2">โอนเงินแล้ว</th>
+                        <th rowspan="2">รับใบเสร็จแล้ว</th>
+                        <th rowspan="2">รอเงินเข้าคณะ</th>
+                        <th rowspan="2">ทำเรื่องเบิกเงิน</th>
+                        <th rowspan="2">หมายเหตุ</th>
+                    </tr>
+                    <tr class="bg-navy-800 text-white/90">
+                        <th>เลขที่คำขอ</th>
+                        <th>รายการวิเคราะห์</th>
+                        <th>ชื่อลูกค้า</th>
+                        <th>ภายนอก (10%)</th>
+                        <th>ภายใน (15%)</th>
+                        <th>ภายนอก (3%)</th>
+                        <th>ภายใน (5%)</th>
+                        <th>ภายนอก (3%)</th>
+                        <th>ภายใน (5%)</th>
+                    </tr>
+                </thead>`;
         }
 
-        async function persistRow(item) {
-            try {
-                await callGasApi('updateTestListRow', {
-                    adminEmail: currentUser.email,
-                    jobCode: item.jobCode,
-                    transferred: item.transferred,
-                    receiptReceived: item.receiptReceived,
-                    waitFacultyMoney: item.waitFacultyMoney,
-                    withdrawProcessed: item.withdrawProcessed,
-                    note: item.note
-                });
-                showToast(`บันทึกข้อมูล ${item.jobCode} เรียบร้อยแล้ว`, 'success');
-            } catch (err) {
-                showToast(err.message || 'บันทึกข้อมูลไม่สำเร็จ', 'error');
-            }
+        function rowHtml(r) {
+            const isInt = r.customerType === 'INTERNAL';
+            const jc = esc(r.jobCode);
+            const share = (v, show) => show ? fmt(v) : '<span class="text-slate-300">-</span>';
+            return `
+                <tr class="bg-white hover:bg-mint-50/60 transition-colors">
+                    <td class="text-center whitespace-nowrap">${displayDate(r.receiptDate)}</td>
+                    <td class="whitespace-nowrap font-semibold text-navy-900">${jc}
+                        ${r.receiptNumber ? `<div class="text-[10px] font-normal text-slate-400">ใบเสร็จ ${esc(r.receiptNumber)}</div>` : ''}
+                    </td>
+                    <td class="min-w-[200px]">${esc(r.testItems) || '-'}</td>
+                    <td class="min-w-[170px]">
+                        <div class="font-medium text-slate-800">${esc(r.customerName) || '-'}</div>
+                        ${r.organization ? `<div class="text-[10px] text-slate-400">${esc(r.organization)}</div>` : ''}
+                    </td>
+                    <td class="text-center">${!isInt ? TICK : ''}</td>
+                    <td class="text-center">${isInt ? TICK : ''}</td>
+                    <td class="num font-semibold text-navy-900">${fmt(r.income)}</td>
+                    <td class="num">${fmt(r.universityFee)}</td>
+                    <td class="num">${fmt(r.facultyFee)}</td>
+                    <td class="num font-medium">${fmt(r.deptIncome)}</td>
+                    <td class="num">${share(r.analystShare, !isInt)}</td>
+                    <td class="num">${share(r.analystShare, isInt)}</td>
+                    <td class="num">${share(r.adminShare, !isInt)}</td>
+                    <td class="num">${share(r.adminShare, isInt)}</td>
+                    <td class="num">${share(r.advisorShare, !isInt)}</td>
+                    <td class="num">${share(r.advisorShare, isInt)}</td>
+                    <td class="num font-semibold text-mint-700">${fmt(r.netRemaining)}</td>
+                    ${STATUS_FIELDS.map(([k]) => `
+                        <td class="text-center"><input type="checkbox" class="tl-check" ${r[k] ? 'checked' : ''} onchange="toggleStatus('${jc}','${k}',this)"></td>`).join('')}
+                    <td class="min-w-[220px]">
+                        <input type="text" value="${esc(r.note)}" placeholder="กรอกหมายเหตุ..." onchange="saveNote('${jc}',this)"
+                            class="w-full px-2 py-1 rounded-lg border border-slate-200 focus:border-mint-500 focus:ring-2 focus:ring-mint-100 outline-none text-xs">
+                    </td>
+                </tr>`;
         }
 
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const colors = {
-                success: 'bg-navy-900 text-white border-mint-500',
-                info: 'bg-white text-navy-900 border-slate-300',
-                error: 'bg-rose-600 text-white border-rose-700'
-            };
-            const el = document.createElement('div');
-            el.className = `pointer-events-auto px-4 py-3 rounded-xl border-l-4 shadow-lg text-sm font-heading font-medium transition-all ${colors[type] || colors.info}`;
-            el.textContent = message;
-            container.appendChild(el);
-            setTimeout(() => {
-                el.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => el.remove(), 300);
-            }, 2500);
+        function footHtml(s) {
+            return `
+                <tr class="bg-mint-50 font-semibold text-navy-900">
+                    <td colspan="4" class="text-right font-heading">รวม (${s.count} รายการ)</td>
+                    <td class="text-center">${s.ext}</td>
+                    <td class="text-center">${s.int}</td>
+                    <td class="num">${fmt(s.income)}</td>
+                    <td class="num">${fmt(s.universityFee)}</td>
+                    <td class="num">${fmt(s.facultyFee)}</td>
+                    <td class="num">${fmt(s.deptIncome)}</td>
+                    <td class="num">${fmt(s.analystExt)}</td>
+                    <td class="num">${fmt(s.analystInt)}</td>
+                    <td class="num">${fmt(s.adminExt)}</td>
+                    <td class="num">${fmt(s.adminInt)}</td>
+                    <td class="num">${fmt(s.advisorExt)}</td>
+                    <td class="num">${fmt(s.advisorInt)}</td>
+                    <td class="num text-mint-700">${fmt(s.netRemaining)}</td>
+                    ${STATUS_FIELDS.map(([k]) => `<td class="text-center text-slate-500">${s[k]}/${s.count}</td>`).join('')}
+                    <td></td>
+                </tr>
+                <tr class="bg-navy-900 text-white font-semibold">
+                    <td colspan="10" class="text-right font-heading">สรุป (${esc(selectedTab)})</td>
+                    <td colspan="2" class="text-center font-heading">แอดมิน
+                        <div class="text-mint-400 text-sm">฿${fmt(s.analystExt + s.analystInt)}</div>
+                    </td>
+                    <td colspan="2" class="text-center font-heading">ธุรการ
+                        <div class="text-mint-400 text-sm">฿${fmt(s.adminExt + s.adminInt)}</div>
+                    </td>
+                    <td colspan="2" class="text-center font-heading">รองหัวหน้าภาควิชาฯ
+                        <div class="text-mint-400 text-sm">฿${fmt(s.advisorExt + s.advisorInt)}</div>
+                    </td>
+                    <td colspan="6"></td>
+                </tr>`;
         }
 
-        function escapeHtml(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
+        function updateFooter() {
+            const tf = document.getElementById('tl-tfoot');
+            if (tf && selectedTab !== 'ALL') tf.innerHTML = footHtml(sumRows(getRows(selectedTab)));
         }
 
+        // ---------- Init ----------
         document.addEventListener('DOMContentLoaded', () => {
-            loadSession();
-            loadTestListData(false);
+            loadCurrentSession();
+            if (!currentUser || currentUser.role !== 'admin') {
+                document.getElementById('tl-denied').classList.remove('hidden');
+                document.getElementById('tl-actions').classList.add('hidden');
+                return;
+            }
+            document.getElementById('tl-app').classList.remove('hidden');
+            const savedTab = localStorage.getItem(TAB_STORAGE_KEY);
+            if (savedTab && (savedTab === 'ALL' || INSTRUMENTS.includes(savedTab))) selectedTab = savedTab;
+            loadEntries();
         });
     </script>
 </body>
