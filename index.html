@@ -3275,7 +3275,6 @@
                     : `มุมมองผู้ดูแลระบบ (Admin) — จัดการรายการคำขอทดสอบทั้งหมด (${allRequests.length} รายการ) แยกตามชีตเครื่องมือ อัปเดตสถานะ 9 ขั้นตอน และอัปโหลดผลวิเคราะห์`;
                 adminControls.classList.remove('hidden');
 
-                // ค้นหาส่วนนี้ใน index.html ภายในฟังก์ชัน renderHistorySection()
                 const tabs = [
                     { key: 'ALL', label: 'ทั้งหมด', count: allRequests.length },
                     { key: 'BET', label: 'BET', count: allRequests.filter(r => r.instrument === 'BET').length },
@@ -3285,7 +3284,6 @@
                     { key: 'FINANCE', label: 'Invoice/Receipt', count: allRequests.length, isFinance: true }
                 ];
 
-                // แก้ไขการ map ปุ่มให้ต่อท้ายด้วยปุ่มลิงก์ไปยัง test-list.html ดังนี้:
                 document.getElementById('admin-instrument-tabs').innerHTML = tabs.map(t => {
                     const active = adminSelectedTab === t.key;
                     const activeCls = t.isFinance
@@ -3305,15 +3303,7 @@
                             <span class="px-2 py-0.5 rounded-full text-xs font-bold ${badgeCls}">${t.count}</span>
                         </button>
                     `;
-                }).join('') + `
-                    <a href="test-list.html"
-                        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-heading text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                        </svg>
-                        <span>Test list</span>
-                    </a>
-                `;
+                }).join('');
 
                 if (isFinanceMode) {
                     financeSubWrap.classList.remove('hidden');
