@@ -3281,10 +3281,20 @@
                     { key: 'CHNS', label: 'CHNS', count: allRequests.filter(r => r.instrument === 'CHNS').length },
                     { key: 'FTIR', label: 'FTIR', count: allRequests.filter(r => r.instrument === 'FTIR').length },
                     { key: 'TGA', label: 'TGA', count: allRequests.filter(r => r.instrument === 'TGA').length },
-                    { key: 'FINANCE', label: 'Invoice/Receipt', count: allRequests.length, isFinance: true }
+                    { key: 'FINANCE', label: 'Invoice/Receipt', count: allRequests.length, isFinance: true },   // ← เติม , ท้ายบรรทัดนี้
+                    { key: 'TESTLIST', label: 'Test list', isLink: true, href: 'test-list.html' }               // ← เพิ่มบรรทัดนี้
                 ];
 
                 document.getElementById('admin-instrument-tabs').innerHTML = tabs.map(t => {
+                    if (t.isLink) {
+                        return `
+                            <a href="${t.href}"
+                               class="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-heading text-sm font-medium transition-all bg-mint-50 text-mint-700 border border-mint-400 hover:bg-mint-600 hover:text-white shadow-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-6h6v6M4 6h16M4 10h16M4 14h4m12 0h-4M4 18h4m12 0h-4"/></svg>
+                                <span>${t.label}</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5-5 5M6 12h12"/></svg>
+                            </a>`;
+                    }
                     const active = adminSelectedTab === t.key;
                     const activeCls = t.isFinance
                         ? 'bg-indigo-700 text-white shadow-sm ring-2 ring-indigo-300'
@@ -4914,7 +4924,11 @@
             renderDynamicSampleRows();
             updateAuthUI();
             if (currentUser) {
-                fetchRequestsFromSheet(false);
+                fetchRequestsFromSheet(false).then(() => {
+                    if (location.hash === '#history-section') {
+                        document.getElementById('history-section')?.scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
             }
         });
     </script>
