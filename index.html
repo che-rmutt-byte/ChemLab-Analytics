@@ -743,7 +743,7 @@
                 <!-- เครดิตเงินโอนล่วงหน้า (ฝั่งผู้ขอทดสอบ) -->
                 <div id="customer-credit-panel" class="hidden"></div>
                 <!-- รายการการ์ดคำขอทดสอบ -->
-                <div id="history-cards-container" class="space-y-6">
+                <div id="history-cards-container" class="space-y-6"></div>
                     <!-- เติมการ์ดงานผ่าน JavaScript -->
                 </div>
             </div>
@@ -3249,7 +3249,7 @@
         
             panel.classList.remove('hidden');
             panel.innerHTML = `
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-6">
                     <div class="bg-navy-900 px-5 py-4">
                         <p class="font-heading text-white font-semibold">เครดิตเงินโอนล่วงหน้า</p>
                         <p class="text-xs text-mint-400">ยอดที่ชำระไว้ล่วงหน้า ระบบจะตัดยอดตามจำนวนตัวอย่างที่ส่งวิเคราะห์จริง</p>
@@ -3258,7 +3258,7 @@
                         <div class="rounded-2xl border border-slate-200 p-5">
                             <p class="text-sm text-slate-500 font-heading">ยอดเงินเครดิตทั้งหมด</p>
                             <p class="mt-1 font-heading text-3xl font-bold text-navy-900">฿${money(total)}</p>
-                            <p class="text-xs text-slate-400 mt-1">จาก ${d.credits.length} รายการโอน${d.credits.length ? ' · ใบเสร็จ ' + d.credits.map(c => e(c.receiptNumber) || '-').join(', ') : ''}</p>
+                            <p class="text-xs text-slate-400 mt-1">จาก ${d.credits.length} รายการโอน</p>
                         </div>
                         <div class="rounded-2xl border p-5 ${remain > 0 ? 'border-mint-400 bg-mint-50' : 'border-rose-200 bg-rose-50'}">
                             <p class="text-sm font-heading ${remain > 0 ? 'text-mint-700' : 'text-rose-600'}">ยอดเงินคงเหลือ</p>
@@ -3268,7 +3268,6 @@
                     </div>
                     <div class="px-5 pb-5">
                         <div class="h-2.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-mint-500" style="width:${pct.toFixed(1)}%"></div></div>
-                        <p class="text-xs text-slate-400 mt-1">ใช้เครดิตไปแล้ว ${pct.toFixed(0)}%</p>
                     </div>
                     <details class="border-t border-slate-100">
                         <summary class="px-5 py-3 cursor-pointer font-heading text-sm text-navy-900 hover:bg-slate-50">ประวัติการตัดยอด (${list.length} รายการ)</summary>
@@ -3356,6 +3355,7 @@
             const allRequests = requestsCache;
 
             if (isAdmin) {
+                document.getElementById('customer-credit-panel')?.classList.add('hidden');
                 subtitle.textContent = isFinanceMode
                     ? `โหมด Invoice/Receipt สำหรับเจ้าหน้าที่การเงิน (${allRequests.length} รายการ) — จัดการใบแจ้งค่าทดสอบ ใบแจ้งหนี้ แบบฟอร์มแจ้งค่าบริการ การชำระเงิน และใบเสร็จรับเงิน`
                     : `มุมมองผู้ดูแลระบบ (Admin) — จัดการรายการคำขอทดสอบทั้งหมด (${allRequests.length} รายการ) แยกตามชีตเครื่องมือ อัปเดตสถานะ 9 ขั้นตอน และอัปโหลดผลวิเคราะห์`;
