@@ -30,6 +30,7 @@
         .tl-table th, .tl-table td { border: 1px solid #e2e8f0; padding: .5rem .6rem; vertical-align: middle; }
         .tl-table thead th { border-color: #22395a; text-align: center; font-weight: 500; line-height: 1.25; }
         .tl-table td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .tl-sub thead th { border-color: #e2e8f0; background: #f1f5f9; color: #334155; }
         .tl-check { width: 1.05rem; height: 1.05rem; accent-color: #0d9488; cursor: pointer; }
         .tl-check:disabled { cursor: wait; opacity: .5; }
         .tl-scroll::-webkit-scrollbar { height: 10px; }
@@ -59,12 +60,11 @@
     </header>
 
     <main class="max-w-[1700px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <!-- Title -->
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
             <div>
                 <span class="inline-block px-3 py-1 rounded-full bg-mint-50 text-mint-700 text-xs font-semibold font-heading mb-2">Finance · Admin</span>
                 <h1 class="font-heading text-2xl sm:text-3xl font-bold text-navy-900">Test list <span class="text-mint-600">สรุปรายการวิเคราะห์ทดสอบ</span></h1>
-                <p class="text-sm text-slate-500 mt-1">ระบบบันทึกให้อัตโนมัติหลังเจ้าหน้าที่การเงินอัปโหลดใบเสร็จรับเงิน · ภายใน = อัตรา 1 · ภายนอก = อัตรา 2, 3, 4</p>
+                <p class="text-sm text-slate-500 mt-1">บันทึกอัตโนมัติหลังอัปโหลดใบเสร็จ / ตัดยอดเครดิต · ภายใน = อัตรา 1 · ภายนอก = อัตรา 2, 3, 4</p>
             </div>
             <div id="tl-actions" class="flex flex-wrap gap-2">
                 <button type="button" onclick="loadEntries()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 font-heading text-sm hover:bg-mint-50 hover:text-mint-700 transition-all">
@@ -78,14 +78,12 @@
             </div>
         </div>
 
-        <!-- Access denied -->
         <div id="tl-denied" class="hidden bg-white rounded-2xl border border-rose-200 p-10 text-center">
             <h2 class="font-heading text-xl font-semibold text-navy-900 mb-2">เฉพาะผู้ดูแลระบบเท่านั้น</h2>
             <p class="text-slate-500 mb-5">กรุณาเข้าสู่ระบบด้วยบัญชี Admin ที่หน้าหลักก่อนใช้งาน</p>
             <a href="index.html" class="inline-flex px-5 py-2 rounded-xl bg-navy-900 text-white font-heading text-sm hover:bg-navy-800">ไปหน้าหลัก</a>
         </div>
 
-        <!-- App -->
         <div id="tl-app" class="hidden">
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-6">
                 <div id="tl-tabs" class="flex flex-wrap gap-2"></div>
@@ -94,8 +92,18 @@
         </div>
     </main>
 
-    <!-- Toast -->
-    <div id="tl-toast" class="fixed bottom-6 right-6 z-50 hidden px-4 py-3 rounded-xl shadow-lg font-heading text-sm"></div>
+    <!-- ===== Modal ===== -->
+    <div id="tl-modal" class="hidden fixed inset-0 z-50 bg-navy-950/60 backdrop-blur-sm flex items-start sm:items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl my-8">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="tl-modal-title" class="font-heading text-lg font-semibold text-navy-900"></h3>
+                <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
+            </div>
+            <form id="tl-modal-form" class="p-6 space-y-4" onsubmit="submitModal(event)"></form>
+        </div>
+    </div>
+
+    <div id="tl-toast" class="fixed bottom-6 right-6 z-[60] hidden px-4 py-3 rounded-xl shadow-lg font-heading text-sm"></div>
 
     <script>
         const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxyicxUQrX8xkJEzetxY5UAxwJ0ZDNeuvc19ScWI2-dvG-zAllCPPOEK_2R2406fJHzkA/exec';
@@ -109,12 +117,30 @@
             ['disbursement', 'ทำเรื่องเบิกเงิน']
         ];
         const TICK = '<span class="inline-flex w-5 h-5 items-center justify-center rounded-full bg-mint-500 text-white text-[11px] font-bold">✓</span>';
+        // ต้องตรงกับ TESTLIST_PCT ใน Apps Script (ใช้แสดงตัวอย่างก่อนบันทึกเท่านั้น)
+        const PCT = {
+            analyst: { INTERNAL: 0.15, EXTERNAL: 0.10 },
+            admin:   { INTERNAL: 0.05, EXTERNAL: 0.03 },
+            advisor: { INTERNAL: 0.05, EXTERNAL: 0.03 }
+        };
+        const INST_BADGE = {
+            BET: 'bg-sky-100 text-sky-700', CHNS: 'bg-amber-100 text-amber-700',
+            FTIR: 'bg-violet-100 text-violet-700', TGA: 'bg-rose-100 text-rose-700'
+        };
+        const INPUT_CLS = 'w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-mint-500 focus:ring-2 focus:ring-mint-100 outline-none text-sm bg-white';
 
         let currentUser = null;
         let entries = [];
+        let credits = [];
+        let usages = [];
+        let jobs = [];
         let selectedTab = 'ALL';
         let isLoading = false;
         let loadError = '';
+        let creditSearch = '';
+        let creditFilter = 'ALL';
+        let modalCtx = null;
+        const expandedCredits = new Set();
 
         // ---------- Helpers ----------
         function loadCurrentSession() {
@@ -139,10 +165,12 @@
         function esc(s) {
             return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
-
         function fmt(n) {
             return (Number(n) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         }
+        const sumBy = (arr, k) => arr.reduce((s, x) => s + (Number(x[k]) || 0), 0);
+        const round2 = n => Math.round((Number(n) || 0) * 100) / 100;
+        const rateType = r => Number(r) === 1 ? 'INTERNAL' : 'EXTERNAL';
 
         function parseDate(str) {
             const s = String(str || '').trim();
@@ -153,28 +181,32 @@
             if (y > 2400) y -= 543;
             return new Date(y, mo - 1, d);
         }
-
         function displayDate(str) {
             const d = parseDate(str);
             if (!d) return esc(str) || '-';
-            const dd = String(d.getDate()).padStart(2, '0');
-            const mm = String(d.getMonth() + 1).padStart(2, '0');
-            return `${dd}/${mm}/${d.getFullYear() + 543}`;
+            return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear() + 543}`;
+        }
+        function todayIso() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+        function instBadge(inst) {
+            return `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${INST_BADGE[inst] || 'bg-slate-100 text-slate-600'}">${esc(inst)}</span>`;
         }
 
         let toastTimer = null;
         function showToast(msg, isError = false) {
             const el = document.getElementById('tl-toast');
             el.textContent = msg;
-            el.className = `fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl shadow-lg font-heading text-sm ${isError ? 'bg-rose-600 text-white' : 'bg-navy-900 text-white'}`;
+            el.className = `fixed bottom-6 right-6 z-[60] px-4 py-3 rounded-xl shadow-lg font-heading text-sm ${isError ? 'bg-rose-600 text-white' : 'bg-navy-900 text-white'}`;
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => el.classList.add('hidden'), 2500);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
         }
 
         // ---------- Data ----------
         function getRows(inst) {
             return entries
-                .filter(e => e.instrument === inst)
+                .filter(e => e.instrument === inst && e.entryType !== 'DEPOSIT')
                 .sort((a, b) => ((parseDate(a.receiptDate) || 0) - (parseDate(b.receiptDate) || 0)) || a.jobCode.localeCompare(b.jobCode));
         }
 
@@ -206,8 +238,14 @@
         async function loadEntries() {
             isLoading = true; loadError = ''; render();
             try {
-                const data = await callGasApi('getTestList', { adminEmail: currentUser.email });
-                entries = data.entries || [];
+                const [tl, cr] = await Promise.all([
+                    callGasApi('getTestList', { adminEmail: currentUser.email }),
+                    callGasApi('getCreditData', { adminEmail: currentUser.email })
+                ]);
+                entries = tl.entries || [];
+                credits = cr.credits || [];
+                usages = cr.usages || [];
+                jobs = cr.jobs || [];
             } catch (err) {
                 loadError = err.message;
             } finally {
@@ -230,12 +268,12 @@
             }
         }
 
-        async function toggleStatus(jobCode, field, el) {
+        async function toggleStatus(key, field, el) {
             const value = el.checked;
             el.disabled = true;
             try {
-                await callGasApi('updateTestListEntry', { adminEmail: currentUser.email, jobCode, field, value });
-                const e = entries.find(x => x.jobCode === jobCode);
+                await callGasApi('updateTestListEntry', { adminEmail: currentUser.email, jobCode: key, field, value });
+                const e = entries.find(x => x.jobCode === key);
                 if (e) e[field] = value;
                 updateFooter();
                 showToast('บันทึกแล้ว');
@@ -247,12 +285,12 @@
             }
         }
 
-        async function saveNote(jobCode, el) {
+        async function saveNote(key, el) {
             const value = el.value.trim();
             el.disabled = true;
             try {
-                await callGasApi('updateTestListEntry', { adminEmail: currentUser.email, jobCode, field: 'note', value });
-                const e = entries.find(x => x.jobCode === jobCode);
+                await callGasApi('updateTestListEntry', { adminEmail: currentUser.email, jobCode: key, field: 'note', value });
+                const e = entries.find(x => x.jobCode === key);
                 if (e) e.note = value;
                 showToast('บันทึกหมายเหตุแล้ว');
             } catch (err) {
@@ -273,8 +311,8 @@
 
         function renderTabs() {
             const tabs = [
-                { key: 'ALL', label: 'ทั้งหมด', count: entries.length },
-                ...INSTRUMENTS.map(k => ({ key: k, label: k, count: entries.filter(e => e.instrument === k).length }))
+                { key: 'ALL', label: 'ทั้งหมด · เครดิต', count: credits.length },
+                ...INSTRUMENTS.map(k => ({ key: k, label: k, count: getRows(k).length }))
             ];
             document.getElementById('tl-tabs').innerHTML = tabs.map(t => {
                 const active = selectedTab === t.key;
@@ -305,17 +343,7 @@
                     </div>`;
                 return;
             }
-            if (selectedTab === 'ALL') {
-                el.innerHTML = `
-                    <div class="bg-white rounded-2xl border-2 border-dashed border-slate-200 p-14 text-center">
-                        <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-mint-50 text-mint-600 flex items-center justify-center">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2a4 4 0 014-4h4M3 7h18M3 12h6m-6 5h6"/></svg>
-                        </div>
-                        <h3 class="font-heading text-lg font-semibold text-navy-900 mb-1">หมวด "ทั้งหมด"</h3>
-                        <p class="text-slate-500 text-sm">ส่วนนี้อยู่ระหว่างพัฒนา กรุณาเลือก BET, CHNS, FTIR หรือ TGA เพื่อดูตารางสรุป</p>
-                    </div>`;
-                return;
-            }
+            if (selectedTab === 'ALL') { renderCreditCenter(el); return; }
 
             const rows = getRows(selectedTab);
             const s = sumRows(rows);
@@ -323,13 +351,13 @@
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
                         <h2 class="font-heading font-semibold text-navy-900">ตารางสรุปเครื่อง ${esc(selectedTab)}</h2>
-                        <span class="text-xs text-slate-400">เลื่อนซ้าย-ขวาเพื่อดูคอลัมน์ทั้งหมด</span>
+                        <span class="text-xs text-slate-400">แถวสีม่วงอ่อน = ตัดยอดจากเครดิต · เลื่อนซ้าย-ขวาเพื่อดูคอลัมน์ทั้งหมด</span>
                     </div>
                     <div class="tl-scroll overflow-x-auto">
                         <table class="tl-table w-full min-w-[2300px] text-xs">
                             ${theadHtml()}
                             <tbody>
-                                ${rows.length ? rows.map(rowHtml).join('') : `<tr><td colspan="22" class="text-center text-slate-400 py-10 font-heading">ยังไม่มีรายการที่อัปโหลดใบเสร็จรับเงิน</td></tr>`}
+                                ${rows.length ? rows.map(rowHtml).join('') : `<tr><td colspan="22" class="text-center text-slate-400 py-10 font-heading">ยังไม่มีรายการ</td></tr>`}
                             </tbody>
                             <tfoot id="tl-tfoot">${footHtml(s)}</tfoot>
                         </table>
@@ -394,15 +422,20 @@
 
         function rowHtml(r) {
             const isInt = r.customerType === 'INTERNAL';
-            const jc = esc(r.jobCode);
+            const isCredit = r.entryType === 'CREDIT_USE';
+            const key = esc(r.jobCode);
+            const code = isCredit ? (r.refJobCode || 'ไม่ระบุเลขที่คำขอ') : r.jobCode;
             const share = (v, show) => show ? fmt(v) : '<span class="text-slate-300">-</span>';
             return `
-                <tr class="bg-white hover:bg-mint-50/60 transition-colors">
+                <tr class="${isCredit ? 'bg-indigo-50/40' : 'bg-white'} hover:bg-mint-50/60 transition-colors">
                     <td class="text-center whitespace-nowrap">${displayDate(r.receiptDate)}</td>
-                    <td class="whitespace-nowrap font-semibold text-navy-900">${jc}
+                    <td class="whitespace-nowrap font-semibold text-navy-900">${esc(code)}
+                        ${isCredit ? `<div class="text-[10px] font-medium text-indigo-600">ตัดจากเครดิต ${esc(r.creditId)}</div>` : ''}
                         ${r.receiptNumber ? `<div class="text-[10px] font-normal text-slate-400">ใบเสร็จ ${esc(r.receiptNumber)}</div>` : ''}
                     </td>
-                    <td class="min-w-[200px]">${esc(r.testItems) || '-'}</td>
+                    <td class="min-w-[200px]">${esc(r.testItems) || '-'}
+                        ${r.sampleCount ? `<div class="text-[10px] text-slate-400">${r.sampleCount} ตัวอย่าง</div>` : ''}
+                    </td>
                     <td class="min-w-[170px]">
                         <div class="font-medium text-slate-800">${esc(r.customerName) || '-'}</div>
                         ${r.organization ? `<div class="text-[10px] text-slate-400">${esc(r.organization)}</div>` : ''}
@@ -421,9 +454,9 @@
                     <td class="num">${share(r.advisorShare, isInt)}</td>
                     <td class="num font-semibold text-mint-700">${fmt(r.netRemaining)}</td>
                     ${STATUS_FIELDS.map(([k]) => `
-                        <td class="text-center"><input type="checkbox" class="tl-check" ${r[k] ? 'checked' : ''} onchange="toggleStatus('${jc}','${k}',this)"></td>`).join('')}
+                        <td class="text-center"><input type="checkbox" class="tl-check" ${r[k] ? 'checked' : ''} onchange="toggleStatus('${key}','${k}',this)"></td>`).join('')}
                     <td class="min-w-[220px]">
-                        <input type="text" value="${esc(r.note)}" placeholder="กรอกหมายเหตุ..." onchange="saveNote('${jc}',this)"
+                        <input type="text" value="${esc(r.note)}" placeholder="กรอกหมายเหตุ..." onchange="saveNote('${key}',this)"
                             class="w-full px-2 py-1 rounded-lg border border-slate-200 focus:border-mint-500 focus:ring-2 focus:ring-mint-100 outline-none text-xs">
                     </td>
                 </tr>`;
@@ -469,7 +502,426 @@
             if (tf && selectedTab !== 'ALL') tf.innerHTML = footHtml(sumRows(getRows(selectedTab)));
         }
 
+        // =====================================================================
+        // หมวด "ทั้งหมด" : ศูนย์จัดการเครดิตเงินโอนล่วงหน้า
+        // =====================================================================
+        function renderCreditCenter(el) {
+            const totDeposit = sumBy(credits, 'depositAmount');
+            const totUsed = sumBy(credits, 'usedAmount');
+            const customerCount = new Set(credits.map(c => c.customerEmail)).size;
+            const byInst = INSTRUMENTS.map(k => {
+                const list = usages.filter(u => u.instrument === k);
+                return { k, count: list.length, samples: sumBy(list, 'sampleCount'), amount: sumBy(list, 'amount') };
+            });
+            const kpis = [
+                { label: 'ยอดเครดิตทั้งหมด', value: '฿' + fmt(totDeposit), cls: 'text-navy-900' },
+                { label: 'ตัดยอดไปแล้ว', value: '฿' + fmt(totUsed), cls: 'text-indigo-700' },
+                { label: 'ยอดคงเหลือรวม', value: '฿' + fmt(totDeposit - totUsed), cls: 'text-mint-700' },
+                { label: 'ลูกค้าที่มีเครดิต', value: customerCount + ' ราย', cls: 'text-navy-900' }
+            ];
+            el.innerHTML = `
+                <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 mb-6">
+                    ${kpis.map(c => `
+                        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                            <p class="text-xs text-slate-500 font-heading">${c.label}</p>
+                            <p class="mt-1 font-heading text-xl font-bold ${c.cls}">${c.value}</p>
+                        </div>`).join('')}
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 mb-6">
+                    <h2 class="font-heading font-semibold text-navy-900 mb-1">ยอดที่ตัดจากเครดิต แยกตามเครื่องที่ทดสอบจริง</h2>
+                    <p class="text-xs text-slate-400 mb-4">ส่วนแบ่งเจ้าหน้าที่วิเคราะห์ / ธุรการ / รองหัวหน้าภาค ถูกคิดเข้าตารางของเครื่องนั้นๆ (กดเพื่อเปิดตาราง)</p>
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                        ${byInst.map(b => `
+                            <button type="button" onclick="setTab('${b.k}')" class="text-left rounded-xl border border-slate-200 p-4 hover:border-mint-400 hover:bg-mint-50/50 transition-all">
+                                <div class="flex items-center justify-between mb-2">${instBadge(b.k)}<span class="text-[11px] text-slate-400">${b.count} รายการ · ${b.samples} ตัวอย่าง</span></div>
+                                <p class="font-heading text-lg font-bold text-navy-900">฿${fmt(b.amount)}</p>
+                            </button>`).join('')}
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-5 py-4 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                        <div>
+                            <h2 class="font-heading font-semibold text-navy-900">เครดิตเงินโอนล่วงหน้า</h2>
+                            <p class="text-xs text-slate-400">ลูกค้าโอนเงินก้อน → สร้างเครดิต → ตัดยอดตามจำนวนตัวอย่างที่ส่งจริงในแต่ละเครื่อง</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <input id="cr-search" type="text" value="${esc(creditSearch)}" placeholder="ค้นหาลูกค้า / อีเมล / ใบเสร็จ..."
+                                oninput="creditSearch=this.value; renderCreditTable()" class="${INPUT_CLS} !w-64">
+                            <select onchange="creditFilter=this.value; renderCreditTable()" class="${INPUT_CLS} !w-auto">
+                                <option value="ALL" ${creditFilter === 'ALL' ? 'selected' : ''}>ทั้งหมด</option>
+                                <option value="ACTIVE" ${creditFilter === 'ACTIVE' ? 'selected' : ''}>ยังมียอดคงเหลือ</option>
+                                <option value="USED" ${creditFilter === 'USED' ? 'selected' : ''}>ใช้ครบแล้ว</option>
+                            </select>
+                            <button type="button" onclick="openCreateCreditModal()" class="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-navy-900 text-white font-heading text-sm hover:bg-navy-800 shadow-sm">+ สร้างเครดิต</button>
+                        </div>
+                    </div>
+                    <div id="cr-table-wrap"></div>
+                </div>`;
+            renderCreditTable();
+        }
+
+        function renderCreditTable() {
+            const wrap = document.getElementById('cr-table-wrap');
+            if (!wrap) return;
+            const q = creditSearch.trim().toLowerCase();
+            let list = credits.filter(c => !q || [c.customerName, c.customerEmail, c.organization, c.receiptNumber, c.creditId, c.anchorJobCode].join(' ').toLowerCase().includes(q));
+            if (creditFilter === 'ACTIVE') list = list.filter(c => Number(c.remaining) > 0.004);
+            if (creditFilter === 'USED') list = list.filter(c => Number(c.remaining) <= 0.004);
+            list.sort((a, b) => String(b.creditId).localeCompare(String(a.creditId)));
+
+            if (!list.length) {
+                wrap.innerHTML = `<div class="p-12 text-center text-slate-400 font-heading text-sm">ยังไม่มีเครดิต — กด "+ สร้างเครดิต" เมื่อลูกค้าโอนเงินก้อนมาล่วงหน้า</div>`;
+                return;
+            }
+            wrap.innerHTML = `
+                <div class="tl-scroll overflow-x-auto">
+                    <table class="tl-table w-full min-w-[1250px] text-xs">
+                        <thead class="font-heading">
+                            <tr class="bg-navy-900 text-white">
+                                <th>วันที่ใบเสร็จ</th><th>เลขที่เครดิต / ใบเสร็จ</th><th>ลูกค้า</th><th>ประเภท</th>
+                                <th>ยอดเครดิต</th><th>ตัดยอดแล้ว</th><th>คงเหลือ</th><th>การใช้งาน</th><th>จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody>${list.map(creditRowHtml).join('')}</tbody>
+                    </table>
+                </div>`;
+        }
+
+        function creditRowHtml(c) {
+            const dep = Number(c.depositAmount) || 0, used = Number(c.usedAmount) || 0, rem = Number(c.remaining) || 0;
+            const pct = dep > 0 ? Math.min(100, used / dep * 100) : 0;
+            const open = expandedCredits.has(c.creditId);
+            const isInt = c.customerType === 'INTERNAL';
+            const id = esc(c.creditId);
+            return `
+                <tr class="bg-white hover:bg-mint-50/60">
+                    <td class="text-center whitespace-nowrap">${displayDate(c.receiptDate)}</td>
+                    <td class="whitespace-nowrap">
+                        <div class="font-semibold text-navy-900">${id}</div>
+                        <div class="text-[10px] text-slate-400">${c.receiptNumber ? 'ใบเสร็จ ' + esc(c.receiptNumber) : 'ยังไม่ระบุใบเสร็จ'}</div>
+                        ${c.anchorJobCode ? `<div class="text-[10px] text-indigo-600">ออกบิลจาก ${esc(c.anchorJobCode)} (${esc(c.anchorInstrument)})</div>` : ''}
+                    </td>
+                    <td class="min-w-[220px]">
+                        <div class="font-medium text-slate-800">${esc(c.customerName) || '-'}</div>
+                        <div class="text-[10px] text-slate-400">${esc(c.customerEmail)}${c.organization ? ' · ' + esc(c.organization) : ''}</div>
+                    </td>
+                    <td class="text-center whitespace-nowrap">
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${isInt ? 'bg-mint-100 text-mint-700' : 'bg-slate-100 text-slate-600'}">${isInt ? 'ภายใน' : 'ภายนอก'} · อัตรา ${esc(c.rateNumber)}</span>
+                    </td>
+                    <td class="num font-semibold text-navy-900">${fmt(dep)}</td>
+                    <td class="num">${fmt(used)}</td>
+                    <td class="num font-bold ${rem > 0.004 ? 'text-mint-700' : 'text-rose-600'}">${fmt(rem)}</td>
+                    <td class="min-w-[150px]">
+                        <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full ${pct >= 99.99 ? 'bg-rose-500' : 'bg-mint-500'}" style="width:${pct.toFixed(1)}%"></div></div>
+                        <div class="text-[10px] text-slate-400 mt-1">ใช้ไป ${pct.toFixed(0)}%</div>
+                    </td>
+                    <td class="text-center whitespace-nowrap space-x-1">
+                        <button type="button" onclick="openUsageModal('${id}')" ${rem <= 0.004 ? 'disabled' : ''}
+                            class="px-3 py-1.5 rounded-lg bg-mint-600 text-white font-heading text-xs hover:bg-mint-700 disabled:opacity-40 disabled:cursor-not-allowed">ตัดยอด</button>
+                        <button type="button" onclick="toggleCredit('${id}')"
+                            class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-heading text-xs hover:bg-slate-200">${open ? 'ซ่อน' : 'ประวัติ'} (${c.usageCount || 0})</button>
+                        ${!c.usageCount ? `<button type="button" onclick="removeCredit('${id}')" class="px-3 py-1.5 rounded-lg text-rose-600 font-heading text-xs hover:bg-rose-50">ลบ</button>` : ''}
+                    </td>
+                </tr>
+                ${open ? usageSubRowHtml(c) : ''}`;
+        }
+
+        function usageSubRowHtml(c) {
+            const list = usages.filter(u => u.creditId === c.creditId)
+                .sort((a, b) => (parseDate(a.usageDate) || 0) - (parseDate(b.usageDate) || 0));
+            const inner = !list.length
+                ? `<p class="text-center text-slate-400 py-4 font-heading text-xs">ยังไม่มีรายการตัดยอด</p>`
+                : `<table class="tl-table tl-sub w-full text-xs bg-white">
+                        <thead class="font-heading"><tr>
+                            <th>วันที่</th><th>เครื่องที่ทดสอบจริง</th><th>เลขที่คำขอ</th><th>รายการวิเคราะห์</th><th>ตัวอย่าง</th>
+                            <th>ยอดที่ตัด</th><th>เจ้าหน้าที่วิเคราะห์</th><th>ธุรการ</th><th>รองหัวหน้าภาค</th><th>หมายเหตุ</th><th></th>
+                        </tr></thead>
+                        <tbody>
+                            ${list.map(u => {
+                                const t = entries.find(e => e.jobCode === u.usageId) || {};
+                                return `<tr>
+                                    <td class="text-center whitespace-nowrap">${displayDate(u.usageDate)}</td>
+                                    <td class="text-center">${instBadge(u.instrument)}</td>
+                                    <td class="whitespace-nowrap font-medium text-navy-900">${esc(u.refJobCode) || '-'}</td>
+                                    <td>${esc(u.testItems) || '-'}</td>
+                                    <td class="text-center">${u.sampleCount || '-'}</td>
+                                    <td class="num font-semibold">${fmt(u.amount)}</td>
+                                    <td class="num">${fmt(t.analystShare)}</td>
+                                    <td class="num">${fmt(t.adminShare)}</td>
+                                    <td class="num">${fmt(t.advisorShare)}</td>
+                                    <td class="text-slate-500">${esc(u.note) || ''}</td>
+                                    <td class="text-center"><button type="button" onclick="removeUsage('${esc(u.usageId)}')" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-heading">ยกเลิก</button></td>
+                                </tr>`;
+                            }).join('')}
+                        </tbody>
+                        <tfoot><tr class="bg-mint-50 font-semibold text-navy-900">
+                            <td colspan="4" class="text-right font-heading">รวมตัดยอด</td>
+                            <td class="text-center">${sumBy(list, 'sampleCount')}</td>
+                            <td class="num">${fmt(sumBy(list, 'amount'))}</td>
+                            <td colspan="5" class="text-right">คงเหลือ <span class="text-mint-700">฿${fmt(c.remaining)}</span></td>
+                        </tr></tfoot>
+                    </table>`;
+            return `<tr><td colspan="9" class="!p-0 bg-slate-50"><div class="p-4">${inner}</div></td></tr>`;
+        }
+
+        function toggleCredit(id) {
+            expandedCredits.has(id) ? expandedCredits.delete(id) : expandedCredits.add(id);
+            renderCreditTable();
+        }
+
+        async function removeCredit(id) {
+            if (!confirm(`ลบเครดิต ${id}?\n(ลบได้เฉพาะเครดิตที่ยังไม่มีรายการตัดยอด)`)) return;
+            try {
+                await callGasApi('deleteCredit', { adminEmail: currentUser.email, creditId: id });
+                showToast('ลบเครดิตแล้ว');
+                await loadEntries();
+            } catch (err) { showToast(err.message, true); }
+        }
+
+        async function removeUsage(usageId) {
+            if (!confirm(`ยกเลิกรายการตัดยอด ${usageId}?\nยอดจะถูกคืนเข้าเครดิต และแถวนี้จะถูกลบออกจากตารางเครื่อง (รวมช่องติ๊ก/หมายเหตุของแถวนี้)`)) return;
+            try {
+                await callGasApi('deleteCreditUsage', { adminEmail: currentUser.email, usageId });
+                showToast('ยกเลิกรายการตัดยอดแล้ว');
+                await loadEntries();
+            } catch (err) { showToast(err.message, true); }
+        }
+
+        // ---------- Modal ----------
+        function field(label, control, extraCls = '') {
+            return `<label class="block ${extraCls}"><span class="block text-xs font-heading font-medium text-slate-600 mb-1">${label}</span>${control}</label>`;
+        }
+        function modalButtons(label) {
+            return `
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-heading text-sm hover:bg-slate-200">ยกเลิก</button>
+                    <button id="tl-modal-submit" type="submit" class="px-5 py-2 rounded-xl bg-mint-600 text-white font-heading text-sm hover:bg-mint-700 shadow-sm disabled:opacity-60">${label}</button>
+                </div>`;
+        }
+        function openModal(title, html, ctx) {
+            modalCtx = ctx;
+            document.getElementById('tl-modal-title').textContent = title;
+            document.getElementById('tl-modal-form').innerHTML = html;
+            document.getElementById('tl-modal').classList.remove('hidden');
+        }
+        function closeModal() {
+            document.getElementById('tl-modal').classList.add('hidden');
+            modalCtx = null;
+        }
+        const val = id => (document.getElementById(id)?.value ?? '').trim();
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
+
+        async function submitModal(e) {
+            e.preventDefault();
+            if (!modalCtx) return;
+            const btn = document.getElementById('tl-modal-submit');
+            const label = btn.textContent;
+            btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+            try {
+                if (modalCtx.type === 'createCredit') await submitCreateCredit();
+                else if (modalCtx.type === 'usage') await submitUsage();
+                closeModal();
+                await loadEntries();
+            } catch (err) {
+                showToast(err.message, true);
+                btn.disabled = false; btn.textContent = label;
+            }
+        }
+
+        // ----- สร้างเครดิต -----
+        function openCreateCreditModal() {
+            const anchored = new Set(credits.map(c => c.anchorJobCode).filter(Boolean));
+            const candidates = jobs.filter(j => !anchored.has(j.jobCode) && String(j.paymentStatus).toUpperCase() !== 'CREDIT');
+            const emails = [...new Set(jobs.map(j => j.ownerEmail).filter(Boolean))];
+            const html = `
+                <div class="rounded-xl bg-mint-50 border border-mint-100 p-3 text-xs text-mint-700 leading-relaxed">
+                    เลือก <b>งานที่ใช้ออกบิลเงินก้อน</b> เพื่อดึงข้อมูลลูกค้า ยอดเงิน และใบเสร็จมาให้อัตโนมัติ
+                    งานนั้นจะถูกตั้งเป็น "เงินมัดจำ" และ<b>ไม่ถูกคิดส่วนแบ่ง</b>ในตารางเครื่อง (ส่วนแบ่งจะคิดตอนตัดยอดตามเครื่องที่ทดสอบจริง)
+                </div>
+                ${field('งานที่ใช้ออกบิลเงินก้อน (ถ้ามี)', `
+                    <select id="cr-anchor" onchange="onAnchorChange()" class="${INPUT_CLS}">
+                        <option value="">— ไม่ระบุ (กรอกข้อมูลเอง) —</option>
+                        ${candidates.map(j => `<option value="${esc(j.jobCode)}">${esc(j.jobCode)} · ${j.instrument} · ${esc(j.customerName)} · ฿${fmt(j.grandTotal || j.paymentAmount)}${j.receiptNumber ? ' · ใบเสร็จ ' + esc(j.receiptNumber) : ''}</option>`).join('')}
+                    </select>`)}
+                <div class="grid sm:grid-cols-2 gap-4">
+                    ${field('อีเมลลูกค้า (ผูกกับบัญชีผู้ขอทดสอบ) *', `<input id="cr-email" type="email" required list="cr-email-list" class="${INPUT_CLS}"><datalist id="cr-email-list">${emails.map(e => `<option value="${esc(e)}">`).join('')}</datalist>`)}
+                    ${field('ชื่อลูกค้า', `<input id="cr-name" type="text" class="${INPUT_CLS}">`)}
+                    ${field('หน่วยงาน', `<input id="cr-org" type="text" class="${INPUT_CLS}">`)}
+                    ${field('อัตราค่าบริการ', `
+                        <select id="cr-rate" class="${INPUT_CLS}">
+                            <option value="1">อัตรา 1 (ภายใน)</option>
+                            <option value="2">อัตรา 2 (ภายนอก)</option>
+                            <option value="3">อัตรา 3 (ภายนอก)</option>
+                            <option value="4" selected>อัตรา 4 (ภายนอก)</option>
+                        </select>`)}
+                    ${field('ยอดเงินเครดิต (บาท) *', `<input id="cr-amount" type="number" min="0.01" step="0.01" required class="${INPUT_CLS}">`)}
+                    ${field('เลขที่ใบเสร็จรับเงิน', `<input id="cr-receipt-no" type="text" class="${INPUT_CLS}">`)}
+                    ${field('วันที่ใบเสร็จ (วว/ดด/ปปปป)', `<input id="cr-receipt-date" type="text" placeholder="เช่น 15/03/2568" class="${INPUT_CLS}">`)}
+                </div>
+                ${field('หมายเหตุ', `<textarea id="cr-note" rows="2" class="${INPUT_CLS}"></textarea>`)}
+                ${modalButtons('บันทึกเครดิต')}`;
+            openModal('สร้างเครดิตเงินโอนล่วงหน้า', html, { type: 'createCredit' });
+        }
+
+        function onAnchorChange() {
+            const j = jobs.find(x => x.jobCode === val('cr-anchor'));
+            if (!j) return;
+            setVal('cr-email', j.ownerEmail);
+            setVal('cr-name', j.customerName);
+            setVal('cr-org', j.organization);
+            setVal('cr-rate', String(j.rateNumber || 4));
+            setVal('cr-amount', round2(j.grandTotal || j.paymentAmount) || '');
+            setVal('cr-receipt-no', j.receiptNumber);
+            setVal('cr-receipt-date', j.receiptDate);
+        }
+
+        async function submitCreateCredit() {
+            const amount = Number(val('cr-amount'));
+            if (!val('cr-email')) throw new Error('กรุณาระบุอีเมลลูกค้า');
+            if (!(amount > 0)) throw new Error('กรุณาระบุยอดเงินเครดิตมากกว่า 0');
+            const res = await callGasApi('createCredit', {
+                adminEmail: currentUser.email,
+                anchorJobCode: val('cr-anchor'),
+                customerEmail: val('cr-email'),
+                customerName: val('cr-name'),
+                organization: val('cr-org'),
+                rateNumber: Number(val('cr-rate')) || 4,
+                depositAmount: amount,
+                receiptNumber: val('cr-receipt-no'),
+                receiptDate: val('cr-receipt-date'),
+                note: val('cr-note')
+            });
+            showToast(`สร้างเครดิต ${res.creditId} แล้ว`);
+        }
+
+        // ----- ตัดยอดเครดิต -----
+        function openUsageModal(creditId) {
+            const c = credits.find(x => x.creditId === creditId);
+            if (!c) return;
+            const opt = j => `<option value="${esc(j.jobCode)}">${esc(j.jobCode)} · ${j.instrument} · ${esc(j.customerName)} · ${j.sampleCount || 0} ตัวอย่าง${j.grandTotal ? ' · ฿' + fmt(j.grandTotal) : ''}${String(j.paymentStatus).toUpperCase() === 'CREDIT' ? ' · (ตัดเครดิตแล้วบางส่วน)' : ''}</option>`;
+            const mine = jobs.filter(j => j.ownerEmail === c.customerEmail);
+            const others = jobs.filter(j => j.ownerEmail !== c.customerEmail);
+            const html = `
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 col-span-3 sm:col-span-1">
+                        <p class="text-[11px] text-slate-500 font-heading">ลูกค้า</p>
+                        <p class="font-heading font-semibold text-navy-900 text-sm truncate">${esc(c.customerName) || esc(c.customerEmail)}</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                        <p class="text-[11px] text-slate-500 font-heading">ยอดเครดิต</p>
+                        <p class="font-heading font-semibold text-navy-900 text-sm">฿${fmt(c.depositAmount)}</p>
+                    </div>
+                    <div class="rounded-xl bg-mint-50 border border-mint-100 p-3">
+                        <p class="text-[11px] text-mint-700 font-heading">คงเหลือ</p>
+                        <p class="font-heading font-bold text-mint-700 text-sm">฿${fmt(c.remaining)}</p>
+                    </div>
+                </div>
+                ${field('เลขที่คำขอที่ส่งตัวอย่างมา', `
+                    <select id="u-job" onchange="onUsageJobChange()" class="${INPUT_CLS}">
+                        <option value="">— ไม่ระบุเลขที่คำขอ (กรอกรายละเอียดเอง) —</option>
+                        ${mine.length ? `<optgroup label="คำขอของลูกค้ารายนี้">${mine.map(opt).join('')}</optgroup>` : ''}
+                        ${others.length ? `<optgroup label="คำขออื่นๆ">${others.map(opt).join('')}</optgroup>` : ''}
+                    </select>
+                    <p id="u-jobinfo" class="text-[11px] text-slate-500 mt-1"></p>`)}
+                <div class="grid sm:grid-cols-3 gap-4">
+                    ${field('เครื่องที่ทดสอบจริง *', `
+                        <select id="u-inst" required onchange="updateUsagePreview()" class="${INPUT_CLS}">
+                            <option value="">— เลือก —</option>
+                            ${INSTRUMENTS.map(k => `<option value="${k}">${k}</option>`).join('')}
+                        </select>`)}
+                    ${field('จำนวนตัวอย่าง', `<input id="u-samples" type="number" min="0" step="1" oninput="onUsageSamplesChange()" class="${INPUT_CLS}">`)}
+                    ${field('วันที่ตัดยอด', `<input id="u-date" type="date" value="${todayIso()}" class="${INPUT_CLS}">`)}
+                </div>
+                ${field('รายการวิเคราะห์', `<input id="u-items" type="text" class="${INPUT_CLS}">`)}
+                <div class="grid sm:grid-cols-2 gap-4">
+                    ${field('ยอดเงินที่ตัด (บาท) *', `<input id="u-amount" type="number" min="0.01" step="0.01" required oninput="updateUsagePreview()" class="${INPUT_CLS}">`)}
+                    ${field('หมายเหตุ', `<input id="u-note" type="text" class="${INPUT_CLS}">`)}
+                </div>
+                <div id="u-preview"></div>
+                ${modalButtons('ยืนยันตัดยอด')}`;
+            openModal(`ตัดยอดเครดิต ${creditId}`, html, { type: 'usage', creditId, unitPrice: 0, rate: c.rateNumber });
+            updateUsagePreview();
+        }
+
+        function onUsageJobChange() {
+            const c = credits.find(x => x.creditId === modalCtx.creditId);
+            const j = jobs.find(x => x.jobCode === val('u-job'));
+            const info = document.getElementById('u-jobinfo');
+            if (!j) {
+                modalCtx.unitPrice = 0; modalCtx.rate = c.rateNumber;
+                info.textContent = '';
+                updateUsagePreview();
+                return;
+            }
+            const total = Number(j.grandTotal || j.paymentAmount) || 0;
+            const usedForJob = sumBy(usages.filter(u => u.refJobCode === j.jobCode), 'amount');
+            modalCtx.unitPrice = total > 0 && j.sampleCount > 0 ? total / j.sampleCount : 0;
+            modalCtx.rate = j.rateNumber || c.rateNumber;
+            setVal('u-inst', j.instrument);
+            setVal('u-items', j.testItems);
+            setVal('u-samples', j.sampleCount || '');
+            setVal('u-amount', round2(Math.max(0, Math.min(total - usedForJob, Number(c.remaining) || 0))) || '');
+            info.innerHTML = total > 0
+                ? `ค่าบริการตามใบแจ้ง ฿${fmt(total)} (${j.sampleCount || 0} ตัวอย่าง${modalCtx.unitPrice ? ` ≈ ฿${fmt(modalCtx.unitPrice)}/ตัวอย่าง` : ''})${usedForJob ? ` · ตัดไปแล้ว ฿${fmt(usedForJob)}` : ''} · แก้จำนวนตัวอย่างเพื่อคำนวณยอดใหม่ได้`
+                : 'งานนี้ยังไม่มีใบแจ้งค่าบริการ กรุณากรอกยอดเงินเอง';
+            updateUsagePreview();
+        }
+
+        function onUsageSamplesChange() {
+            const n = Number(val('u-samples')) || 0;
+            if (modalCtx?.unitPrice > 0 && n > 0) setVal('u-amount', round2(modalCtx.unitPrice * n));
+            updateUsagePreview();
+        }
+
+        function updateUsagePreview() {
+            const box = document.getElementById('u-preview');
+            if (!box || !modalCtx) return;
+            const c = credits.find(x => x.creditId === modalCtx.creditId);
+            const amount = Number(val('u-amount')) || 0;
+            const type = rateType(modalCtx.rate);
+            const after = (Number(c.remaining) || 0) - amount;
+            const inst = val('u-inst') || '—';
+            box.innerHTML = `
+                <div class="rounded-xl border ${after < -0.004 ? 'border-rose-300 bg-rose-50' : 'border-slate-200 bg-slate-50'} p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <p class="font-heading text-sm text-navy-900">ส่วนแบ่งเข้าเครื่อง ${inst !== '—' ? instBadge(inst) : '—'} <span class="text-xs text-slate-500">(${type === 'INTERNAL' ? 'ภายใน' : 'ภายนอก'} · อัตรา ${esc(modalCtx.rate)})</span></p>
+                        <p class="font-heading text-sm">คงเหลือหลังตัด <b class="${after < -0.004 ? 'text-rose-600' : 'text-mint-700'}">฿${fmt(after)}</b></p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-white rounded-lg border border-slate-200 p-2"><p class="text-[10px] text-slate-500">เจ้าหน้าที่วิเคราะห์ (${PCT.analyst[type] * 100}%)</p><p class="font-heading font-semibold text-sm">฿${fmt(amount * PCT.analyst[type])}</p></div>
+                        <div class="bg-white rounded-lg border border-slate-200 p-2"><p class="text-[10px] text-slate-500">ธุรการ (${PCT.admin[type] * 100}%)</p><p class="font-heading font-semibold text-sm">฿${fmt(amount * PCT.admin[type])}</p></div>
+                        <div class="bg-white rounded-lg border border-slate-200 p-2"><p class="text-[10px] text-slate-500">รองหัวหน้าภาค (${PCT.advisor[type] * 100}%)</p><p class="font-heading font-semibold text-sm">฿${fmt(amount * PCT.advisor[type])}</p></div>
+                    </div>
+                    ${after < -0.004 ? '<p class="text-xs text-rose-600 mt-2 font-heading">ยอดที่ตัดเกินยอดคงเหลือ</p>' : ''}
+                </div>`;
+        }
+
+        async function submitUsage() {
+            const c = credits.find(x => x.creditId === modalCtx.creditId);
+            const amount = Number(val('u-amount'));
+            if (!val('u-inst')) throw new Error('กรุณาเลือกเครื่องที่ทดสอบจริง');
+            if (!(amount > 0)) throw new Error('กรุณาระบุยอดเงินที่ตัดมากกว่า 0');
+            if (amount > (Number(c.remaining) || 0) + 0.004) throw new Error('ยอดที่ตัดเกินยอดเครดิตคงเหลือ');
+            const res = await callGasApi('addCreditUsage', {
+                adminEmail: currentUser.email,
+                creditId: c.creditId,
+                refJobCode: val('u-job'),
+                instrument: val('u-inst'),
+                testItems: val('u-items'),
+                sampleCount: Number(val('u-samples')) || 0,
+                amount,
+                usageDate: val('u-date'),
+                note: val('u-note')
+            });
+            expandedCredits.add(c.creditId);
+            showToast(`ตัดยอดแล้ว · คงเหลือ ฿${fmt(res.remaining)}`);
+        }
+
         // ---------- Init ----------
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalCtx) closeModal(); });
+
         document.addEventListener('DOMContentLoaded', () => {
             loadCurrentSession();
             if (!currentUser || currentUser.role !== 'admin') {
