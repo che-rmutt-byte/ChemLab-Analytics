@@ -740,7 +740,8 @@
                         </div>
                     </div>
                 </div>
-
+                <!-- เครดิตเงินโอนล่วงหน้า (ฝั่งผู้ขอทดสอบ) -->
+                <div id="customer-credit-panel" class="hidden"></div>
                 <!-- รายการการ์ดคำขอทดสอบ -->
                 <div id="history-cards-container" class="space-y-6">
                     <!-- เติมการ์ดงานผ่าน JavaScript -->
@@ -3209,7 +3210,91 @@
             adminSelectedTab = 'ALL';
             showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
         }
-
+        // ===== เครดิตเงินโอนล่วงหน้า (ฝั่งผู้ขอทดสอบ) =====
+        let myCreditData = null;
+        
+        async function fetchMyCredits() {
+            if (!currentUser || currentUser.role === 'admin') { myCreditData = null; return; }
+            try {
+                const res = await callGasApi('getMyCredits', { email: currentUser.email });
+                myCreditData = res && res.success !== false ? res : null;
+            } catch (err) {
+                console.error('Fetch credits failed:', err);
+                myCreditData = null;
+            }
+        }
+        
+        function renderCustomerCreditPanel() {
+            const panel = document.getElementById('customer-credit-panel');
+            if (!panel) return;
+            const d = myCreditData;
+            if (!d || !Array.isArray(d.credits) || d.credits.length === 0) {
+                panel.classList.add('hidden');
+                panel.innerHTML = '';
+                return;
+            }
+            const money = n => (Number(n) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const e = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const dateText = s => {
+                const str = String(s || '').trim();
+                let m = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+                if (m) return `${m[3].padStart(2, '0')}/${m[2].padStart(2, '0')}/${+m[1] + 543}`;
+                return e(str) || '-';
+            };
+            const total = Number(d.totalCredit) || 0;
+            const used = Number(d.totalUsed) || 0;
+            const remain = Number(d.totalRemaining) || 0;
+            const pct = total > 0 ? Math.min(100, used / total * 100) : 0;
+            const list = (d.usages || []).slice().reverse();
+        
+            panel.classList.remove('hidden');
+            panel.innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="bg-navy-900 px-5 py-4">
+                        <p class="font-heading text-white font-semibold">เครดิตเงินโอนล่วงหน้า</p>
+                        <p class="text-xs text-mint-400">ยอดที่ชำระไว้ล่วงหน้า ระบบจะตัดยอดตามจำนวนตัวอย่างที่ส่งวิเคราะห์จริง</p>
+                    </div>
+                    <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="rounded-2xl border border-slate-200 p-5">
+                            <p class="text-sm text-slate-500 font-heading">ยอดเงินเครดิตทั้งหมด</p>
+                            <p class="mt-1 font-heading text-3xl font-bold text-navy-900">฿${money(total)}</p>
+                            <p class="text-xs text-slate-400 mt-1">จาก ${d.credits.length} รายการโอน${d.credits.length ? ' · ใบเสร็จ ' + d.credits.map(c => e(c.receiptNumber) || '-').join(', ') : ''}</p>
+                        </div>
+                        <div class="rounded-2xl border p-5 ${remain > 0 ? 'border-mint-400 bg-mint-50' : 'border-rose-200 bg-rose-50'}">
+                            <p class="text-sm font-heading ${remain > 0 ? 'text-mint-700' : 'text-rose-600'}">ยอดเงินคงเหลือ</p>
+                            <p class="mt-1 font-heading text-3xl font-bold ${remain > 0 ? 'text-mint-700' : 'text-rose-600'}">฿${money(remain)}</p>
+                            <p class="text-xs text-slate-500 mt-1">ใช้ไปแล้ว ฿${money(used)}</p>
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5">
+                        <div class="h-2.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-mint-500" style="width:${pct.toFixed(1)}%"></div></div>
+                        <p class="text-xs text-slate-400 mt-1">ใช้เครดิตไปแล้ว ${pct.toFixed(0)}%</p>
+                    </div>
+                    <details class="border-t border-slate-100">
+                        <summary class="px-5 py-3 cursor-pointer font-heading text-sm text-navy-900 hover:bg-slate-50">ประวัติการตัดยอด (${list.length} รายการ)</summary>
+                        <div class="px-5 pb-5 overflow-x-auto">
+                            ${list.length ? `
+                            <table class="w-full text-sm min-w-[600px]">
+                                <thead><tr class="text-left text-xs text-slate-500 font-heading border-b border-slate-200">
+                                    <th class="py-2 pr-3">วันที่</th><th class="py-2 pr-3">เครื่อง</th><th class="py-2 pr-3">เลขที่คำขอ</th>
+                                    <th class="py-2 pr-3">รายการวิเคราะห์</th><th class="py-2 pr-3 text-center">ตัวอย่าง</th><th class="py-2 text-right">ยอดที่ตัด</th>
+                                </tr></thead>
+                                <tbody>
+                                    ${list.map(u => `
+                                        <tr class="border-b border-slate-100">
+                                            <td class="py-2 pr-3 whitespace-nowrap">${dateText(u.usageDate)}</td>
+                                            <td class="py-2 pr-3"><span class="px-2 py-0.5 rounded-full bg-navy-900 text-white text-xs font-heading">${e(u.instrument)}</span></td>
+                                            <td class="py-2 pr-3 whitespace-nowrap">${e(u.refJobCode) || '-'}</td>
+                                            <td class="py-2 pr-3">${e(u.testItems) || '-'}</td>
+                                            <td class="py-2 pr-3 text-center">${u.sampleCount || '-'}</td>
+                                            <td class="py-2 text-right font-semibold text-navy-900 whitespace-nowrap">฿${money(u.amount)}</td>
+                                        </tr>`).join('')}
+                                </tbody>
+                            </table>` : '<p class="text-sm text-slate-400 py-3">ยังไม่มีการตัดยอด</p>'}
+                        </div>
+                    </details>
+                </div>`;
+        }
         // ---------------------------------------------------------------------
         // 7.2 ดึงข้อมูลคำขอทดสอบจาก Google Sheets และแสดงผล 9 ขั้นตอน
         // ---------------------------------------------------------------------
@@ -3223,6 +3308,7 @@
                     role: currentUser.role
                 });
                 requestsCache = Array.isArray(res.requests) ? res.requests : [];
+                await fetchMyCredits();
                 updateSavedCountBadge();
                 if (showNotify) showToast('อัปเดตข้อมูลล่าสุดจาก Google Sheets แล้ว', 'success');
             } catch (err) {
@@ -3338,10 +3424,13 @@
                 } else {
                     financeSubWrap.classList.add('hidden');
                 }
+            if (isAdmin) {
+                document.getElementById('customer-credit-panel')?.classList.add('hidden');
             } else {
                 subtitle.textContent = `รายการคำขอทดสอบของ ${currentUser.name} (${currentUser.email}) — ติดตามสถานะทั้ง 9 ขั้นตอนและดาวน์โหลดเอกสารได้ตลอดเวลา`;
                 adminControls.classList.add('hidden');
                 if (financeSubWrap) financeSubWrap.classList.add('hidden');
+                renderCustomerCreditPanel();
             }
 
             if (isLoadingRequests) {
