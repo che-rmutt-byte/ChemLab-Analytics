@@ -1444,9 +1444,28 @@ async function generateInvoicePdf(rec, returnBytesOnly = false) {
     const url = URL.createObjectURL(new Blob([pdfBytes], { type: 'application/pdf' }));
     triggerFileDownload(url, `ใบแจ้งหนี้_${rec.jobCode}.pdf`);
     setTimeout(() => URL.revokeObjectURL(url), 2000);
+    if (typeof XLSX !== 'undefined') {
+        const wsData = [
+            ["ใบแจ้งหนี้ / INVOICE", "", "", ""],
+            ["รหัสงาน:", rec.jobCode, "วันที่:", rec.createdAt || ''],
+            ["ลูกค้า:", rec.fullName, "หน่วยงาน:", rec.organization || ''],
+            ["", "", "", ""],
+            ["รายการ", "จำนวน", "ราคา/หน่วย", "ราคารวม"]
+        ];
+        if (rec.serviceFee && Array.isArray(rec.serviceFee.items)) {
+            rec.serviceFee.items.forEach(it => {
+                wsData.push([it.name || '', it.qty || 1, it.unitPrice || 0, it.total || 0]);
+            });
+            wsData.push(["", "", "รวมทั้งสิ้น", rec.serviceFee.grandTotal || 0]);
+        }
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(wsData);
+        XLSX.utils.book_append_sheet(wb, ws, "Invoice");
+        XLSX.writeFile(wb, `ใบแจ้งหนี้_${rec.jobCode}.xlsx`);
+    }
     showToast(`ดาวน์โหลดใบแจ้งหนี้ (${rec.jobCode}) เรียบร้อยแล้ว`, 'success');
 }
-
+    
 function drawDebugGrid(page, font, rgb) {
     const { width, height } = page.getSize();
     const red = rgb(0.9, 0.15, 0.15);
