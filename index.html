@@ -4945,891 +4945,459 @@
     (function () {
 
         'use strict';
-
-
         const $ = id => document.getElementById(id);
-
         const INPUT_CLS = 'w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-mint-500 focus:ring-2 focus:ring-mint-500/20 outline-none text-slate-800';
-
         const BTN_CLS = 'w-full py-3 rounded-xl bg-navy-900 hover:bg-mint-600 text-white font-heading font-semibold text-sm shadow-md transition-colors disabled:opacity-60';
-
         const PW_MIN = 6;
-
         const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
         const KEY_ICON = '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>';
-
-
         const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-
         const money = n => (Number(n) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
         const notify = (msg, type) => (typeof showToast === 'function' ? showToast(msg, type || 'success') : alert(msg));
-
         const getUser = () => (typeof currentUser !== 'undefined' ? currentUser : null);
-
-
         function thaiDate(s) {
-
             const str = String(s || '').trim();
-
             let m = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-
             if (m) return `${m[3].padStart(2, '0')}/${m[2].padStart(2, '0')}/${+m[1] + 543}`;
-
             m = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-
             if (m) { let y = +m[3]; if (y < 2400) y += 543; return `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}/${y}`; }
-
             return esc(str) || '-';
-
         }
 
-
         // =============================================================
-
         // 1) เครดิตเงินโอนล่วงหน้า (ฝั่งลูกค้า)
-
         // =============================================================
-
         let myCreditData = null;
-
-
         window.fetchMyCredits = async function () {
-
             const u = getUser();
-
             if (!u || u.role === 'admin') { myCreditData = null; return; }
-
             try {
-
                 myCreditData = await callGasApi('getMyCredits', { email: u.email });
-
             } catch (err) {
-
                 console.error('โหลดข้อมูลเครดิตไม่สำเร็จ:', err);
-
                 myCreditData = null;
-
             }
-
         };
-
-
         window.renderCustomerCreditPanel = function () {
-
             const panel = $('customer-credit-panel');
-
             if (!panel) return;
-
             const u = getUser();
-
-            const d = myCreditData;
-
-            if (!u || u.role === 'admin' || !d) {
-
+            const d = myCreditData;      
+            // ถ้าไม่มีข้อมูลเครดิต หรือเครดิตเป็น 0 รายการ ให้ซ่อนกล่องทันที ไม่แสดงผลใดๆ
+            const credits = Array.isArray(d?.credits) ? d.credits : [];
+            if (!u || u.role === 'admin' || !d || credits.length === 0) {
                 panel.classList.add('hidden');
-
                 panel.innerHTML = '';
-
                 return;
-
             }
-
-
-            const credits = Array.isArray(d.credits) ? d.credits : [];
-
             const usages = Array.isArray(d.usages) ? d.usages.slice().reverse() : [];
-
             const total = Number(d.totalCredit) || 0;
-
             const used = Number(d.totalUsed) || 0;
-
             const remain = Number(d.totalRemaining) || 0;
-
             const pct = total > 0 ? Math.min(100, used / total * 100) : 0;
-
-            const hasCredit = credits.length > 0;
-
-            const remainTone = !hasCredit ? 'border-slate-200 bg-slate-50 text-slate-500'
-
-                : remain > 0.004 ? 'border-mint-400 bg-mint-50 text-mint-700'
-
-                : 'border-rose-200 bg-rose-50 text-rose-600';
-
+            const remainTone = remain > 0.004 ? 'border-mint-400 bg-mint-50 text-mint-700' : 'border-rose-200 bg-rose-50 text-rose-600';
 
             panel.classList.remove('hidden');
-
             panel.innerHTML = `
-
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-6">
-
                     <div class="bg-gradient-to-r from-navy-900 to-navy-800 px-5 py-4 flex flex-wrap items-center justify-between gap-2">
-
                         <div>
-
                             <p class="font-heading text-white font-semibold">เครดิตเงินโอนล่วงหน้าของฉัน</p>
-
                             <p class="text-xs text-mint-300">ยอดที่ชำระไว้ล่วงหน้า ระบบจะตัดยอดตามจำนวนตัวอย่างที่ส่งวิเคราะห์จริง</p>
-
                         </div>
-
                         <span class="px-3 py-1 rounded-full bg-white/10 text-white text-xs font-heading">${esc(u.email)}</span>
-
                     </div>
-
 
                     <div class="p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
-
                         <div class="rounded-2xl border border-slate-200 p-5">
-
                             <p class="text-sm text-slate-500 font-heading">ยอดเงินเครดิตทั้งหมด</p>
-
                             <p class="mt-1 font-heading text-2xl sm:text-3xl font-bold text-navy-900">฿${money(total)}</p>
-
-                            <p class="text-xs text-slate-400 mt-1">${hasCredit ? `จาก ${credits.length} รายการโอน` : 'ยังไม่มีรายการโอนล่วงหน้า'}</p>
-
+                            <p class="text-xs text-slate-400 mt-1">จาก ${credits.length} รายการโอน</p>
                         </div>
-
                         <div class="rounded-2xl border border-slate-200 p-5">
-
                             <p class="text-sm text-slate-500 font-heading">ใช้ไปแล้ว</p>
-
                             <p class="mt-1 font-heading text-2xl sm:text-3xl font-bold text-indigo-700">฿${money(used)}</p>
-
                             <p class="text-xs text-slate-400 mt-1">${usages.length} ครั้งที่ตัดยอด</p>
-
                         </div>
-
                         <div class="rounded-2xl border p-5 ${remainTone}">
-
                             <p class="text-sm font-heading">ยอดเงินคงเหลือ</p>
-
                             <p class="mt-1 font-heading text-2xl sm:text-3xl font-bold">฿${money(remain)}</p>
-
-                            <p class="text-xs mt-1 opacity-80">${!hasCredit ? 'ติดต่อเจ้าหน้าที่การเงินหากต้องการชำระล่วงหน้า' : remain > 0.004 ? 'พร้อมใช้สำหรับส่งตัวอย่างครั้งถัดไป' : 'เครดิตถูกใช้ครบแล้ว'}</p>
-
+                            <p class="text-xs mt-1 opacity-80">${remain > 0.004 ? 'พร้อมใช้สำหรับส่งตัวอย่างครั้งถัดไป' : 'เครดิตถูกใช้ครบแล้ว'}</p>
                         </div>
-
                     </div>
-
-
-                    ${hasCredit ? `
 
                     <div class="px-5 pb-4">
-
                         <div class="h-2.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full ${pct >= 99.99 ? 'bg-rose-500' : 'bg-mint-500'}" style="width:${pct.toFixed(1)}%"></div></div>
-
                         <p class="text-xs text-slate-400 mt-1">ใช้เครดิตไปแล้ว ${pct.toFixed(0)}%</p>
-
                     </div>
 
-
                     <details class="border-t border-slate-100">
-
                         <summary class="px-5 py-3 cursor-pointer font-heading text-sm text-navy-900 hover:bg-slate-50">รายการเงินโอนล่วงหน้า (${credits.length} รายการ)</summary>
-
                         <div class="px-5 pb-5 overflow-x-auto">
-
                             <table class="w-full text-sm min-w-[560px]">
-
                                 <thead><tr class="text-left text-xs text-slate-500 font-heading border-b border-slate-200">
-
                                     <th class="py-2 pr-3">วันที่ใบเสร็จ</th><th class="py-2 pr-3">เลขที่ใบเสร็จ</th>
-
                                     <th class="py-2 pr-3 text-right">ยอดโอน</th><th class="py-2 pr-3 text-right">ใช้ไป</th><th class="py-2 text-right">คงเหลือ</th>
-
                                 </tr></thead>
-
                                 <tbody>
-
                                     ${credits.map(c => `
-
                                         <tr class="border-b border-slate-100">
-
                                             <td class="py-2 pr-3 whitespace-nowrap">${thaiDate(c.receiptDate)}</td>
-
                                             <td class="py-2 pr-3 whitespace-nowrap">${esc(c.receiptNumber) || '-'}</td>
-
                                             <td class="py-2 pr-3 text-right whitespace-nowrap">฿${money(c.depositAmount)}</td>
-
                                             <td class="py-2 pr-3 text-right whitespace-nowrap">฿${money(c.usedAmount)}</td>
-
-                                            <td class="py-2 text-right whitespace-nowrap font-semibold ${Number(c.remaining) > 0.004 ? 'text-mint-700' : 'text-rose-600'}">฿${money(c.remaining)}</td>
-
+                                            <td class="py-2 pr-3 text-right whitespace-nowrap font-semibold ${Number(c.remaining) > 0.004 ? 'text-mint-700' : 'text-rose-600'}">฿${money(c.remaining)}</td>
                                         </tr>`).join('')}
-
                                 </tbody>
-
                             </table>
-
                         </div>
-
                     </details>
 
-
                     <details class="border-t border-slate-100">
-
                         <summary class="px-5 py-3 cursor-pointer font-heading text-sm text-navy-900 hover:bg-slate-50">ประวัติการตัดยอด (${usages.length} รายการ)</summary>
-
                         <div class="px-5 pb-5 overflow-x-auto">
-
                             ${usages.length ? `
-
                             <table class="w-full text-sm min-w-[600px]">
-
                                 <thead><tr class="text-left text-xs text-slate-500 font-heading border-b border-slate-200">
-
                                     <th class="py-2 pr-3">วันที่</th><th class="py-2 pr-3">เครื่อง</th><th class="py-2 pr-3">เลขที่คำขอ</th>
-
                                     <th class="py-2 pr-3">รายการวิเคราะห์</th><th class="py-2 pr-3 text-center">ตัวอย่าง</th><th class="py-2 text-right">ยอดที่ตัด</th>
-
                                 </tr></thead>
-
                                 <tbody>
-
                                     ${usages.map(x => `
-
                                         <tr class="border-b border-slate-100">
-
                                             <td class="py-2 pr-3 whitespace-nowrap">${thaiDate(x.usageDate)}</td>
-
                                             <td class="py-2 pr-3"><span class="px-2 py-0.5 rounded-full bg-navy-900 text-white text-xs font-heading">${esc(x.instrument)}</span></td>
-
                                             <td class="py-2 pr-3 whitespace-nowrap">${esc(x.refJobCode) || '-'}</td>
-
                                             <td class="py-2 pr-3">${esc(x.testItems) || '-'}</td>
-
                                             <td class="py-2 pr-3 text-center">${x.sampleCount || '-'}</td>
-
                                             <td class="py-2 text-right font-semibold text-navy-900 whitespace-nowrap">฿${money(x.amount)}</td>
-
                                         </tr>`).join('')}
-
                                 </tbody>
-
                             </table>` : '<p class="text-sm text-slate-400 py-3">ยังไม่มีการตัดยอด</p>'}
-
                         </div>
-
-                    </details>` : ''}
-
+                    </details>
                 </div>`;
-
         };
-
-
         // =============================================================
-
         // 2) ลืมรหัสผ่าน (ยืนยันตัวตนด้วยรหัส OTP ทางอีเมล)
-
         // =============================================================
 
         let fpEmail = '';
-
         let cooldownTimer = null;
-
-
         function authError(msg) {
-
             if (typeof showAuthError === 'function') showAuthError(msg); else alert(msg);
-
         }
-
         function hideAuthError() { $('auth-error-box')?.classList.add('hidden'); }
-
-
         function injectForgotUI() {
-
             const loginForm = $('login-form');
-
             const pw = $('loginPassword');
-
             if (!loginForm || !pw || $('clx-forgot-panel')) return;
-
-
+            
             // ลิงก์ "ลืมรหัสผ่าน?" ใต้ช่องรหัสผ่าน
-
             const linkRow = document.createElement('div');
-
             linkRow.className = 'flex justify-end -mt-2';
-
             linkRow.innerHTML = '<button type="button" onclick="clxShowForgot()" class="text-xs font-heading font-semibold text-mint-600 hover:text-mint-700 hover:underline">ลืมรหัสผ่าน?</button>';
-
             pw.parentElement.after(linkRow);
 
-
             // หน้าลืมรหัสผ่าน (2 ขั้นตอน)
-
             const panel = document.createElement('div');
-
             panel.id = 'clx-forgot-panel';
-
             panel.className = 'hidden space-y-4';
-
             panel.innerHTML = `
-
                 <div>
-
                     <h4 class="font-heading font-semibold text-navy-900">ลืมรหัสผ่าน</h4>
 
                     <p class="text-xs text-slate-500 mt-1">ยืนยันตัวตนด้วยรหัส 6 หลักที่ระบบส่งไปยังอีเมลที่ใช้สมัคร</p>
-
                 </div>
-
-
+                
                 <div class="flex items-center gap-2 text-[11px] font-heading">
-
                     <span id="clx-fp-dot1" class="px-2.5 py-1 rounded-full bg-navy-900 text-white">1. ขอรหัสยืนยัน</span>
-
                     <span class="text-slate-300">→</span>
-
                     <span id="clx-fp-dot2" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">2. ตั้งรหัสผ่านใหม่</span>
-
                 </div>
-
 
                 <form id="clx-fp-step1" class="space-y-4" novalidate>
-
                     <div>
-
                         <label for="clx-fp-email" class="block text-sm font-medium text-slate-700 mb-1">อีเมลที่ใช้สมัคร</label>
-
                         <input type="email" id="clx-fp-email" required placeholder="name@example.com" class="${INPUT_CLS}">
-
                     </div>
-
                     <button type="submit" id="clx-fp-send-btn" class="${BTN_CLS}">ส่งรหัสยืนยันไปที่อีเมล</button>
-
                 </form>
-
 
                 <form id="clx-fp-step2" class="hidden space-y-4" novalidate>
-
                     <div id="clx-fp-info" class="p-3 rounded-xl bg-mint-50 border border-mint-100 text-mint-700 text-xs leading-relaxed"></div>
-
                     <div>
-
                         <label for="clx-fp-otp" class="block text-sm font-medium text-slate-700 mb-1">รหัสยืนยัน 6 หลัก</label>
-
                         <input type="text" id="clx-fp-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"
-
                             class="${INPUT_CLS} text-center text-xl tracking-[0.5em] font-heading font-bold">
-
                     </div>
-
                     <div>
-
                         <label for="clx-fp-new" class="block text-sm font-medium text-slate-700 mb-1">รหัสผ่านใหม่ (อย่างน้อย ${PW_MIN} ตัว)</label>
-
                         <input type="password" id="clx-fp-new" autocomplete="new-password" class="${INPUT_CLS}">
-
                     </div>
-
                     <div>
-
                         <label for="clx-fp-confirm" class="block text-sm font-medium text-slate-700 mb-1">ยืนยันรหัสผ่านใหม่</label>
-
                         <input type="password" id="clx-fp-confirm" autocomplete="new-password" class="${INPUT_CLS}">
-
                     </div>
-
                     <button type="submit" id="clx-fp-reset-btn" class="${BTN_CLS}">ตั้งรหัสผ่านใหม่</button>
-
                     <div class="flex items-center justify-between text-xs">
-
                         <span class="text-slate-500">ไม่ได้รับอีเมล?</span>
-
                         <button type="button" id="clx-fp-resend" onclick="clxResendOtp()" class="font-heading font-semibold text-mint-600 hover:underline disabled:text-slate-400 disabled:no-underline">ส่งรหัสอีกครั้ง</button>
-
                     </div>
-
                 </form>
 
-
                 <button type="button" onclick="clxBackToLogin()" class="w-full py-2 rounded-xl text-slate-500 hover:text-navy-900 hover:bg-slate-50 font-heading text-xs font-semibold">← กลับไปหน้าเข้าสู่ระบบ</button>`;
-
             loginForm.after(panel);
 
-
             $('clx-fp-step1').addEventListener('submit', e => { e.preventDefault(); sendOtp($('clx-fp-email').value); });
-
             $('clx-fp-step2').addEventListener('submit', e => { e.preventDefault(); submitReset(); });
-
             $('clx-fp-otp').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
-
         }
-
 
         function setFpStep(step) {
-
             $('clx-fp-step1').classList.toggle('hidden', step !== 1);
-
             $('clx-fp-step2').classList.toggle('hidden', step !== 2);
-
             $('clx-fp-dot1').className = `px-2.5 py-1 rounded-full ${step === 1 ? 'bg-navy-900 text-white' : 'bg-mint-100 text-mint-700'}`;
-
             $('clx-fp-dot2').className = `px-2.5 py-1 rounded-full ${step === 2 ? 'bg-navy-900 text-white' : 'bg-slate-100 text-slate-500'}`;
-
         }
-
 
         function hideForgot() {
-
             const panel = $('clx-forgot-panel');
-
             if (!panel) return;
-
             panel.classList.add('hidden');
-
             setFpStep(1);
-
             ['clx-fp-otp', 'clx-fp-new', 'clx-fp-confirm'].forEach(id => { if ($(id)) $(id).value = ''; });
-
         }
-
 
         window.clxShowForgot = function (prefillEmail) {
-
             injectForgotUI();
-
             hideAuthError();
-
             $('login-form')?.classList.add('hidden');
-
             $('register-form')?.classList.add('hidden');
-
             $('clx-forgot-panel').classList.remove('hidden');
-
             setFpStep(1);
-
             $('clx-fp-email').value = prefillEmail || $('loginEmail')?.value.trim() || '';
-
             $('clx-fp-email').focus();
-
         };
-
 
         window.clxBackToLogin = function () {
-
             hideForgot();
-
             if (typeof switchAuthTab === 'function') switchAuthTab('login');
-
         };
 
-
         function startCooldown(sec) {
-
             const btn = $('clx-fp-resend');
-
             if (!btn) return;
-
             clearInterval(cooldownTimer);
-
             let left = sec;
-
             btn.disabled = true;
-
             btn.textContent = `ส่งรหัสอีกครั้ง (${left})`;
-
             cooldownTimer = setInterval(() => {
-
                 left--;
-
                 if (left <= 0) {
-
                     clearInterval(cooldownTimer);
-
                     btn.disabled = false;
-
                     btn.textContent = 'ส่งรหัสอีกครั้ง';
-
                 } else {
-
                     btn.textContent = `ส่งรหัสอีกครั้ง (${left})`;
-
                 }
-
             }, 1000);
-
         }
-
 
         async function sendOtp(rawEmail) {
-
             const email = String(rawEmail || '').trim().toLowerCase();
-
             if (!EMAIL_RE.test(email)) return authError('กรุณากรอกอีเมลให้ถูกต้อง');
-
             const btn = $('clx-fp-send-btn');
-
             btn.disabled = true; btn.textContent = 'กำลังส่งรหัส...';
-
             hideAuthError();
-
             try {
-
                 const res = await callGasApi('requestPasswordReset', { email });
-
                 fpEmail = email;
-
                 $('clx-fp-info').innerHTML = `${esc(res.message || 'ส่งรหัสยืนยันแล้ว')}<br><b>${esc(email)}</b>`;
-
                 setFpStep(2);
-
                 startCooldown(60);
-
                 $('clx-fp-otp').focus();
-
             } catch (err) {
-
                 authError(err.message || 'ส่งรหัสยืนยันไม่สำเร็จ');
-
             } finally {
-
                 btn.disabled = false; btn.textContent = 'ส่งรหัสยืนยันไปที่อีเมล';
-
             }
-
         }
-
 
         window.clxResendOtp = function () { if (fpEmail) sendOtp(fpEmail); };
 
-
         async function submitReset() {
-
             const otp = $('clx-fp-otp').value.replace(/\D/g, '');
-
             const pw1 = $('clx-fp-new').value;
-
             const pw2 = $('clx-fp-confirm').value;
-
             if (otp.length !== 6) return authError('กรุณากรอกรหัสยืนยัน 6 หลักจากอีเมล');
-
             if (pw1.length < PW_MIN) return authError(`รหัสผ่านใหม่ต้องมีอย่างน้อย ${PW_MIN} ตัวอักษร`);
-
             if (pw1 !== pw2) return authError('รหัสผ่านใหม่และการยืนยันไม่ตรงกัน');
 
-
             const btn = $('clx-fp-reset-btn');
-
             btn.disabled = true; btn.textContent = 'กำลังตรวจสอบ...';
-
             hideAuthError();
-
             try {
-
                 const res = await callGasApi('resetPassword', { email: fpEmail, otp, newPassword: pw1 });
-
                 notify(res.message || 'ตั้งรหัสผ่านใหม่เรียบร้อยแล้ว', 'success');
-
                 const email = fpEmail;
-
                 clxBackToLogin();
-
                 if ($('loginEmail')) $('loginEmail').value = email;
-
                 if ($('loginPassword')) { $('loginPassword').value = ''; $('loginPassword').focus(); }
-
             } catch (err) {
-
                 authError(err.message || 'ตั้งรหัสผ่านใหม่ไม่สำเร็จ');
-
             } finally {
-
                 btn.disabled = false; btn.textContent = 'ตั้งรหัสผ่านใหม่';
-
             }
-
         }
-
 
         // ให้แท็บ "เข้าสู่ระบบ / สมัครสมาชิก" ซ่อนหน้าลืมรหัสผ่านอัตโนมัติ
-
         if (typeof window.switchAuthTab === 'function') {
-
             const baseSwitchAuthTab = window.switchAuthTab;
-
             window.switchAuthTab = function () {
-
                 hideForgot();
-
                 return baseSwitchAuthTab.apply(this, arguments);
-
             };
-
         }
 
-
         // =============================================================
-
         // 3) เปลี่ยนรหัสผ่าน (ล็อกอินแล้ว — ยืนยันด้วยรหัสผ่านปัจจุบัน)
-
         // =============================================================
-
         function injectChangePwModal() {
-
             if ($('clx-cp-modal')) return;
-
             document.body.insertAdjacentHTML('beforeend', `
-
                 <div id="clx-cp-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm" role="dialog" aria-modal="true">
-
                     <div class="bg-white rounded-3xl max-w-md w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
-
                         <div class="bg-gradient-to-r from-navy-900 to-navy-800 px-6 py-5 text-white flex items-center justify-between shrink-0">
-
                             <div>
-
                                 <span class="inline-block px-2.5 py-0.5 rounded-full bg-mint-500/20 text-mint-300 font-heading text-xs font-semibold mb-1">ChemLab Account</span>
-
                                 <h3 class="font-heading text-xl font-bold">เปลี่ยนรหัสผ่าน</h3>
-
                             </div>
-
                             <button type="button" onclick="clxCloseChangePw()" aria-label="ปิดหน้าต่าง" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors">
-
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-
                             </button>
-
                         </div>
-
                         <form id="clx-cp-form" class="p-6 overflow-y-auto space-y-4" novalidate>
-
                             <div id="clx-cp-error" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-medium"></div>
-
                             <p id="clx-cp-account" class="text-xs text-slate-500"></p>
-
                             <div>
-
                                 <label for="clx-cp-current" class="block text-sm font-medium text-slate-700 mb-1">รหัสผ่านปัจจุบัน</label>
-
                                 <input type="password" id="clx-cp-current" autocomplete="current-password" class="${INPUT_CLS}">
-
                             </div>
-
                             <div>
-
                                 <label for="clx-cp-new" class="block text-sm font-medium text-slate-700 mb-1">รหัสผ่านใหม่ (อย่างน้อย ${PW_MIN} ตัว)</label>
-
                                 <input type="password" id="clx-cp-new" autocomplete="new-password" class="${INPUT_CLS}">
-
                             </div>
-
                             <div>
-
                                 <label for="clx-cp-confirm" class="block text-sm font-medium text-slate-700 mb-1">ยืนยันรหัสผ่านใหม่</label>
-
                                 <input type="password" id="clx-cp-confirm" autocomplete="new-password" class="${INPUT_CLS}">
-
                             </div>
-
                             <button type="submit" id="clx-cp-btn" class="${BTN_CLS}">บันทึกรหัสผ่านใหม่</button>
-
                             <button type="button" onclick="clxCpForgot()" class="w-full text-xs font-heading font-semibold text-mint-600 hover:underline">จำรหัสผ่านปัจจุบันไม่ได้? รีเซ็ตด้วยรหัสยืนยันทางอีเมล</button>
-
                         </form>
-
                     </div>
-
                 </div>`);
-
             $('clx-cp-form').addEventListener('submit', e => { e.preventDefault(); submitChangePw(); });
-
         }
-
 
         function cpError(msg) {
-
             const box = $('clx-cp-error');
-
             box.textContent = msg;
-
             box.classList.remove('hidden');
-
         }
-
 
         window.clxOpenChangePw = function () {
-
             const u = getUser();
-
             if (!u) { if (typeof openAuthModal === 'function') openAuthModal('login'); return; }
-
             injectChangePwModal();
-
             $('clx-cp-form').reset();
-
             $('clx-cp-error').classList.add('hidden');
-
             $('clx-cp-account').innerHTML = `บัญชี: <b class="text-navy-900">${esc(u.email)}</b>`;
-
             const m = $('clx-cp-modal');
-
             m.classList.remove('hidden'); m.classList.add('flex');
-
             document.body.classList.add('overflow-hidden');
-
             $('clx-cp-current').focus();
-
         };
-
 
         window.clxCloseChangePw = function () {
-
             const m = $('clx-cp-modal');
-
             if (!m) return;
-
             m.classList.add('hidden'); m.classList.remove('flex');
-
             document.body.classList.remove('overflow-hidden');
-
         };
-
 
         window.clxCpForgot = function () {
-
             const email = getUser()?.email || '';
-
             clxCloseChangePw();
-
             if (typeof openAuthModal === 'function') openAuthModal('login');
-
             clxShowForgot(email);
-
         };
 
-
         async function submitChangePw() {
-
             const u = getUser();
-
             const cur = $('clx-cp-current').value;
-
             const pw1 = $('clx-cp-new').value;
-
             const pw2 = $('clx-cp-confirm').value;
-
             if (!cur) return cpError('กรุณากรอกรหัสผ่านปัจจุบัน');
-
             if (pw1.length < PW_MIN) return cpError(`รหัสผ่านใหม่ต้องมีอย่างน้อย ${PW_MIN} ตัวอักษร`);
-
             if (pw1 !== pw2) return cpError('รหัสผ่านใหม่และการยืนยันไม่ตรงกัน');
-
             if (pw1 === cur) return cpError('รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสผ่านเดิม');
 
-
             const btn = $('clx-cp-btn');
-
             btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
-
             $('clx-cp-error').classList.add('hidden');
-
             try {
-
                 const res = await callGasApi('changePassword', { email: u.email, currentPassword: cur, newPassword: pw1 });
-
                 clxCloseChangePw();
-
                 notify(res.message || 'เปลี่ยนรหัสผ่านเรียบร้อยแล้ว', 'success');
-
             } catch (err) {
-
                 cpError(err.message || 'เปลี่ยนรหัสผ่านไม่สำเร็จ');
-
             } finally {
-
                 btn.disabled = false; btn.textContent = 'บันทึกรหัสผ่านใหม่';
-
             }
-
         }
-
 
         // เพิ่มปุ่ม "เปลี่ยนรหัสผ่าน" ข้างปุ่ม "ออกจากระบบ" ในเมนูด้านบน
-
         function addChangePwButtons() {
-
             if (!getUser()) return;
-
             const desk = $('nav-auth-desktop');
-
             const deskLogout = desk?.querySelector('button[onclick*="logoutUser"]');
-
             if (deskLogout && !desk.querySelector('.clx-cp-nav')) {
-
                 deskLogout.insertAdjacentHTML('beforebegin', `
-
                     <button type="button" onclick="clxOpenChangePw()" title="เปลี่ยนรหัสผ่าน"
-
                         class="clx-cp-nav shrink-0 p-2 rounded-xl bg-slate-100 hover:bg-mint-50 hover:text-mint-700 text-slate-600 transition-colors">${KEY_ICON}</button>`);
-
             }
-
             const mob = $('nav-auth-mobile');
-
             const mobLogout = mob?.querySelector('button[onclick*="logoutUser"]');
-
             if (mobLogout && !mob.querySelector('.clx-cp-nav')) {
-
                 mobLogout.insertAdjacentHTML('beforebegin', `
-
                     <button type="button" onclick="if (typeof toggleMobileMenu === 'function') toggleMobileMenu(); clxOpenChangePw();"
-
                         class="clx-cp-nav inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-mint-50 text-mint-700 font-heading text-xs font-semibold hover:bg-mint-100 shrink-0">${KEY_ICON}<span>เปลี่ยนรหัสผ่าน</span></button>`);
-
             }
-
         }
-
 
         if (typeof window.updateAuthUI === 'function') {
-
             const baseUpdateAuthUI = window.updateAuthUI;
-
             window.updateAuthUI = function () {
-
                 const r = baseUpdateAuthUI.apply(this, arguments);
-
                 try { addChangePwButtons(); } catch (e) { console.error(e); }
-
                 return r;
-
             };
-
         }
-
 
         document.addEventListener('keydown', e => {
-
             if (e.key === 'Escape' && $('clx-cp-modal') && !$('clx-cp-modal').classList.contains('hidden')) clxCloseChangePw();
-
         });
 
-
         // ---------- เริ่มทำงาน ----------
-
         function init() {
-
             try { injectForgotUI(); } catch (e) { console.error('Forgot UI error:', e); }
-
             try { injectChangePwModal(); } catch (e) { console.error('Change password UI error:', e); }
-
             try { addChangePwButtons(); } catch (e) { console.error(e); }
-
         }
-
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-
         else init();
-
     })();
-
     </script>
-
 </body>
 </html>
