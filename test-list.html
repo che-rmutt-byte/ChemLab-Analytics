@@ -206,8 +206,9 @@
 
         // ---------- Data ----------
         function getRows(inst) {
+            const anchorJobs = new Set(credits.map(c => c.anchorJobCode).filter(Boolean));
             return entries
-                .filter(e => e.instrument === inst && e.entryType !== 'DEPOSIT')
+                .filter(e => e.instrument === inst && e.entryType !== 'DEPOSIT' && !anchorJobs.has(e.jobCode))
                 .sort((a, b) => ((parseDate(a.receiptDate) || 0) - (parseDate(b.receiptDate) || 0)) || a.jobCode.localeCompare(b.jobCode));
         }
 
@@ -405,6 +406,7 @@
                         <th rowspan="2">รับใบเสร็จแล้ว</th>
                         <th rowspan="2">รอเงินเข้าคณะ</th>
                         <th rowspan="2">ทำเรื่องเบิกเงิน</th>
+                        <th rowspan="2">เงินเข้าภาควิชา</th>
                         <th rowspan="2">หมายเหตุ</th>
                     </tr>
                     <tr class="bg-navy-800 text-white/90">
@@ -494,7 +496,7 @@
                     <td colspan="2" class="text-center font-heading">รองหัวหน้าภาควิชาฯ
                         <div class="text-mint-400 text-sm">฿${fmt(s.advisorExt + s.advisorInt)}</div>
                     </td>
-                    <td colspan="6"></td>
+                    <td colspan="7"></td>
                 </tr>`;
         }
 
@@ -802,8 +804,16 @@
             const c = credits.find(x => x.creditId === creditId);
             if (!c) return;
             const opt = j => `<option value="${esc(j.jobCode)}">${esc(j.jobCode)} · ${j.instrument} · ${esc(j.customerName)} · ${j.sampleCount || 0} ตัวอย่าง${j.grandTotal ? ' · ฿' + fmt(j.grandTotal) : ''}${String(j.paymentStatus).toUpperCase() === 'CREDIT' ? ' · (ตัดเครดิตแล้วบางส่วน)' : ''}</option>`;
-            const mine = jobs.filter(j => j.ownerEmail === c.customerEmail);
-            const others = jobs.filter(j => j.ownerEmail !== c.customerEmail);
+            const anchorJobs = new Set(credits.map(x => x.anchorJobCode).filter(Boolean));
+            const usedFor = j => sumBy(usages.filter(u => u.refJobCode === j.jobCode), 'amount');
+            const waiting = jobs.filter(j => {
+                const ps = String(j.paymentStatus).toUpperCase();
+                if (anchorJobs.has(j.jobCode) || ps === 'VERIFIED') return false;
+                if (ps === 'CREDIT') return (Number(j.grandTotal) || 0) - usedFor(j) > 0.004;
+                return Number(j.statusStep) === 5;
+            });
+            const mine = waiting.filter(j => j.ownerEmail === c.customerEmail);
+            const others = waiting.filter(j => j.ownerEmail !== c.customerEmail);
             const html = `
                 <div class="grid grid-cols-3 gap-3">
                     <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 col-span-3 sm:col-span-1">
@@ -822,8 +832,9 @@
                 ${field('เลขที่คำขอที่ส่งตัวอย่างมา', `
                     <select id="u-job" onchange="onUsageJobChange()" class="${INPUT_CLS}">
                         <option value="">— ไม่ระบุเลขที่คำขอ (กรอกรายละเอียดเอง) —</option>
-                        ${mine.length ? `<optgroup label="คำขอของลูกค้ารายนี้">${mine.map(opt).join('')}</optgroup>` : ''}
-                        ${others.length ? `<optgroup label="คำขออื่นๆ">${others.map(opt).join('')}</optgroup>` : ''}
+                        ${mine.length ? `<optgroup label="คำขอของลูกค้ารายนี้ที่รอชำระเงิน">${mine.map(opt).join('')}</optgroup>` : ''}
+                        ${others.length ? `<optgroup label="คำขอรอชำระเงินของลูกค้าอื่น">${others.map(opt).join('')}</optgroup>` : ''}
+                        ${!waiting.length ? `<option value="" disabled>ไม่มีคำขอที่อยู่ในสถานะรอชำระเงิน</option>` : ''}
                     </select>
                     <p id="u-jobinfo" class="text-[11px] text-slate-500 mt-1"></p>`)}
                 <div class="grid sm:grid-cols-3 gap-4">
@@ -843,6 +854,7 @@
                 <div id="u-preview"></div>
                 ${modalButtons('ยืนยันตัดยอด')}`;
             openModal(`ตัดยอดเครดิต ${creditId}`, html, { type: 'usage', creditId, unitPrice: 0, rate: c.rateNumber });
+            if (mine.length === 1) { setVal('u-job', mine[0].jobCode); onUsageJobChange(); }
             updateUsagePreview();
         }
 
